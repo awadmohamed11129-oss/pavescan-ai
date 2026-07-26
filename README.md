@@ -182,6 +182,7 @@ Open http://localhost:8501. Upload a pavement image, click through Detection →
 python scripts/smoke_test_safety.py     # exits 0 if pipeline is healthy
 python scripts/smoke_test_report.py     # exits 0 if PDF generation works
 python scripts/smoke_test_clustering.py # exits 0 if cluster grouping is wired
+python scripts/smoke_test_calibration.py # exits 0 if confidence calibration is sound
 ```
 
 ### Training v2 models (Google Colab)
@@ -194,6 +195,16 @@ python scripts/smoke_test_clustering.py # exits 0 if cluster grouping is wired
 6. The trained `.pt` and a `metrics_v2_*.json` auto-download — drop the `.pt` in `models/` and the JSON in repo root
 
 The detection code in `src/detection/model.py` already auto-prefers v2 weights with v1 as fallback.
+
+Confidence calibration also runs outside Colab, against any weights and val split:
+
+```bash
+python scripts/calibrate_confidence.py \
+  --weights models/pavescan_crack_seg_v2.pt \
+  --val-images ../datasets/crack-seg/images/val \
+  --val-labels ../datasets/crack-seg/labels/val \
+  --out models/calibration_v2_seg.json
+```
 
 ---
 
