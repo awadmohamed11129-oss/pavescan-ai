@@ -30,6 +30,7 @@ DETECTION_PRESETS = {
             "use_sahi": False,
             "sahi_slice_size": 640,
             "use_wbf": False,
+            "ensemble_version": "auto",
         },
     },
     "High Precision": {
@@ -41,6 +42,7 @@ DETECTION_PRESETS = {
             "use_sahi": False,
             "sahi_slice_size": 640,
             "use_wbf": False,
+            "ensemble_version": "auto",
         },
     },
     "Max Recall (SAHI)": {
@@ -52,6 +54,7 @@ DETECTION_PRESETS = {
             "use_sahi": True,
             "sahi_slice_size": 320,
             "use_wbf": False,
+            "ensemble_version": "auto",
         },
     },
     "Thorough (TTA + WBF)": {
@@ -63,6 +66,7 @@ DETECTION_PRESETS = {
             "use_sahi": False,
             "sahi_slice_size": 640,
             "use_wbf": True,
+            "ensemble_version": "auto",
         },
     },
     "Classic V1-era (640px)": {
@@ -74,6 +78,19 @@ DETECTION_PRESETS = {
             "use_sahi": False,
             "sahi_slice_size": 640,
             "use_wbf": False,
+            "ensemble_version": "auto",
+        },
+    },
+    "New Detector (RDD2022 v2)": {
+        "description": "Balanced settings with the retrained RDD2022 road-damage detector (V3 ensemble). Opt-in: requires pavescan_rdd2022_v2.pt in models/.",
+        "values": {
+            "confidence": 0.15,
+            "imgsz": 1280,
+            "use_tta": False,
+            "use_sahi": False,
+            "sahi_slice_size": 640,
+            "use_wbf": False,
+            "ensemble_version": "v3",
         },
     },
 }

@@ -430,6 +430,7 @@ if st.session_state.get("compare_mode"):
     results_v1 = st.session_state.get("detection_results_v1", [])
     results_v2 = st.session_state.get("detection_results_v2", [])
     timing = st.session_state.get("compare_timing", {"v1": 0, "v2": 0})
+    cmp_left, cmp_right = st.session_state.get("compare_labels", ("V1", "V2"))
 
     all_v1 = [d for r in results_v1 for d in r["result"]["detections"]]
     all_v2 = [d for r in results_v2 for d in r["result"]["detections"]]
@@ -448,11 +449,11 @@ if st.session_state.get("compare_mode"):
                     agree_count += 1
                     break
 
-    st.subheader("V1 vs V2 Comparison")
+    st.subheader(f"{cmp_left} vs {cmp_right} Comparison")
 
     cmp_col1, cmp_col2 = st.columns(2)
     with cmp_col1:
-        st.markdown("### V1")
+        st.markdown(f"### {cmp_left}")
         st.metric("Total detections", sum_v1["total_detections"])
         st.metric("Inference time", f"{timing['v1']/1000:.1f}s")
         st.caption(
@@ -462,7 +463,7 @@ if st.session_state.get("compare_mode"):
             f"Routine: {sum_v1['by_priority'].get('routine', 0)}"
         )
     with cmp_col2:
-        st.markdown("### V2")
+        st.markdown(f"### {cmp_right}")
         st.metric("Total detections", sum_v2["total_detections"])
         st.metric("Inference time", f"{timing['v2']/1000:.1f}s")
         st.caption(
@@ -475,7 +476,7 @@ if st.session_state.get("compare_mode"):
     if sum_v1["total_detections"] > 0:
         st.caption(
             f"Spatial agreement (IoU≥0.5): **{agree_count} of {sum_v1['total_detections']}** "
-            f"V1 detections match a V2 detection."
+            f"{cmp_left} detections match a {cmp_right} detection."
         )
 
     st.markdown("---")
@@ -484,8 +485,8 @@ if st.session_state.get("compare_mode"):
     # clustering applies only to single-version views (Single + Ensemble).
     for r1, r2 in zip(results_v1, results_v2):
         with st.expander(
-            f"\U0001f4f7 {r1['filename']} — V1: {len(r1['result']['detections'])} dets  |  "
-            f"V2: {len(r2['result']['detections'])} dets"
+            f"\U0001f4f7 {r1['filename']} — {cmp_left}: {len(r1['result']['detections'])} dets  |  "
+            f"{cmp_right}: {len(r2['result']['detections'])} dets"
         ):
             img_col0, img_col1, img_col2 = st.columns(3)
             dets_v1 = r1["result"]["detections"]
@@ -501,7 +502,7 @@ if st.session_state.get("compare_mode"):
                 )
                 st.caption("Photo as uploaded")
             with img_col1:
-                st.markdown(f"**V1** — {r1['result'].get('inference_time_ms', 0):.0f}ms")
+                st.markdown(f"**{cmp_left}** — {r1['result'].get('inference_time_ms', 0):.0f}ms")
                 st.image(
                     cv2.cvtColor(r1["result"]["annotated_image"], cv2.COLOR_BGR2RGB),
                     width="stretch",
@@ -509,7 +510,7 @@ if st.session_state.get("compare_mode"):
                 )
                 st.caption(f"Mask outlines: {mask_count_v1}/{len(dets_v1)}")
             with img_col2:
-                st.markdown(f"**V2** — {r2['result'].get('inference_time_ms', 0):.0f}ms")
+                st.markdown(f"**{cmp_right}** — {r2['result'].get('inference_time_ms', 0):.0f}ms")
                 st.image(
                     cv2.cvtColor(r2["result"]["annotated_image"], cv2.COLOR_BGR2RGB),
                     width="stretch",
@@ -519,16 +520,17 @@ if st.session_state.get("compare_mode"):
 
     st.markdown("---")
 
-    # Result-set toggle for downstream Map/Report pages
+    # Result-set toggle for downstream Map/Report pages. No fixed key — the
+    # options change with the compared pair, and a stale persisted choice
+    # (e.g. "V1" after a V2-vs-V3 run) would crash the widget.
     active = st.session_state.get("compare_active_version", "v2")
     choice = st.radio(
         "Use which results for Map/Report?",
-        options=["V2", "V1"],
+        options=[cmp_right, cmp_left],
         index=0 if active == "v2" else 1,
         horizontal=True,
-        key="compare_result_set",
     )
-    new_active = "v2" if choice == "V2" else "v1"
+    new_active = "v2" if choice == cmp_right else "v1"
     if new_active != active:
         st.session_state["compare_active_version"] = new_active
         st.session_state["detection_results"] = (

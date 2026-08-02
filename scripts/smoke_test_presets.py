@@ -23,7 +23,11 @@ CONFIDENCE_MIN, CONFIDENCE_MAX, CONFIDENCE_STEP = 0.05, 0.9, 0.05
 IMGSZ_OPTIONS = [640, 960, 1280, 1600]
 SAHI_SLICE_OPTIONS = [320, 480, 640, 800, 1024]
 
-REQUIRED_KEYS = {"confidence", "imgsz", "use_tta", "use_sahi", "sahi_slice_size", "use_wbf"}
+REQUIRED_KEYS = {
+    "confidence", "imgsz", "use_tta", "use_sahi", "sahi_slice_size", "use_wbf",
+    "ensemble_version",
+}
+ENSEMBLE_VERSION_OPTIONS = {"auto", "v1", "v2", "v3"}
 
 # Current app defaults (the values the widgets initialize to without presets).
 APP_DEFAULTS = {
@@ -33,6 +37,7 @@ APP_DEFAULTS = {
     "use_sahi": False,
     "sahi_slice_size": 640,
     "use_wbf": False,
+    "ensemble_version": "auto",
 }
 
 failures = []
@@ -46,7 +51,7 @@ def check(condition: bool, message: str) -> None:
 
 
 print("== preset inventory ==")
-check(len(DETECTION_PRESETS) == 5, f"exactly 5 presets defined (got {len(DETECTION_PRESETS)})")
+check(len(DETECTION_PRESETS) == 6, f"exactly 6 presets defined (got {len(DETECTION_PRESETS)})")
 check(CUSTOM_PRESET not in DETECTION_PRESETS, "Custom is not a values preset")
 check(DEFAULT_PRESET in DETECTION_PRESETS, f"default preset '{DEFAULT_PRESET}' exists")
 
@@ -73,6 +78,10 @@ for name, preset in DETECTION_PRESETS.items():
     check(
         not (values["use_tta"] and values["use_sahi"]),
         f"{name}: TTA+SAHI not combined (SAHI path ignores augment)",
+    )
+    check(
+        values["ensemble_version"] in ENSEMBLE_VERSION_OPTIONS,
+        f"{name}: ensemble_version {values['ensemble_version']!r} is a widget option",
     )
     check(bool(preset.get("description")), f"{name}: has a description")
 
