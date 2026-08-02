@@ -11,9 +11,10 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from src.detection.clustering import apply_priority_overrides
 from src.detection.model import (
-    MODELS_DIR,
     MODEL_VERSIONS,
+    MODELS_DIR,
     SAFETY_PRIORITIES,
     compute_iou,
     list_available_models,
@@ -23,7 +24,6 @@ from src.detection.model import (
     run_inference,
     summarize_detections,
 )
-from src.detection.clustering import apply_priority_overrides
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
@@ -56,20 +56,21 @@ with st.sidebar:
 
     # Model mode selector
     v2_seg_present = (MODELS_DIR / MODEL_VERSIONS["v2"]["seg"]).exists()
-    mode_options = ["Ensemble (Both Models)", "Compare V1 vs V2", "Single Model"]
+    new_det_present = (MODELS_DIR / MODEL_VERSIONS["v3"]["det"]).exists()
+    mode_options = ["Ensemble (Both Models)", "Compare Versions", "Single Model"]
     mode = st.radio(
         "Detection Mode",
         options=mode_options,
         index=1,
         key="detection_mode",
-        help="Ensemble merges seg + det for best coverage. Compare runs V1 and V2 ensembles side-by-side. Single uses one model.",
+        help="Ensemble merges seg + det for best coverage. Compare runs two model versions side-by-side. Single uses one model.",
     )
 
     _prev_detection_mode = st.session_state.get("_prev_detection_mode")
     if (
         _prev_detection_mode is not None
         and _prev_detection_mode != mode
-        and mode != "Compare V1 vs V2"
+        and mode != "Compare Versions"
     ):
         for _stale_key in (
             "compare_mode",
@@ -77,21 +78,60 @@ with st.sidebar:
             "detection_results_v2",
             "compare_timing",
             "compare_active_version",
+            "compare_labels",
         ):
             st.session_state.pop(_stale_key, None)
     st.session_state["_prev_detection_mode"] = mode
 
-    if mode == "Compare V1 vs V2":
+    if mode == "Compare Versions":
         if not v2_seg_present:
             st.error(
                 f"V2 model not found. Drop `{MODEL_VERSIONS['v2']['seg']}` into `models/` and reload."
             )
             st.stop()
+        pair_options = ["V1 vs V2"]
+        if new_det_present:
+            pair_options.append("V2 vs V3 (new detector)")
+        compare_pair = st.selectbox(
+            "Compare Pair",
+            options=pair_options,
+            key="compare_pair",
+            help="V3 = V2 segmentation + the retrained RDD2022 road-damage detector.",
+        )
+        if compare_pair.startswith("V2 vs V3"):
+            left_version, right_version = "v2", "v3"
+        else:
+            left_version, right_version = "v1", "v2"
+        left_label, right_label = left_version.upper(), right_version.upper()
+        if not new_det_present:
+            st.caption(
+                "V2 vs V3 unlocks once `pavescan_rdd2022_v2.pt` is dropped into `models/`."
+            )
         st.caption(
-            "Runs V1 and V2 ensembles on the same image. "
-            "Map/Report use V2 results by default — switch below results."
+            f"Runs {left_label} and {right_label} ensembles on the same image. "
+            f"Map/Report use {right_label} results by default — switch below results."
         )
         st.caption("⚠️ Compare loads 4 models (~1.5 GB RAM peak).")
+
+    if mode == "Ensemble (Both Models)":
+        version_labels = {
+            "auto": "Auto (app default)",
+            "v1": "V1 — original seg + detector",
+            "v2": "V2 — fine-tuned seg + V1 detector",
+            "v3": "V3 — V2 seg + new RDD2022 detector",
+        }
+        st.selectbox(
+            "Ensemble Version",
+            options=list(version_labels),
+            key="ensemble_version",
+            format_func=lambda v: version_labels[v],
+            on_change=_knob_touched,
+            help="Which seg + det pair the ensemble runs. Auto = V2 seg with V1 fallback (today's default).",
+        )
+        if not new_det_present:
+            st.caption(
+                "V3 requires `pavescan_rdd2022_v2.pt` in `models/` — not installed yet."
+            )
 
     available_models = list_available_models()
     model_names = [m["name"] for m in available_models]
@@ -195,7 +235,7 @@ with st.sidebar:
     )
 
     # Show ensemble info
-    if mode in ("Ensemble (Both Models)", "Compare V1 vs V2"):
+    if mode in ("Ensemble (Both Models)", "Compare Versions"):
         ensemble_models = [m for m in available_models if m["name"] != "yolov8n-seg"]
         if ensemble_models:
             st.markdown("---")
@@ -218,16 +258,27 @@ if not uploaded_files:
 # Load model(s)
 with st.spinner("Loading model(s)..."):
     if mode == "Ensemble (Both Models)":
-        ensemble, ensemble_paths = load_ensemble_models(version="auto")
+        try:
+            ensemble, ensemble_paths = load_ensemble_models(
+                version=st.session_state["ensemble_version"]
+            )
+        except FileNotFoundError as e:
+            st.error(str(e))
+            st.stop()
         if not ensemble:
             st.error("No custom models found in models/ directory.")
             st.stop()
         st.success(f"Ensemble loaded: {', '.join(ensemble.keys())}")
-    elif mode == "Compare V1 vs V2":
-        ensemble_v1, paths_v1 = load_ensemble_models(version="v1")
-        ensemble_v2, paths_v2 = load_ensemble_models(version="v2")
+    elif mode == "Compare Versions":
+        try:
+            ensemble_v1, paths_v1 = load_ensemble_models(version=left_version)
+            ensemble_v2, paths_v2 = load_ensemble_models(version=right_version)
+        except FileNotFoundError as e:
+            st.error(str(e))
+            st.stop()
         st.success(
-            f"V1: {', '.join(ensemble_v1.keys())}  |  V2: {', '.join(ensemble_v2.keys())}"
+            f"{left_label}: {', '.join(ensemble_v1.keys())}  |  "
+            f"{right_label}: {', '.join(ensemble_v2.keys())}"
         )
     else:
         model = load_model(selected_model_path)
@@ -237,7 +288,7 @@ with st.spinner("Loading model(s)..."):
 if st.button("Run Detection on All Images", type="primary"):
     progress = st.progress(0, text="Running detection...")
 
-    if mode == "Compare V1 vs V2":
+    if mode == "Compare Versions":
         all_v1, all_v2 = [], []
         time_v1 = time_v2 = 0.0
         fusion = "wbf" if use_wbf else "iou_dedup"
@@ -269,20 +320,23 @@ if st.button("Run Detection on All Images", type="primary"):
                 text=f"Comparing {file.name}... ({i + 1}/{len(uploaded_files)})",
             )
 
-        # Canonical results for Map/Report = V2 by default
+        # Canonical results for Map/Report = right-hand (newer) version by
+        # default. The *_v1/*_v2 session keys are internal left/right slots —
+        # compare_labels records which versions actually ran.
         st.session_state["detection_results"] = all_v2
         st.session_state["detection_results_v1"] = all_v1
         st.session_state["detection_results_v2"] = all_v2
         st.session_state["compare_mode"] = True
         st.session_state["compare_active_version"] = "v2"
         st.session_state["compare_timing"] = {"v1": time_v1, "v2": time_v2}
+        st.session_state["compare_labels"] = (left_label, right_label)
         progress.empty()
 
         total_v1 = sum(len(r["result"]["detections"]) for r in all_v1)
         total_v2 = sum(len(r["result"]["detections"]) for r in all_v2)
         st.success(
-            f"Comparison complete — V1: **{total_v1}** dets in "
-            f"{time_v1/1000:.1f}s  |  V2: **{total_v2}** dets in {time_v2/1000:.1f}s"
+            f"Comparison complete — {left_label}: **{total_v1}** dets in "
+            f"{time_v1/1000:.1f}s  |  {right_label}: **{total_v2}** dets in {time_v2/1000:.1f}s"
         )
 
     else:
@@ -690,6 +744,7 @@ if "detection_results" in st.session_state:
                         {
                             "class": d.get("class_name", ""),
                             "confidence": f"{d.get('confidence', 0):.0%}",
+                            "est. precision": f"{d['confidence_calibrated']:.0%}" if "confidence_calibrated" in d else "—",
                             "severity": d.get("severity", ""),
                             "priority": d.get("original_safety_priority", d.get("safety_priority", "")),
                             "width_px": f"{d.get('width_pixels', 0):.0f}",
@@ -782,6 +837,7 @@ if "detection_results" in st.session_state:
                         rows.append({
                             "class": d.get("class_name", ""),
                             "confidence": f"{d.get('confidence', 0):.0%}",
+                            "est. precision": f"{d['confidence_calibrated']:.0%}" if "confidence_calibrated" in d else "—",
                             "severity": d.get("severity", ""),
                             "raw_priority": d.get("original_safety_priority", d.get("safety_priority", "")),
                             "width_px": f"{d.get('width_pixels', 0):.0f}",

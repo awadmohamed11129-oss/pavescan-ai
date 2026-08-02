@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 
+from .calibration import apply_calibration
 
 # Where trained models live
 MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
@@ -23,10 +24,12 @@ CUSTOM_MODELS = [
 ]
 
 # Per-version slot map: each ensemble has one segmentation model + one detection model.
-# RDD2022 detector hasn't been retrained yet, so V2 mode shares the V1 detector.
+# V1/V2 share the V1 detector; V3 pairs the V2 seg with the retrained RDD2022
+# detector (Kaggle yolo11l run) — its .pt is opt-in and may not be present yet.
 MODEL_VERSIONS = {
     "v1": {"seg": "pavescan_crack_seg.pt",    "det": "pavescan_rdd2022.pt"},
     "v2": {"seg": "pavescan_crack_seg_v2.pt", "det": "pavescan_rdd2022.pt"},
+    "v3": {"seg": "pavescan_crack_seg_v2.pt", "det": "pavescan_rdd2022_v2.pt"},
 }
 
 # Fallback: pretrained COCO model (detects generic objects, not cracks)
@@ -190,8 +193,10 @@ def load_ensemble_models(version: str = "auto") -> tuple[dict[str, YOLO], dict[s
     """Load one segmentation + one detection model for ensemble inference.
 
     Args:
-        version: "v1" forces V1 seg + V1 det. "v2" forces V2 seg + V1 det
-            (no V2 detector exists yet). "auto" prefers V2 seg with V1 fallback.
+        version: "v1" forces V1 seg + V1 det. "v2" forces V2 seg + V1 det.
+            "v3" forces V2 seg + the retrained RDD2022 detector (raises if its
+            file hasn't been dropped in yet). "auto" prefers V2 seg with V1
+            fallback — the retrained detector is opt-in only, never auto.
 
     Returns:
         models: dict mapping model file stem to loaded YOLO model
@@ -211,7 +216,7 @@ def load_ensemble_models(version: str = "auto") -> tuple[dict[str, YOLO], dict[s
     for filename in (slots["seg"], slots["det"]):
         path = MODELS_DIR / filename
         if not path.exists():
-            if version in ("v1", "v2"):
+            if version != "auto":
                 raise FileNotFoundError(
                     f"Required {version.upper()} model missing: {filename}. "
                     f"Drop the file into {MODELS_DIR} and retry."
@@ -895,13 +900,18 @@ def fuse_detections_wbf(
             mask = None
             area_pixels = int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
 
-        merged.append({
+        fused = {
             "class_name": class_name,
             "confidence": float(fs),
             "bbox": bbox,
             "mask": mask,
             "area_pixels": area_pixels,
-        })
+        }
+        # Like the mask above, calibrated confidence lives on the originals —
+        # carry it over from the closest source detection.
+        if best_match is not None and "confidence_calibrated" in best_match:
+            fused["confidence_calibrated"] = best_match["confidence_calibrated"]
+        merged.append(fused)
 
     return merged
 
@@ -1018,6 +1028,7 @@ def run_inference(
 
     result = results[0]
     detections = _extract_detections(result, image.shape)
+    apply_calibration(detections, model_name)
 
     # Stamp single-model provenance so clustering downstream has a consistent shape
     for det in detections:
@@ -1117,6 +1128,7 @@ def run_ensemble_inference(
             result = results[0]
             dets = _extract_detections(result, image.shape)
 
+        apply_calibration(dets, model_name)
         per_model_counts[model_name] = len(dets)
         detections_by_model[model_name] = dets
 
