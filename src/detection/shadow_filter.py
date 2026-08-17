@@ -33,10 +33,15 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-# Flag when the combined score reaches this value (calibrated on the
-# 2026-08-17 dashcam ground truth vs the 113-image eval set — see
-# scripts/eval_shadow_filter.py).
+# Flag thresholds, one per scorer (their scores live on different scales).
+# Heuristic blend: calibrated on the 2026-08-17 dashcam ground truth vs the
+# 113-image eval set (scripts/eval_shadow_filter.py).
 SHADOW_SCORE_THRESHOLD = 0.60
+# Trained judge: at 0.95 all 6 graded real shadows flag (p >= 0.998, incl.
+# both held-outs) with 2/659 eval-set flags (0.3%, visible + reviewable,
+# never deleted). 0.997 would flag 0/659 but rides a 0.002 margin — 0.95
+# keeps headroom for unseen real-world shadows.
+SHADOW_JUDGE_THRESHOLD = 0.95
 
 # Same location model.py uses (kept local: model.py imports this module, so
 # importing MODELS_DIR from it would be a cycle).
@@ -167,11 +172,6 @@ def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
     if ((x2 - x1) * (y2 - y1)) / float(h * w) > _MAX_AREA_FRAC:
         return {"score": 0.0, "signals": {"reason": "close-up (out of scope)"}}
 
-    # Trained judge takes precedence over the heuristic blend when present.
-    prob = _judge_probability(image_bgr, detection["bbox"])
-    if prob is not None:
-        return {"score": round(prob, 3), "signals": {"judge": "cnn", "prob": round(prob, 3)}}
-
     # Pad by 30% of each dimension (min 12px) to get the surround ring.
     pad_x = max(12, (x2 - x1) * 3 // 10)
     pad_y = max(12, (y2 - y1) * 3 // 10)
@@ -212,6 +212,17 @@ def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
         return {
             "score": 0.0,
             "signals": {"darkness": round(darkness, 3), "reason": reason},
+        }
+
+    # Trained judge takes precedence over the heuristic blend when present.
+    # It runs behind the physical preconditions above — "not darker than the
+    # surround" can never be a shadow, whatever a classifier thinks.
+    prob = _judge_probability(image_bgr, detection["bbox"])
+    if prob is not None:
+        return {
+            "score": round(prob, 3),
+            "flag_threshold": SHADOW_JUDGE_THRESHOLD,
+            "signals": {"judge": "cnn", "prob": round(prob, 3), "darkness": round(darkness, 3)},
         }
 
     # --- 2. edge softness ---------------------------------------------------
@@ -364,10 +375,13 @@ def normalize_shadows(image_bgr: np.ndarray, max_gain: float = 2.2) -> np.ndarra
 def flag_suspected_shadows(
     image_bgr: np.ndarray,
     detections: list[dict],
-    threshold: float = SHADOW_SCORE_THRESHOLD,
+    threshold: float | None = None,
     conf_factor: float = SHADOW_CONF_FACTOR,
 ) -> list[dict]:
     """Stamp every detection with its shadow score; tag + downgrade suspects.
+
+    ``threshold=None`` (default) uses each score's own scorer threshold
+    (judge vs heuristic — their scales differ); pass a float to override.
 
     Mutates the detection dicts in place (same contract as apply_calibration):
     - every detection gets ``shadow_score``
@@ -379,7 +393,10 @@ def flag_suspected_shadows(
         result = score_shadow(image_bgr, det)
         det["shadow_score"] = result["score"]
         det["shadow_signals"] = result["signals"]
-        if result["score"] >= threshold:
+        cut = threshold if threshold is not None else result.get(
+            "flag_threshold", SHADOW_SCORE_THRESHOLD
+        )
+        if result["score"] >= cut:
             det["shadow_suspect"] = True
             det["confidence_raw"] = det["confidence"]
             det["confidence"] = det["confidence"] * conf_factor

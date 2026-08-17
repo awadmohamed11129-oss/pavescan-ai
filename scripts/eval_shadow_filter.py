@@ -84,7 +84,7 @@ def run_groundtruth(gt_dir: Path, limit=None):
                 continue
             total += 1
             res = score_shadow(image, det)
-            hit = res["score"] >= SHADOW_SCORE_THRESHOLD
+            hit = res["score"] >= res.get("flag_threshold", SHADOW_SCORE_THRESHOLD)
             flagged += hit
             rows.append((frame, det["class_name"], det["confidence"], res))
             mark = "FLAG" if hit else "miss"
@@ -126,7 +126,7 @@ def run_evalset(limit=None, dirs=None):
                 score_buckets["0.2-0.4"] += 1
             else:
                 score_buckets["0-0.2"] += 1
-            if s >= SHADOW_SCORE_THRESHOLD:
+            if s >= res.get("flag_threshold", SHADOW_SCORE_THRESHOLD):
                 flagged += 1
                 flagged_rows.append(
                     (path.name, det["class_name"], det["confidence"], res)
