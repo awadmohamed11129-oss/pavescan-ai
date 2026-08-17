@@ -4,7 +4,7 @@ Verifies the drop-in wiring built ahead of the Kaggle model landing:
 1. MODEL_VERSIONS has a v3 slot pointing at the reserved pavescan_rdd2022_v2.pt.
 2. load_ensemble_models("v3") fails loud + helpful while the file is absent,
    and loads both slots once it exists (test adapts to either state).
-3. "auto" NEVER picks up the new detector — it stays opt-in (presets rule).
+3. "auto" = Best of Both (V4) when the new detector is installed, V2 otherwise.
 4. The "New Detector (RDD2022 v2)" preset selects v3; Balanced keeps "auto".
 5. Detection page UI: Ensemble Version selectbox exists, the preset drives it,
    and a missing v3 file surfaces st.error — not a crash.
