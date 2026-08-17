@@ -22,9 +22,13 @@ import numpy as np
 from .model import MODELS_DIR
 
 # Fail-open floor: gate only when the road mask covers more than this fraction
-# of the image. Low coverage means the road model has no real context (phone
-# close-ups, building-facing frames, winter/collage shots) — behave like today.
-ROAD_COVERAGE_THRESHOLD = 0.20
+# of the gateable (non-hood) area. The scene guard (SKY_MIN_FRACTION below)
+# already rejects non-road-scene images, so this floor's job is road scenes
+# where the model can't find usable road (spike's winter shot: 6%). Real driving
+# frames measure 0.12-0.34 of non-hood area (all 7 clips, 2026-08-17) — the
+# locked "~20%" was calibrated on full-frame coverage before hood exclusion;
+# 10% of non-hood area is the equivalent operating point.
+ROAD_COVERAGE_THRESHOLD = 0.10
 
 # A detection survives gating when at least this fraction of its area (seg mask
 # when available, else bbox) lies on the road mask. Boundary cracks straddle
@@ -38,8 +42,18 @@ MIN_ROAD_OVERLAP = 0.30
 ROAD_MODEL_FILE = "roadseg_segformer_b2.onnx"
 ROAD_MODEL_INPUT = 512  # matches SegformerImageProcessor default used in the bake-off
 CITYSCAPES_ROAD_ID = 0
+CITYSCAPES_SKY_ID = 10
 _IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 _IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+# Scene guard: gating applies to forward-looking SCENE imagery, never to surface
+# close-ups. On close-up pavement/concrete crops the road model hallucinates
+# fragmented high-confidence "road" and gating removes real cracks (measured
+# 2026-08-17: 8 real-damage losses on the 113-image eval set; neither coverage
+# nor softmax confidence separates them). Sky presence does, perfectly: every
+# real dashcam/standing frame measured >= 0.139 sky fraction, every close-up
+# exactly 0.000. Below this floor the image gets no road mask (fail-open).
+SKY_MIN_FRACTION = 0.02
 
 _road_session = None  # lazily created ONNX Runtime session, cached per process
 _road_session_failed = False
@@ -71,11 +85,25 @@ def fill_road_holes(mask: np.ndarray) -> np.ndarray:
     return cv2.bitwise_or(closed, holes)
 
 
-def road_coverage(mask: np.ndarray | None) -> float:
-    """Fraction of image pixels the road mask covers (0.0 when unavailable)."""
+def road_coverage(
+    mask: np.ndarray | None, hood_mask: np.ndarray | None = None
+) -> float:
+    """Fraction of gateable pixels the road mask covers (0.0 when unavailable).
+
+    The hood region can never be road, so it is excluded from the denominator —
+    otherwise a large hood (34% of frame on the repositioned Aug-16 camera)
+    dilutes coverage below the fail-open floor and silently disables gating
+    on exactly the footage it was built for (measured 2026-08-17).
+    """
     if mask is None or mask.size == 0:
         return 0.0
-    return float((mask > 0).mean())
+    if hood_mask is None:
+        return float((mask > 0).mean())
+    gateable = hood_mask == 0
+    total = int(gateable.sum())
+    if total == 0:
+        return 0.0
+    return float((mask[gateable] > 0).sum() / total)
 
 
 def detection_road_overlap(det: dict, road_mask: np.ndarray) -> float:
@@ -139,7 +167,7 @@ def gate_detections(
     if hood_mask is not None:
         effective = cv2.bitwise_and(effective, cv2.bitwise_not(hood_mask))
 
-    coverage = road_coverage(effective)
+    coverage = road_coverage(effective, hood_mask=hood_mask)
     info["coverage"] = round(coverage, 4)
     if coverage <= coverage_threshold:
         return detections, info
@@ -204,6 +232,8 @@ def compute_road_mask(image: np.ndarray) -> np.ndarray | None:
         tensor = ((rgb - _IMAGENET_MEAN) / _IMAGENET_STD).transpose(2, 0, 1)[None]
         logits = session.run(["logits"], {"pixel_values": tensor})[0]
         pred = logits[0].argmax(axis=0).astype(np.uint8)
+        if (pred == CITYSCAPES_SKY_ID).mean() < SKY_MIN_FRACTION:
+            return None  # surface close-up, not a road scene — fail open
         road = (pred == CITYSCAPES_ROAD_ID).astype(np.uint8) * 255
         return cv2.resize(road, (w, h), interpolation=cv2.INTER_NEAREST)
     except Exception:  # noqa: BLE001 — any inference failure must fail open (locked design)

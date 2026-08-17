@@ -833,8 +833,9 @@ if "detection_results" in st.session_state:
                     )
                 else:
                     st.caption(
-                        f"Road gating: skipped (road coverage {gating['coverage']:.0%} "
-                        f"≤ 20% or road model unavailable) — detections untouched."
+                        "Road gating: skipped (close-up/no road-scene context, low "
+                        "road coverage, or road model unavailable) — detections "
+                        "untouched."
                     )
 
             if display_style == "Raw boxes":

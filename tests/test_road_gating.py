@@ -47,8 +47,8 @@ def test_no_mask_fails_open():
 
 
 def test_low_coverage_fails_open():
-    # Road covers ~10% of the image — below the 20% floor.
-    mask = make_road_mask(top=int(H * 0.9))
+    # Road covers ~5% of the image — below the fail-open floor.
+    mask = make_road_mask(top=int(H * 0.95))
     assert road_coverage(mask) < ROAD_COVERAGE_THRESHOLD
     dets = [det(0, 0, 50, 50)]  # off-road detection
     kept, info = gate_detections(dets, mask)
@@ -161,6 +161,20 @@ def test_road_touching_corner_does_not_flip_background():
 
 
 # --- hood mask interaction ------------------------------------------------
+
+
+def test_coverage_measured_against_non_hood_area():
+    """A large hood must not dilute road coverage below the fail-open floor."""
+    road = np.zeros((H, W), dtype=np.uint8)
+    road[200:260, :] = 255  # 15% of the full frame — under the floor raw
+    hood = np.zeros((H, W), dtype=np.uint8)
+    hood[260:, :] = 255  # hood eats the bottom 35%
+
+    on_road = det(100, 210, 200, 250)
+    off_road = det(100, 20, 200, 120)
+    kept, info = gate_detections([on_road, off_road], road, hood_mask=hood)
+    assert info["applied"] is True  # 15% / 65% non-hood = 23% > floor
+    assert kept == [on_road]
 
 
 def test_hood_mask_removes_hood_detections():
