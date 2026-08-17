@@ -30,12 +30,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
-import torch.nn as nn
+from torch import nn
 
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
-from src.detection.shadow_filter import CROP_SIZE, crop_for_judge
+from src.detection.shadow_filter import crop_for_judge
 
 SEED = 42
 HOLDOUT_REAL = {"A_37_5", "A_38_5"}  # hardest two (lowest heuristic scores)

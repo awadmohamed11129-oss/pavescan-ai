@@ -109,8 +109,8 @@ def _load_judge():
 
                 model = torch.jit.load(str(SHADOW_JUDGE_PATH), map_location="cpu")
                 model.eval()
-            except Exception:
-                model = None  # fall back to heuristics
+            except (RuntimeError, OSError, ValueError):
+                model = None  # unloadable file — fall back to heuristics
         _judge_cache.append(model)
     return _judge_cache[0]
 
