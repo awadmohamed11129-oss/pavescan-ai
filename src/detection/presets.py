@@ -22,7 +22,7 @@ DEFAULT_PRESET = "Balanced (app default)"
 
 DETECTION_PRESETS = {
     "Balanced (app default)": {
-        "description": "The standard settings the app has always used. Good starting point.",
+        "description": "The standard settings. Auto version = Best of Both (V4) when the new detector is installed. Good starting point.",
         "values": {
             "confidence": 0.15,
             "imgsz": 1280,

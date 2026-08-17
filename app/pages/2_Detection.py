@@ -138,11 +138,11 @@ with st.sidebar:
             key="ensemble_version",
             format_func=lambda v: version_labels[v],
             on_change=_knob_touched,
-            help="Which seg + det pair the ensemble runs. Auto = V2 seg with V1 fallback (today's default).",
+            help="Which models the ensemble runs. Auto = Best of Both (V4) when the new detector is installed, otherwise V2.",
         )
         if not new_det_present:
             st.caption(
-                "V3/V4 require `pavescan_rdd2022_v2.pt` in `models/` — not installed yet."
+                "V3/V4 require `pavescan_rdd2022_v2.pt` in `models/` — not installed yet. Auto runs as V2 until then."
             )
 
     available_models = list_available_models()

@@ -59,10 +59,20 @@ else:
     except FileNotFoundError as e:
         check("pavescan_rdd2022_v2.pt" in str(e), f"raise names the missing file ({e})")
 
-print("== 'auto' never auto-adopts the new detector ==")
+print("== 'auto' = Best of Both (V4) with graceful fallback ==")
 models, _ = load_ensemble_models(version="auto")
-check("pavescan_rdd2022_v2" not in models, "auto excludes pavescan_rdd2022_v2")
-check("pavescan_rdd2022" in models, "auto still uses the V1 detector")
+check("pavescan_rdd2022" in models, "auto keeps the V1 detector")
+if NEW_DET.exists():
+    check(
+        "pavescan_rdd2022_v2" in models,
+        "auto includes the new detector when installed",
+    )
+    check(len(models) == 3, f"auto runs all three models ({sorted(models)})")
+else:
+    check(
+        "pavescan_rdd2022_v2" not in models,
+        "auto skips the new detector when missing (V2 behavior)",
+    )
 
 print("== v4 'Best of Both' slot wiring ==")
 check("v4" in MODEL_VERSIONS, "MODEL_VERSIONS has a v4 entry")

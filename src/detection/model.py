@@ -25,10 +25,10 @@ CUSTOM_MODELS = [
 
 # Per-version slot map: each ensemble runs every model file listed in its slots.
 # V1/V2 share the V1 detector; V3 pairs the V2 seg with the retrained RDD2022
-# detector (Kaggle yolo11l run) — its .pt is opt-in and may not be present yet.
-# V4 "Best of Both" runs BOTH detectors: the old det is stronger on distant
-# dashcam-perspective damage, the new det on close-up phone shots; IoU dedup
-# keeps the higher-confidence hit when they overlap.
+# detector (Kaggle yolo11l run). V4 "Best of Both" runs BOTH detectors: the old
+# det is stronger on distant dashcam-perspective damage, the new det on
+# close-up phone shots; IoU dedup keeps the higher-confidence hit when they
+# overlap. V4 is the app default ("auto" resolves to it, skipping missing files).
 MODEL_VERSIONS = {
     "v1": {"seg": "pavescan_crack_seg.pt", "det": "pavescan_rdd2022.pt"},
     "v2": {"seg": "pavescan_crack_seg_v2.pt", "det": "pavescan_rdd2022.pt"},
@@ -210,15 +210,16 @@ def load_ensemble_models(
         version: "v1" forces V1 seg + V1 det. "v2" forces V2 seg + V1 det.
             "v3" forces V2 seg + the retrained RDD2022 detector (raises if its
             file hasn't been dropped in yet). "v4" runs V2 seg + BOTH detectors
-            merged. "auto" prefers V2 seg with V1 fallback — the retrained
-            detector is opt-in only, never auto.
+            merged. "auto" runs the V4 slots with graceful fallback: missing
+            files are skipped, so without the retrained detector it behaves
+            like V2, and without the V2 seg it falls back to the V1 seg.
 
     Returns:
         models: dict mapping model file stem to loaded YOLO model
         model_paths: dict mapping model file stem to file path (needed for SAHI)
     """
     if version == "auto":
-        slots = dict(MODEL_VERSIONS["v2"])
+        slots = dict(MODEL_VERSIONS["v4"])
         if not (MODELS_DIR / slots["seg"]).exists():
             slots["seg"] = MODEL_VERSIONS["v1"]["seg"]
     elif version in MODEL_VERSIONS:
