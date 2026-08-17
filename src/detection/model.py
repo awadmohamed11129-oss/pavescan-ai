@@ -11,6 +11,7 @@ import numpy as np
 from ultralytics import YOLO
 
 from .calibration import apply_calibration
+from .shadow_filter import flag_suspected_shadows
 
 # Where trained models live
 MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
@@ -1064,6 +1065,7 @@ def run_inference(
     model_name: str = "single",
     road_gating: bool = False,
     hood_mask: np.ndarray | None = None,
+    flag_shadows: bool = True,
 ) -> dict:
     """Run crack detection on a single image with one model.
 
@@ -1096,6 +1098,12 @@ def run_inference(
         detections, road_info = apply_road_gating(
             detections, image, hood_mask=hood_mask
         )
+
+    # Tag + downgrade suspected shadow FPs BEFORE classification so severity
+    # and safety priority build on the downgraded confidence. Never deletes.
+    # Runs after gating: only on-road detections are worth judging.
+    if flag_shadows:
+        flag_suspected_shadows(image, detections)
 
     # Two-pass: classify all detections with full context
     classify_all_detections(detections, image.shape)
@@ -1155,6 +1163,7 @@ def run_ensemble_inference(
     fusion_method: str = "iou_dedup",
     road_gating: bool = False,
     hood_mask: np.ndarray | None = None,
+    flag_shadows: bool = True,
 ) -> dict:
     """Run multiple models on the same image and merge results.
 
@@ -1221,6 +1230,12 @@ def run_ensemble_inference(
 
         merged, road_info = apply_road_gating(merged, image, hood_mask=hood_mask)
 
+    # Tag + downgrade suspected shadow FPs BEFORE classification so severity
+    # and safety priority build on the downgraded confidence. Never deletes.
+    # Runs after gating: only on-road detections are worth judging.
+    if flag_shadows:
+        flag_suspected_shadows(image, merged)
+
     # Two-pass: classify all merged detections with full context
     classify_all_detections(merged, image.shape)
 
@@ -1248,11 +1263,30 @@ def run_ensemble_inference(
     }
 
 
+def _draw_dashed_rect(image: np.ndarray, pt1: tuple, pt2: tuple, color: tuple, thickness: int) -> None:
+    """Dashed rectangle — the visual marker for suspected-shadow detections."""
+    x1, y1 = pt1
+    x2, y2 = pt2
+    dash, gap = 10, 7
+    for xa in range(x1, x2, dash + gap):
+        cv2.line(image, (xa, y1), (min(xa + dash, x2), y1), color, thickness)
+        cv2.line(image, (xa, y2), (min(xa + dash, x2), y2), color, thickness)
+    for ya in range(y1, y2, dash + gap):
+        cv2.line(image, (x1, ya), (x1, min(ya + dash, y2)), color, thickness)
+        cv2.line(image, (x2, ya), (x2, min(ya + dash, y2)), color, thickness)
+
+
+# Suspected-shadow outline color (BGR): amber, visually distinct from the
+# solid priority-colored boxes.
+SHADOW_SUSPECT_BGR = (0, 170, 255)
+
+
 def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
     """Draw bounding boxes, labels, and priority indicators on an image.
 
     Uses safety priority colors when available, falls back to severity colors.
     Critical/urgent defects get thicker borders for visual emphasis.
+    Suspected shadows get a dashed amber outline + "possible shadow" label.
     """
     severity_colors = {
         "low": (0, 200, 0),  # green
@@ -1264,9 +1298,13 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
         bbox = det["bbox"]
         x1, y1, x2, y2 = int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3])
 
+        shadow_suspect = det.get("shadow_suspect", False)
+
         # Priority color if available, else severity color
         priority_key = det.get("safety_priority")
-        if priority_key and priority_key in SAFETY_PRIORITIES:
+        if shadow_suspect:
+            color = SHADOW_SUSPECT_BGR
+        elif priority_key and priority_key in SAFETY_PRIORITIES:
             color = SAFETY_PRIORITIES[priority_key]["color_bgr"]
         else:
             color = severity_colors.get(det.get("severity", "low"), (200, 200, 200))
@@ -1274,14 +1312,19 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
         # Thicker borders for critical/urgent
         box_thickness = 3 if priority_key in ("critical", "urgent") else 2
 
-        # Draw box
-        cv2.rectangle(image, (x1, y1), (x2, y2), color, box_thickness)
+        # Draw box — dashed for suspected shadows, solid otherwise
+        if shadow_suspect:
+            _draw_dashed_rect(image, (x1, y1), (x2, y2), color, box_thickness)
+        else:
+            cv2.rectangle(image, (x1, y1), (x2, y2), color, box_thickness)
 
         # Build label: "ClassName 85% [CRITICAL]"
         priority_tag = ""
         if priority_key and priority_key in SAFETY_PRIORITIES:
             priority_tag = f" [{SAFETY_PRIORITIES[priority_key]['label']}]"
-        label = f"{det['class_name']} {det['confidence']:.0%}{priority_tag}"
+        # ASCII only — cv2.putText's Hershey fonts render non-ASCII as "?"
+        shadow_tag = " (possible shadow)" if shadow_suspect else ""
+        label = f"{det['class_name']} {det['confidence']:.0%}{priority_tag}{shadow_tag}"
 
         font_scale = 0.5
         thickness = 1

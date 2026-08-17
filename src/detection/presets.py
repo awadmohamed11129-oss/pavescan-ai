@@ -31,6 +31,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "auto",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "High Precision": {
@@ -43,6 +45,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "auto",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "Max Recall (SAHI)": {
@@ -55,6 +59,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 320,
             "use_wbf": False,
             "ensemble_version": "auto",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "Thorough (TTA + WBF)": {
@@ -67,6 +73,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": True,
             "ensemble_version": "auto",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "Classic V1-era (640px)": {
@@ -79,6 +87,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "auto",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "New Detector (RDD2022 v2)": {
@@ -91,6 +101,8 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "v3",
+            "flag_shadows": True,
+            "shadow_boost": False,
         },
     },
     "Best of Both (V2 + V3)": {

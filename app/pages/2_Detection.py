@@ -28,6 +28,7 @@ from src.detection.model import (
 )
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
+from src.detection.shadow_filter import normalize_shadows
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
 st.title("AI Crack Detection")
@@ -245,6 +246,20 @@ with st.sidebar:
     if not road_model_present:
         st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
 
+    flag_shadows = st.toggle(
+        "Flag possible shadows",
+        key="flag_shadows",
+        on_change=_knob_touched,
+        help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
+    )
+
+    shadow_boost = st.toggle(
+        "Shadow Boost preprocessing",
+        key="shadow_boost",
+        on_change=_knob_touched,
+        help="Experimental. Brightens broad shadowed areas before inference so damage hiding inside a shadow stays detectable. Thin dark features (cracks) are preserved.",
+    )
+
     # Priority filter
     st.markdown("---")
     st.header("Display Filters")
@@ -341,6 +356,8 @@ if st.button("Run Detection on All Images", type="primary"):
             file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
             file.seek(0)
             image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+            if shadow_boost:
+                image = normalize_shadows(image)
 
             r1 = run_ensemble_inference(
                 ensemble_v1,
@@ -354,6 +371,7 @@ if st.button("Run Detection on All Images", type="primary"):
                 fusion_method=fusion,
                 road_gating=use_road_gating,
                 hood_mask=batch_hood_mask,
+                flag_shadows=flag_shadows,
             )
             r2 = run_ensemble_inference(
                 ensemble_v2,
@@ -367,6 +385,7 @@ if st.button("Run Detection on All Images", type="primary"):
                 fusion_method=fusion,
                 road_gating=use_road_gating,
                 hood_mask=batch_hood_mask,
+                flag_shadows=flag_shadows,
             )
             time_v1 += r1.get("inference_time_ms", 0)
             time_v2 += r2.get("inference_time_ms", 0)
@@ -410,6 +429,8 @@ if st.button("Run Detection on All Images", type="primary"):
             file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
             file.seek(0)
             image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+            if shadow_boost:
+                image = normalize_shadows(image)
 
             if mode == "Ensemble (Both Models)":
                 result = run_ensemble_inference(
@@ -424,6 +445,7 @@ if st.button("Run Detection on All Images", type="primary"):
                     fusion_method="wbf" if use_wbf else "iou_dedup",
                     road_gating=use_road_gating,
                     hood_mask=batch_hood_mask,
+                    flag_shadows=flag_shadows,
                 )
                 # Accumulate per-model counts
                 for name, count in result.get("per_model_counts", {}).items():
@@ -440,6 +462,7 @@ if st.button("Run Detection on All Images", type="primary"):
                     else "single",
                     road_gating=use_road_gating,
                     hood_mask=batch_hood_mask,
+                    flag_shadows=flag_shadows,
                 )
 
             total_inference_ms += result.get("inference_time_ms", 0)
@@ -844,7 +867,9 @@ if "detection_results" in st.session_state:
                     raw_rows = [
                         {
                             "class": d.get("class_name", ""),
-                            "confidence": f"{d.get('confidence', 0):.0%}",
+                            "confidence": f"{d.get('confidence', 0):.0%} (was {d['confidence_raw']:.0%})"
+                            if "confidence_raw" in d
+                            else f"{d.get('confidence', 0):.0%}",
                             "est. precision": f"{d['confidence_calibrated']:.0%}"
                             if "confidence_calibrated" in d
                             else "—",
@@ -852,6 +877,9 @@ if "detection_results" in st.session_state:
                             "priority": d.get(
                                 "original_safety_priority", d.get("safety_priority", "")
                             ),
+                            "shadow?": "⚠ possible shadow — review"
+                            if d.get("shadow_suspect")
+                            else "",
                             "width_px": f"{d.get('width_pixels', 0):.0f}",
                             "models": ", ".join(d.get("models_agreeing", [])),
                         }
@@ -948,7 +976,9 @@ if "detection_results" in st.session_state:
                         rows.append(
                             {
                                 "class": d.get("class_name", ""),
-                                "confidence": f"{d.get('confidence', 0):.0%}",
+                                "confidence": f"{d.get('confidence', 0):.0%} (was {d['confidence_raw']:.0%})"
+                                if "confidence_raw" in d
+                                else f"{d.get('confidence', 0):.0%}",
                                 "est. precision": f"{d['confidence_calibrated']:.0%}"
                                 if "confidence_calibrated" in d
                                 else "—",
@@ -957,6 +987,9 @@ if "detection_results" in st.session_state:
                                     "original_safety_priority",
                                     d.get("safety_priority", ""),
                                 ),
+                                "shadow?": "⚠ possible shadow — review"
+                                if d.get("shadow_suspect")
+                                else "",
                                 "width_px": f"{d.get('width_pixels', 0):.0f}",
                                 "models": ", ".join(d.get("models_agreeing", [])),
                             }
