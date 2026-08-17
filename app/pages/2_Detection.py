@@ -13,6 +13,7 @@ sys.path.insert(0, str(project_root))
 
 from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
+from src.detection.hood_calibration import hood_mask_for_batch
 from src.detection.model import (
     MODEL_VERSIONS,
     MODELS_DIR,
@@ -26,6 +27,7 @@ from src.detection.model import (
     summarize_detections,
 )
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
+from src.detection.road_gating import ROAD_MODEL_FILE
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
 st.title("AI Crack Detection")
@@ -36,6 +38,9 @@ st.title("AI Crack Detection")
 for _knob, _default in DETECTION_PRESETS[DEFAULT_PRESET]["values"].items():
     st.session_state.setdefault(_knob, _default)
 st.session_state.setdefault("detection_preset", DEFAULT_PRESET)
+# Road gating is not a preset knob — presets never touch it. Default OFF until
+# the fail-open safety evidence lands (locked decision, HANDOFF-dashcam.md §2).
+st.session_state.setdefault("use_road_gating", False)
 
 
 def _apply_preset():
@@ -228,6 +233,17 @@ with st.sidebar:
         help="Ensemble-only. Averages overlapping boxes from both models weighted by confidence instead of dropping the loser. Typically +1-3 mAP at minimal extra cost.",
     )
 
+    road_model_present = (MODELS_DIR / ROAD_MODEL_FILE).exists()
+    use_road_gating = st.toggle(
+        "Road-Surface Gating",
+        key="use_road_gating",
+        on_change=_knob_touched,
+        disabled=not road_model_present,
+        help="Keeps only detections on the road surface — removes false positives on vehicles, sidewalks, curbs, and the car's own hood (dashcam footage). Fail-open: images without clear road context are left untouched.",
+    )
+    if not road_model_present:
+        st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
+
     # Priority filter
     st.markdown("---")
     st.header("Display Filters")
@@ -300,6 +316,21 @@ with st.spinner("Loading model(s)..."):
 if st.button("Run Detection on All Images", type="primary"):
     progress = st.progress(0, text="Running detection...")
 
+    # Hood auto-calibration: a batch of same-resolution images from one mounted
+    # camera (dashcam frames) has a fixed hood region detectable from the batch
+    # itself. Mixed uploads or small batches yield None — no hood mask.
+    batch_hood_mask = None
+    if use_road_gating and road_model_present:
+        batch_images = []
+        for file in uploaded_files:
+            file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
+            file.seek(0)
+            decoded = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+            if decoded is not None:
+                batch_images.append(decoded)
+        batch_hood_mask = hood_mask_for_batch(batch_images)
+        del batch_images
+
     if mode == "Compare Versions":
         all_v1, all_v2 = [], []
         time_v1 = time_v2 = 0.0
@@ -320,6 +351,8 @@ if st.button("Run Detection on All Images", type="primary"):
                 sahi_slice_size=sahi_slice_size,
                 model_paths=paths_v1,
                 fusion_method=fusion,
+                road_gating=use_road_gating,
+                hood_mask=batch_hood_mask,
             )
             r2 = run_ensemble_inference(
                 ensemble_v2,
@@ -331,6 +364,8 @@ if st.button("Run Detection on All Images", type="primary"):
                 sahi_slice_size=sahi_slice_size,
                 model_paths=paths_v2,
                 fusion_method=fusion,
+                road_gating=use_road_gating,
+                hood_mask=batch_hood_mask,
             )
             time_v1 += r1.get("inference_time_ms", 0)
             time_v2 += r2.get("inference_time_ms", 0)
@@ -386,6 +421,8 @@ if st.button("Run Detection on All Images", type="primary"):
                     sahi_slice_size=sahi_slice_size,
                     model_paths=ensemble_paths,
                     fusion_method="wbf" if use_wbf else "iou_dedup",
+                    road_gating=use_road_gating,
+                    hood_mask=batch_hood_mask,
                 )
                 # Accumulate per-model counts
                 for name, count in result.get("per_model_counts", {}).items():
@@ -400,6 +437,8 @@ if st.button("Run Detection on All Images", type="primary"):
                     model_name=Path(selected_model_path).stem
                     if selected_model_path
                     else "single",
+                    road_gating=use_road_gating,
+                    hood_mask=batch_hood_mask,
                 )
 
             total_inference_ms += result.get("inference_time_ms", 0)
@@ -449,6 +488,23 @@ if st.button("Run Detection on All Images", type="primary"):
             st.success(
                 f"Detection complete in **{time_str}** ({settings_str}) — "
                 f"{total_merged} detections across {len(uploaded_files)} image(s)"
+            )
+
+        if use_road_gating:
+            gated_images = sum(
+                1
+                for r in all_results
+                if (r["result"].get("road_gating") or {}).get("applied")
+            )
+            removed_total = sum(
+                len((r["result"].get("road_gating") or {}).get("removed", []))
+                for r in all_results
+            )
+            st.info(
+                f"Road gating: {removed_total} off-road detection(s) removed on "
+                f"{gated_images}/{len(all_results)} image(s); the rest kept their "
+                f"detections (fail-open or all on-road)."
+                + (" Hood mask auto-calibrated from this batch." if batch_hood_mask is not None else "")
             )
 
 # ==========================================
@@ -766,6 +822,20 @@ if "detection_results" in st.session_state:
             img_time = item["result"].get("inference_time_ms", 0)
             if img_time > 0:
                 st.caption(f"Inference time: {img_time:.0f}ms")
+
+            gating = item["result"].get("road_gating")
+            if gating is not None:
+                if gating.get("applied"):
+                    st.caption(
+                        f"Road gating: road coverage {gating['coverage']:.0%}, "
+                        f"{len(gating.get('removed', []))} off-road detection(s) removed, "
+                        f"{gating['kept']} kept."
+                    )
+                else:
+                    st.caption(
+                        f"Road gating: skipped (road coverage {gating['coverage']:.0%} "
+                        f"≤ 20% or road model unavailable) — detections untouched."
+                    )
 
             if display_style == "Raw boxes":
                 if dets:

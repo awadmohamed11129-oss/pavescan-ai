@@ -1062,6 +1062,8 @@ def run_inference(
     imgsz: int = DEFAULT_IMGSZ,
     augment: bool = False,
     model_name: str = "single",
+    road_gating: bool = False,
+    hood_mask: np.ndarray | None = None,
 ) -> dict:
     """Run crack detection on a single image with one model.
 
@@ -1084,6 +1086,17 @@ def run_inference(
     for det in detections:
         det["models_agreeing"] = [model_name]
 
+    # Optional road-surface gating (fail-open) BEFORE classification so
+    # density/severity reflect only on-road detections. Imported locally to
+    # avoid the model<->road_gating import cycle.
+    road_info = None
+    if road_gating:
+        from .road_gating import apply_road_gating
+
+        detections, road_info = apply_road_gating(
+            detections, image, hood_mask=hood_mask
+        )
+
     # Two-pass: classify all detections with full context
     classify_all_detections(detections, image.shape)
 
@@ -1104,6 +1117,7 @@ def run_inference(
         "detections": detections,
         "clusters": clusters,
         "inference_time_ms": inference_ms,
+        "road_gating": road_info,
     }
 
 
@@ -1139,6 +1153,8 @@ def run_ensemble_inference(
     sahi_slice_size: int = DEFAULT_SAHI_SLICE_SIZE,
     model_paths: dict[str, str] | None = None,
     fusion_method: str = "iou_dedup",
+    road_gating: bool = False,
+    hood_mask: np.ndarray | None = None,
 ) -> dict:
     """Run multiple models on the same image and merge results.
 
@@ -1196,6 +1212,15 @@ def run_ensemble_inference(
     # Multi-model agreement is the headline trust signal for cluster cards.
     _track_model_agreement(merged, detections_by_model)
 
+    # Optional road-surface gating (fail-open) BEFORE classification so
+    # density/severity reflect only on-road detections. Imported locally to
+    # avoid the model<->road_gating import cycle.
+    road_info = None
+    if road_gating:
+        from .road_gating import apply_road_gating
+
+        merged, road_info = apply_road_gating(merged, image, hood_mask=hood_mask)
+
     # Two-pass: classify all merged detections with full context
     classify_all_detections(merged, image.shape)
 
@@ -1219,6 +1244,7 @@ def run_ensemble_inference(
         "clusters": clusters,
         "per_model_counts": per_model_counts,
         "inference_time_ms": inference_ms,
+        "road_gating": road_info,
     }
 
 

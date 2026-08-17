@@ -5,6 +5,7 @@ opencv-python-headless==4.11.0.86
 Pillow==12.2.0
 sahi==0.11.36
 ensemble-boxes==1.0.9
+onnxruntime==1.28.0
 matplotlib==3.10.8
 
 # Geospatial
