@@ -11,6 +11,7 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import (
     MODEL_VERSIONS,
@@ -49,6 +50,7 @@ def _apply_preset():
 def _knob_touched():
     """Any manual knob change means the settings no longer match a preset."""
     st.session_state["detection_preset"] = CUSTOM_PRESET
+
 
 # Sidebar controls
 with st.sidebar:
@@ -299,21 +301,35 @@ if st.button("Run Detection on All Images", type="primary"):
             image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
 
             r1 = run_ensemble_inference(
-                ensemble_v1, image,
-                confidence=confidence, imgsz=imgsz, augment=use_tta,
-                use_sahi=use_sahi, sahi_slice_size=sahi_slice_size,
-                model_paths=paths_v1, fusion_method=fusion,
+                ensemble_v1,
+                image,
+                confidence=confidence,
+                imgsz=imgsz,
+                augment=use_tta,
+                use_sahi=use_sahi,
+                sahi_slice_size=sahi_slice_size,
+                model_paths=paths_v1,
+                fusion_method=fusion,
             )
             r2 = run_ensemble_inference(
-                ensemble_v2, image,
-                confidence=confidence, imgsz=imgsz, augment=use_tta,
-                use_sahi=use_sahi, sahi_slice_size=sahi_slice_size,
-                model_paths=paths_v2, fusion_method=fusion,
+                ensemble_v2,
+                image,
+                confidence=confidence,
+                imgsz=imgsz,
+                augment=use_tta,
+                use_sahi=use_sahi,
+                sahi_slice_size=sahi_slice_size,
+                model_paths=paths_v2,
+                fusion_method=fusion,
             )
             time_v1 += r1.get("inference_time_ms", 0)
             time_v2 += r2.get("inference_time_ms", 0)
-            all_v1.append({"filename": file.name, "result": r1, "original": image.copy()})
-            all_v2.append({"filename": file.name, "result": r2, "original": image.copy()})
+            all_v1.append(
+                {"filename": file.name, "result": r1, "original": image.copy()}
+            )
+            all_v2.append(
+                {"filename": file.name, "result": r2, "original": image.copy()}
+            )
 
             progress.progress(
                 (i + 1) / len(uploaded_files),
@@ -336,7 +352,7 @@ if st.button("Run Detection on All Images", type="primary"):
         total_v2 = sum(len(r["result"]["detections"]) for r in all_v2)
         st.success(
             f"Comparison complete — {left_label}: **{total_v1}** dets in "
-            f"{time_v1/1000:.1f}s  |  {right_label}: **{total_v2}** dets in {time_v2/1000:.1f}s"
+            f"{time_v1 / 1000:.1f}s  |  {right_label}: **{total_v2}** dets in {time_v2 / 1000:.1f}s"
         )
 
     else:
@@ -351,7 +367,8 @@ if st.button("Run Detection on All Images", type="primary"):
 
             if mode == "Ensemble (Both Models)":
                 result = run_ensemble_inference(
-                    ensemble, image,
+                    ensemble,
+                    image,
                     confidence=confidence,
                     imgsz=imgsz,
                     augment=use_tta,
@@ -365,19 +382,24 @@ if st.button("Run Detection on All Images", type="primary"):
                     total_per_model[name] = total_per_model.get(name, 0) + count
             else:
                 result = run_inference(
-                    model, image,
+                    model,
+                    image,
                     confidence=confidence,
                     imgsz=imgsz,
                     augment=use_tta,
-                    model_name=Path(selected_model_path).stem if selected_model_path else "single",
+                    model_name=Path(selected_model_path).stem
+                    if selected_model_path
+                    else "single",
                 )
 
             total_inference_ms += result.get("inference_time_ms", 0)
 
-            all_results.append({
-                "filename": file.name,
-                "result": result,
-            })
+            all_results.append(
+                {
+                    "filename": file.name,
+                    "result": result,
+                }
+            )
 
             progress.progress(
                 (i + 1) / len(uploaded_files),
@@ -392,7 +414,11 @@ if st.button("Run Detection on All Images", type="primary"):
         total_merged = sum(len(r["result"]["detections"]) for r in all_results)
 
         # Timing display
-        time_str = f"{total_inference_ms / 1000:.1f}s" if total_inference_ms >= 1000 else f"{total_inference_ms:.0f}ms"
+        time_str = (
+            f"{total_inference_ms / 1000:.1f}s"
+            if total_inference_ms >= 1000
+            else f"{total_inference_ms:.0f}ms"
+        )
         settings_parts = [f"{imgsz}px"]
         if use_tta:
             settings_parts.append("TTA")
@@ -455,7 +481,7 @@ if st.session_state.get("compare_mode"):
     with cmp_col1:
         st.markdown(f"### {cmp_left}")
         st.metric("Total detections", sum_v1["total_detections"])
-        st.metric("Inference time", f"{timing['v1']/1000:.1f}s")
+        st.metric("Inference time", f"{timing['v1'] / 1000:.1f}s")
         st.caption(
             f"Critical: {sum_v1['by_priority'].get('critical', 0)}  |  "
             f"Urgent: {sum_v1['by_priority'].get('urgent', 0)}  |  "
@@ -465,7 +491,7 @@ if st.session_state.get("compare_mode"):
     with cmp_col2:
         st.markdown(f"### {cmp_right}")
         st.metric("Total detections", sum_v2["total_detections"])
-        st.metric("Inference time", f"{timing['v2']/1000:.1f}s")
+        st.metric("Inference time", f"{timing['v2'] / 1000:.1f}s")
         st.caption(
             f"Critical: {sum_v2['by_priority'].get('critical', 0)}  |  "
             f"Urgent: {sum_v2['by_priority'].get('urgent', 0)}  |  "
@@ -488,35 +514,25 @@ if st.session_state.get("compare_mode"):
             f"\U0001f4f7 {r1['filename']} — {cmp_left}: {len(r1['result']['detections'])} dets  |  "
             f"{cmp_right}: {len(r2['result']['detections'])} dets"
         ):
-            img_col0, img_col1, img_col2 = st.columns(3)
             dets_v1 = r1["result"]["detections"]
             dets_v2 = r2["result"]["detections"]
             mask_count_v1 = sum(1 for d in dets_v1 if d.get("mask") is not None)
             mask_count_v2 = sum(1 for d in dets_v2 if d.get("mask") is not None)
-            with img_col0:
-                st.markdown("**Original**")
-                st.image(
-                    cv2.cvtColor(r1["original"], cv2.COLOR_BGR2RGB),
-                    width="stretch",
-                    output_format="PNG",
-                )
-                st.caption("Photo as uploaded")
-            with img_col1:
-                st.markdown(f"**{cmp_left}** — {r1['result'].get('inference_time_ms', 0):.0f}ms")
-                st.image(
-                    cv2.cvtColor(r1["result"]["annotated_image"], cv2.COLOR_BGR2RGB),
-                    width="stretch",
-                    output_format="PNG",
-                )
-                st.caption(f"Mask outlines: {mask_count_v1}/{len(dets_v1)}")
-            with img_col2:
-                st.markdown(f"**{cmp_right}** — {r2['result'].get('inference_time_ms', 0):.0f}ms")
-                st.image(
-                    cv2.cvtColor(r2["result"]["annotated_image"], cv2.COLOR_BGR2RGB),
-                    width="stretch",
-                    output_format="PNG",
-                )
-                st.caption(f"Mask outlines: {mask_count_v2}/{len(dets_v2)}")
+            zoomable_row(
+                [
+                    (r1["original"], "Original", "Photo as uploaded"),
+                    (
+                        r1["result"]["annotated_image"],
+                        f"{cmp_left} — {r1['result'].get('inference_time_ms', 0):.0f}ms",
+                        f"Mask outlines: {mask_count_v1}/{len(dets_v1)}",
+                    ),
+                    (
+                        r2["result"]["annotated_image"],
+                        f"{cmp_right} — {r2['result'].get('inference_time_ms', 0):.0f}ms",
+                        f"Mask outlines: {mask_count_v2}/{len(dets_v2)}",
+                    ),
+                ],
+            )
 
     st.markdown("---")
 
@@ -642,22 +658,35 @@ if "detection_results" in st.session_state:
         col_chart, col_class = st.columns(2)
 
         with col_chart:
-            fig = go.Figure(data=[go.Pie(
-                labels=["Critical", "Urgent", "Monitor", "Routine"],
-                values=[critical_count, urgent_count, monitor_count, routine_count],
-                marker_colors=["#FF1744", "#FF9100", "#FFC400", "#00C853"],
-                hole=0.4,
-            )])
+            fig = go.Figure(
+                data=[
+                    go.Pie(
+                        labels=["Critical", "Urgent", "Monitor", "Routine"],
+                        values=[
+                            critical_count,
+                            urgent_count,
+                            monitor_count,
+                            routine_count,
+                        ],
+                        marker_colors=["#FF1744", "#FF9100", "#FFC400", "#00C853"],
+                        hole=0.4,
+                    )
+                ]
+            )
             fig.update_layout(title="Safety Priority Distribution")
             st.plotly_chart(fig, width="stretch")
 
         with col_class:
             if summary["by_class"]:
-                fig2 = go.Figure(data=[go.Bar(
-                    x=list(summary["by_class"].keys()),
-                    y=list(summary["by_class"].values()),
-                    marker_color="#FF4B4B",
-                )])
+                fig2 = go.Figure(
+                    data=[
+                        go.Bar(
+                            x=list(summary["by_class"].keys()),
+                            y=list(summary["by_class"].values()),
+                            marker_color="#FF4B4B",
+                        )
+                    ]
+                )
                 fig2.update_layout(title="Detections by Class")
                 st.plotly_chart(fig2, width="stretch")
 
@@ -704,37 +733,25 @@ if "detection_results" in st.session_state:
             # Cluster outline image (raw boxes are kept for Compare mode).
             # `is not None` check, not `or` — numpy arrays raise on bool().
             clusters_img = item["result"].get("annotated_clusters")
-            cluster_annotated = clusters_img if clusters_img is not None else item["result"]["annotated_image"]
+            cluster_annotated = (
+                clusters_img
+                if clusters_img is not None
+                else item["result"]["annotated_image"]
+            )
             raw_annotated = item["result"]["annotated_image"]
 
             if display_style == "Raw boxes":
-                st.image(
-                    cv2.cvtColor(raw_annotated, cv2.COLOR_BGR2RGB),
-                    width="stretch",
-                    output_format="PNG",
-                )
+                zoomable_image(raw_annotated, height=560)
             elif display_style == "Both":
-                img_col_c, img_col_r = st.columns(2)
-                with img_col_c:
-                    st.markdown("**Cluster regions**")
-                    st.image(
-                        cv2.cvtColor(cluster_annotated, cv2.COLOR_BGR2RGB),
-                        width="stretch",
-                        output_format="PNG",
-                    )
-                with img_col_r:
-                    st.markdown("**Raw detections**")
-                    st.image(
-                        cv2.cvtColor(raw_annotated, cv2.COLOR_BGR2RGB),
-                        width="stretch",
-                        output_format="PNG",
-                    )
-            else:
-                st.image(
-                    cv2.cvtColor(cluster_annotated, cv2.COLOR_BGR2RGB),
-                    width="stretch",
-                    output_format="PNG",
+                zoomable_row(
+                    [
+                        (cluster_annotated, "Cluster regions", ""),
+                        (raw_annotated, "Raw detections", ""),
+                    ],
+                    height=420,
                 )
+            else:
+                zoomable_image(cluster_annotated, height=560)
 
             img_time = item["result"].get("inference_time_ms", 0)
             if img_time > 0:
@@ -746,16 +763,22 @@ if "detection_results" in st.session_state:
                         {
                             "class": d.get("class_name", ""),
                             "confidence": f"{d.get('confidence', 0):.0%}",
-                            "est. precision": f"{d['confidence_calibrated']:.0%}" if "confidence_calibrated" in d else "—",
+                            "est. precision": f"{d['confidence_calibrated']:.0%}"
+                            if "confidence_calibrated" in d
+                            else "—",
                             "severity": d.get("severity", ""),
-                            "priority": d.get("original_safety_priority", d.get("safety_priority", "")),
+                            "priority": d.get(
+                                "original_safety_priority", d.get("safety_priority", "")
+                            ),
                             "width_px": f"{d.get('width_pixels', 0):.0f}",
                             "models": ", ".join(d.get("models_agreeing", [])),
                         }
                         for d in dets
                     ]
                     st.dataframe(raw_rows, width="stretch", hide_index=True)
-                    st.caption("Unfiltered raw model output — priority filter applies to cluster cards only.")
+                    st.caption(
+                        "Unfiltered raw model output — priority filter applies to cluster cards only."
+                    )
                 else:
                     st.caption("No detections on this image.")
                 continue
@@ -780,7 +803,9 @@ if "detection_results" in st.session_state:
                 key = f"{item['filename']}::{cid}"
                 suggested = cluster.get("suggested_priority", "routine")
                 effective = overrides.get(key, suggested)
-                eff_info = SAFETY_PRIORITIES.get(effective, SAFETY_PRIORITIES["routine"])
+                eff_info = SAFETY_PRIORITIES.get(
+                    effective, SAFETY_PRIORITIES["routine"]
+                )
                 is_overridden = key in overrides and overrides[key] != suggested
 
                 n_signals = cluster.get("detection_count", 0)
@@ -830,21 +855,30 @@ if "detection_results" in st.session_state:
                         st.rerun()
 
                 indices = cluster.get("detection_indices", [])
-                with st.expander(f"Underlying detections ({len(indices)})", expanded=False):
+                with st.expander(
+                    f"Underlying detections ({len(indices)})", expanded=False
+                ):
                     rows = []
                     for idx in indices:
                         if idx >= len(dets):
                             continue
                         d = dets[idx]
-                        rows.append({
-                            "class": d.get("class_name", ""),
-                            "confidence": f"{d.get('confidence', 0):.0%}",
-                            "est. precision": f"{d['confidence_calibrated']:.0%}" if "confidence_calibrated" in d else "—",
-                            "severity": d.get("severity", ""),
-                            "raw_priority": d.get("original_safety_priority", d.get("safety_priority", "")),
-                            "width_px": f"{d.get('width_pixels', 0):.0f}",
-                            "models": ", ".join(d.get("models_agreeing", [])),
-                        })
+                        rows.append(
+                            {
+                                "class": d.get("class_name", ""),
+                                "confidence": f"{d.get('confidence', 0):.0%}",
+                                "est. precision": f"{d['confidence_calibrated']:.0%}"
+                                if "confidence_calibrated" in d
+                                else "—",
+                                "severity": d.get("severity", ""),
+                                "raw_priority": d.get(
+                                    "original_safety_priority",
+                                    d.get("safety_priority", ""),
+                                ),
+                                "width_px": f"{d.get('width_pixels', 0):.0f}",
+                                "models": ", ".join(d.get("models_agreeing", [])),
+                            }
+                        )
                     if rows:
                         st.dataframe(rows, width="stretch", hide_index=True)
 
