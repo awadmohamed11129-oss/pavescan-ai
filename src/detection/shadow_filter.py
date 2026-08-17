@@ -28,6 +28,8 @@ Signals (cheap OpenCV ops on the bbox plus a surrounding ring):
    signal gets the smallest weight.
 """
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 
@@ -35,6 +37,21 @@ import numpy as np
 # 2026-08-17 dashcam ground truth vs the 113-image eval set — see
 # scripts/eval_shadow_filter.py).
 SHADOW_SCORE_THRESHOLD = 0.60
+
+# Same location model.py uses (kept local: model.py imports this module, so
+# importing MODELS_DIR from it would be a cycle).
+_MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
+
+# Trained shadow-judge classifier (scripts/train_shadow_judge.py). When the
+# file exists, score_shadow uses its probability instead of the heuristic
+# signal blend; without it the heuristics still work.
+SHADOW_JUDGE_PATH = _MODELS_DIR / "shadow_judge.pt"
+
+# Crop spec shared by training and inference: bbox padded 30% per side (min
+# 12px), resized square.
+CROP_SIZE = 64
+
+_judge_cache: list = []  # [model] once loaded; [None] if load failed/absent
 
 # Confidence multiplier for flagged detections (downgrade, never delete).
 SHADOW_CONF_FACTOR = 0.5
@@ -59,6 +76,57 @@ _DARKNESS_MAX = 0.50
 # photometric cues are ambiguous (calibration: close-up hairline cracks mimic
 # soft bands). Those are never scored.
 _MAX_AREA_FRAC = 0.04
+
+
+def crop_for_judge(image_bgr: np.ndarray, bbox) -> np.ndarray | None:
+    """Extract the classifier's input crop: bbox + 30% pad, resized square.
+
+    Shared by training (scripts/train_shadow_judge.py) and inference so the
+    two can never drift apart."""
+    h, w = image_bgr.shape[:2]
+    x1, y1, x2, y2 = (round(float(v)) for v in bbox)
+    x1, y1 = max(0, x1), max(0, y1)
+    x2, y2 = min(w, x2), min(h, y2)
+    if x2 - x1 < 8 or y2 - y1 < 8:
+        return None
+    pad_x = max(12, (x2 - x1) * 3 // 10)
+    pad_y = max(12, (y2 - y1) * 3 // 10)
+    px1, py1 = max(0, x1 - pad_x), max(0, y1 - pad_y)
+    px2, py2 = min(w, x2 + pad_x), min(h, y2 + pad_y)
+    crop = image_bgr[py1:py2, px1:px2]
+    if crop.size == 0:
+        return None
+    return cv2.resize(crop, (CROP_SIZE, CROP_SIZE), interpolation=cv2.INTER_AREA)
+
+
+def _load_judge():
+    """Lazy-load the TorchScript judge; None when absent or unloadable."""
+    if not _judge_cache:
+        model = None
+        if SHADOW_JUDGE_PATH.exists():
+            try:
+                import torch
+
+                model = torch.jit.load(str(SHADOW_JUDGE_PATH), map_location="cpu")
+                model.eval()
+            except Exception:
+                model = None  # fall back to heuristics
+        _judge_cache.append(model)
+    return _judge_cache[0]
+
+
+def _judge_probability(image_bgr: np.ndarray, bbox) -> float | None:
+    model = _load_judge()
+    if model is None:
+        return None
+    crop = crop_for_judge(image_bgr, bbox)
+    if crop is None:
+        return None
+    import torch
+
+    x = torch.from_numpy(crop.astype(np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0)
+    with torch.no_grad():
+        return float(torch.sigmoid(model(x)))
 
 
 def _smoothstep(x: float, lo: float, hi: float) -> float:
@@ -98,6 +166,11 @@ def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
         return {"score": 0.0, "signals": {"reason": "bbox too small"}}
     if ((x2 - x1) * (y2 - y1)) / float(h * w) > _MAX_AREA_FRAC:
         return {"score": 0.0, "signals": {"reason": "close-up (out of scope)"}}
+
+    # Trained judge takes precedence over the heuristic blend when present.
+    prob = _judge_probability(image_bgr, detection["bbox"])
+    if prob is not None:
+        return {"score": round(prob, 3), "signals": {"judge": "cnn", "prob": round(prob, 3)}}
 
     # Pad by 30% of each dimension (min 12px) to get the surround ring.
     pad_x = max(12, (x2 - x1) * 3 // 10)
