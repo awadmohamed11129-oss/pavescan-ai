@@ -93,4 +93,16 @@ DETECTION_PRESETS = {
             "ensemble_version": "v3",
         },
     },
+    "Best of Both (V2 + V3)": {
+        "description": "Runs BOTH road-damage detectors plus the V2 crack model and merges results (highest confidence wins). Old detector is stronger on dashcam views, new one on close-up shots. ~50% slower. Requires pavescan_rdd2022_v2.pt in models/.",
+        "values": {
+            "confidence": 0.15,
+            "imgsz": 1280,
+            "use_tta": False,
+            "use_sahi": False,
+            "sahi_slice_size": 640,
+            "use_wbf": False,
+            "ensemble_version": "v4",
+        },
+    },
 }

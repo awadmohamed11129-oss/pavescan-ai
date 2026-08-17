@@ -64,6 +64,31 @@ models, _ = load_ensemble_models(version="auto")
 check("pavescan_rdd2022_v2" not in models, "auto excludes pavescan_rdd2022_v2")
 check("pavescan_rdd2022" in models, "auto still uses the V1 detector")
 
+print("== v4 'Best of Both' slot wiring ==")
+check("v4" in MODEL_VERSIONS, "MODEL_VERSIONS has a v4 entry")
+check(
+    MODEL_VERSIONS["v4"]
+    == {
+        "seg": "pavescan_crack_seg_v2.pt",
+        "det": "pavescan_rdd2022.pt",
+        "det2": "pavescan_rdd2022_v2.pt",
+    },
+    "v4 = V2 seg + BOTH detectors",
+)
+if NEW_DET.exists():
+    models, _ = load_ensemble_models(version="v4")
+    check(
+        set(models)
+        == {"pavescan_crack_seg_v2", "pavescan_rdd2022", "pavescan_rdd2022_v2"},
+        f"v4 loads all three slots ({sorted(models)})",
+    )
+else:
+    try:
+        load_ensemble_models(version="v4")
+        check(False, "v4 with missing file should raise FileNotFoundError")
+    except FileNotFoundError as e:
+        check("pavescan_rdd2022_v2.pt" in str(e), f"raise names the missing file ({e})")
+
 print("== preset definitions ==")
 check(
     DETECTION_PRESETS[DEFAULT_PRESET]["values"]["ensemble_version"] == "auto",
@@ -74,6 +99,12 @@ check(new_preset is not None, "New Detector preset exists")
 check(
     new_preset is not None and new_preset["values"]["ensemble_version"] == "v3",
     "New Detector preset selects v3",
+)
+bob_preset = DETECTION_PRESETS.get("Best of Both (V2 + V3)")
+check(bob_preset is not None, "Best of Both preset exists")
+check(
+    bob_preset is not None and bob_preset["values"]["ensemble_version"] == "v4",
+    "Best of Both preset selects v4",
 )
 
 print("== Detection page UI (AppTest) ==")
@@ -95,6 +126,14 @@ check(not at.exception, "New Detector preset selected without exception")
 check(
     at.session_state["ensemble_version"] == "v3",
     "preset drove ensemble_version to v3",
+)
+
+at.sidebar.selectbox(key="detection_preset").select("Best of Both (V2 + V3)")
+at.run()
+check(not at.exception, "Best of Both preset selected without exception")
+check(
+    at.session_state["ensemble_version"] == "v4",
+    "preset drove ensemble_version to v4",
 )
 if not NEW_DET.exists():
     errors = " | ".join(e.value for e in at.error)

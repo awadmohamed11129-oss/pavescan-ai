@@ -17,19 +17,27 @@ MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
 
 # Custom-trained model names (checked in order — v2 preferred, v1 fallback)
 CUSTOM_MODELS = [
-    "pavescan_crack_seg_v2.pt",   # YOLO11-seg — 1-class segmentation (crack)
-    "pavescan_rdd2022_v2.pt",     # YOLO11 — 4-class detection (road damage)
-    "pavescan_crack_seg.pt",      # YOLOv8n-seg fallback
-    "pavescan_rdd2022.pt",        # YOLOv8n fallback
+    "pavescan_crack_seg_v2.pt",  # YOLO11-seg — 1-class segmentation (crack)
+    "pavescan_rdd2022_v2.pt",  # YOLO11 — 4-class detection (road damage)
+    "pavescan_crack_seg.pt",  # YOLOv8n-seg fallback
+    "pavescan_rdd2022.pt",  # YOLOv8n fallback
 ]
 
-# Per-version slot map: each ensemble has one segmentation model + one detection model.
+# Per-version slot map: each ensemble runs every model file listed in its slots.
 # V1/V2 share the V1 detector; V3 pairs the V2 seg with the retrained RDD2022
 # detector (Kaggle yolo11l run) — its .pt is opt-in and may not be present yet.
+# V4 "Best of Both" runs BOTH detectors: the old det is stronger on distant
+# dashcam-perspective damage, the new det on close-up phone shots; IoU dedup
+# keeps the higher-confidence hit when they overlap.
 MODEL_VERSIONS = {
-    "v1": {"seg": "pavescan_crack_seg.pt",    "det": "pavescan_rdd2022.pt"},
+    "v1": {"seg": "pavescan_crack_seg.pt", "det": "pavescan_rdd2022.pt"},
     "v2": {"seg": "pavescan_crack_seg_v2.pt", "det": "pavescan_rdd2022.pt"},
     "v3": {"seg": "pavescan_crack_seg_v2.pt", "det": "pavescan_rdd2022_v2.pt"},
+    "v4": {
+        "seg": "pavescan_crack_seg_v2.pt",
+        "det": "pavescan_rdd2022.pt",
+        "det2": "pavescan_rdd2022_v2.pt",
+    },
 }
 
 # Fallback: pretrained COCO model (detects generic objects, not cracks)
@@ -41,9 +49,9 @@ CONFIDENCE_THRESHOLD = 0.15
 IOU_THRESHOLD = 0.5
 
 # Weighted Box Fusion settings (alternative ensemble fusion method)
-WBF_IOU_THRESHOLD = 0.55              # Standard for object-detection ensembles
-WBF_SKIP_BOX_THRESHOLD = 0.0          # Already pre-filtered by confidence
-WBF_LABEL_HARMONIZE_IOU = 0.5         # IoU above which generic "crack" is relabelled
+WBF_IOU_THRESHOLD = 0.55  # Standard for object-detection ensembles
+WBF_SKIP_BOX_THRESHOLD = 0.0  # Already pre-filtered by confidence
+WBF_LABEL_HARMONIZE_IOU = 0.5  # IoU above which generic "crack" is relabelled
 
 # Default inference settings
 DEFAULT_IMGSZ = 1280
@@ -59,24 +67,26 @@ DEFAULT_SAHI_OVERLAP_RATIO = 0.2
 # Scale 0.0–1.0 where 1.0 = maximum danger to road users.
 DEFECT_RISK_WEIGHTS = {
     # RDD2022 classes
-    "D40": 1.0,                  # Pothole — tire blowouts, motorcycle ejection, pedestrian falls
-    "D20": 0.90,                 # Alligator cracking — structural failure, imminent pothole
-    "D00": 0.65,                 # Longitudinal crack — water infiltration, edge failure
-    "D10": 0.50,                 # Transverse crack — ride quality, water entry
+    "D40": 1.0,  # Pothole — tire blowouts, motorcycle ejection, pedestrian falls
+    "D20": 0.90,  # Alligator cracking — structural failure, imminent pothole
+    "D00": 0.65,  # Longitudinal crack — water infiltration, edge failure
+    "D10": 0.50,  # Transverse crack — ride quality, water entry
     # Segmentation model classes
     "Pothole": 1.0,
     "Alligator_Crack": 0.90,
     "Longitudinal_Crack": 0.65,
     "Transverse_Crack": 0.50,
-    "crack": 0.45,               # Generic crack (segmentation model) — moderate risk
+    "crack": 0.45,  # Generic crack (segmentation model) — moderate risk
 }
-DEFAULT_RISK_WEIGHT = 0.30       # Unknown class — conservative baseline
+DEFAULT_RISK_WEIGHT = 0.30  # Unknown class — conservative baseline
 
 # Structural failure types: these indicate the pavement structure itself is failing.
 # ANY detection of these at ANY size is safety-relevant.
 STRUCTURAL_FAILURE_TYPES = {
-    "D40", "Pothole",            # Active structural failure
-    "D20", "Alligator_Crack",   # Fatigue cracking → imminent structural failure
+    "D40",
+    "Pothole",  # Active structural failure
+    "D20",
+    "Alligator_Crack",  # Fatigue cracking → imminent structural failure
 }
 
 # What happens if this defect type goes untreated (ASTM D6433 deterioration curves)
@@ -96,16 +106,16 @@ RAPID_DETERIORATION_TYPES = {
 SAFETY_PRIORITIES = {
     "critical": {
         "label": "CRITICAL",
-        "color_hex": "#FF1744",       # Red
-        "color_bgr": (68, 23, 255),   # BGR for OpenCV
+        "color_hex": "#FF1744",  # Red
+        "color_bgr": (68, 23, 255),  # BGR for OpenCV
         "icon": "\u26a0\ufe0f",
-        "order": 0,                    # Sort order (0 = first)
+        "order": 0,  # Sort order (0 = first)
         "timeline": "Immediate — within 24-48 hours",
         "action": "Emergency repair or barricade required",
     },
     "urgent": {
         "label": "URGENT",
-        "color_hex": "#FF9100",       # Orange
+        "color_hex": "#FF9100",  # Orange
         "color_bgr": (0, 145, 255),
         "icon": "\U0001f7e0",
         "order": 1,
@@ -114,7 +124,7 @@ SAFETY_PRIORITIES = {
     },
     "monitor": {
         "label": "MONITOR",
-        "color_hex": "#FFC400",       # Amber
+        "color_hex": "#FFC400",  # Amber
         "color_bgr": (0, 196, 255),
         "icon": "\U0001f7e1",
         "order": 2,
@@ -123,7 +133,7 @@ SAFETY_PRIORITIES = {
     },
     "routine": {
         "label": "ROUTINE",
-        "color_hex": "#00C853",       # Green
+        "color_hex": "#00C853",  # Green
         "color_bgr": (83, 200, 0),
         "icon": "\U0001f7e2",
         "order": 3,
@@ -136,8 +146,8 @@ SAFETY_PRIORITIES = {
 # <10mm → low severity, 10-75mm → medium, >75mm → high
 # At ~3m survey height with 12MP camera: ~0.5mm/px, so:
 CRACK_WIDTH_THRESHOLDS = {
-    "low_max_px": 20,       # ~10mm
-    "medium_max_px": 150,   # ~75mm
+    "low_max_px": 20,  # ~10mm
+    "medium_max_px": 150,  # ~75mm
 }
 
 
@@ -176,27 +186,32 @@ def list_available_models() -> list[dict]:
     for pt_file in sorted(MODELS_DIR.glob("*.pt")):
         try:
             m = YOLO(str(pt_file))
-            models.append({
-                "name": pt_file.stem,
-                "path": str(pt_file),
-                "task": m.task,
-                "classes": list(m.names.values()),
-                "num_classes": len(m.names),
-            })
+            models.append(
+                {
+                    "name": pt_file.stem,
+                    "path": str(pt_file),
+                    "task": m.task,
+                    "classes": list(m.names.values()),
+                    "num_classes": len(m.names),
+                }
+            )
         except Exception:
             continue
 
     return models
 
 
-def load_ensemble_models(version: str = "auto") -> tuple[dict[str, YOLO], dict[str, str]]:
+def load_ensemble_models(
+    version: str = "auto",
+) -> tuple[dict[str, YOLO], dict[str, str]]:
     """Load one segmentation + one detection model for ensemble inference.
 
     Args:
         version: "v1" forces V1 seg + V1 det. "v2" forces V2 seg + V1 det.
             "v3" forces V2 seg + the retrained RDD2022 detector (raises if its
-            file hasn't been dropped in yet). "auto" prefers V2 seg with V1
-            fallback — the retrained detector is opt-in only, never auto.
+            file hasn't been dropped in yet). "v4" runs V2 seg + BOTH detectors
+            merged. "auto" prefers V2 seg with V1 fallback — the retrained
+            detector is opt-in only, never auto.
 
     Returns:
         models: dict mapping model file stem to loaded YOLO model
@@ -209,11 +224,14 @@ def load_ensemble_models(version: str = "auto") -> tuple[dict[str, YOLO], dict[s
     elif version in MODEL_VERSIONS:
         slots = MODEL_VERSIONS[version]
     else:
-        raise ValueError(f"Unknown model version: {version!r}. Expected 'v1', 'v2', or 'auto'.")
+        raise ValueError(
+            f"Unknown model version: {version!r}. Expected one of "
+            f"{', '.join(repr(v) for v in MODEL_VERSIONS)}, or 'auto'."
+        )
 
     models = {}
     model_paths = {}
-    for filename in (slots["seg"], slots["det"]):
+    for filename in slots.values():
         path = MODELS_DIR / filename
         if not path.exists():
             if version != "auto":
@@ -249,6 +267,7 @@ def compute_iou(box_a: list, box_b: list) -> float:
 # ---------------------------------------------------------------------------
 # Geometry helpers — crack width & aspect ratio from segmentation masks
 # ---------------------------------------------------------------------------
+
 
 def estimate_crack_width_pixels(mask: np.ndarray | None) -> float:
     """Estimate crack width in pixels from a binary segmentation mask.
@@ -304,6 +323,7 @@ def compute_aspect_ratio(mask: np.ndarray | None) -> float:
 # ---------------------------------------------------------------------------
 # Scoring sub-functions — continuous 0-1 curves, not hard bins
 # ---------------------------------------------------------------------------
+
 
 def _compute_area_score(area_ratio: float) -> float:
     """Convert defect area ratio to a continuous 0-1 score.
@@ -381,6 +401,7 @@ def _compute_width_score(width_px: float) -> float:
 # ---------------------------------------------------------------------------
 # Multi-factor severity classification (replaces naive area-only system)
 # ---------------------------------------------------------------------------
+
 
 def classify_severity(
     area_pixels: int,
@@ -480,6 +501,7 @@ def classify_severity(
 # Defect density, safety priority, deterioration risk, and batch classifier
 # ---------------------------------------------------------------------------
 
+
 def compute_defect_density(detections: list[dict], image_area: int) -> dict:
     """Analyze defect density for systemic failure detection.
 
@@ -499,11 +521,7 @@ def compute_defect_density(detections: list[dict], image_area: int) -> dict:
     total_area_ratio = total_area / image_area if image_area > 0 else 0.0
 
     # Systemic failure: 6+ defects OR 3+ structural defects OR >15% total area
-    cluster_risk = (
-        count >= 6
-        or structural_count >= 3
-        or total_area_ratio > 0.15
-    )
+    cluster_risk = count >= 6 or structural_count >= 3 or total_area_ratio > 0.15
 
     return {
         "count": count,
@@ -542,23 +560,38 @@ def classify_safety_priority(
 
     # Rule 1: ALL potholes are CRITICAL — non-negotiable safety rule
     if is_pothole:
-        return ("critical", "Emergency repair: pothole poses immediate danger to all road users")
+        return (
+            "critical",
+            "Emergency repair: pothole poses immediate danger to all road users",
+        )
 
     # Rule 2: High severity structural failure
     if severity == "high" and is_structural:
-        return ("critical", "Emergency repair: severe structural failure requires immediate attention")
+        return (
+            "critical",
+            "Emergency repair: severe structural failure requires immediate attention",
+        )
 
     # Rule 3: Systemic failure with high severity
     if cluster_risk and severity == "high":
-        return ("critical", "Section rehabilitation: systemic pavement failure detected")
+        return (
+            "critical",
+            "Section rehabilitation: systemic pavement failure detected",
+        )
 
     # Rule 4: High severity non-structural
     if severity == "high":
-        return ("urgent", "Priority repair: significant defect requiring prompt maintenance")
+        return (
+            "urgent",
+            "Priority repair: significant defect requiring prompt maintenance",
+        )
 
     # Rule 5: Medium severity structural
     if severity == "medium" and is_structural:
-        return ("urgent", "Schedule repair: structural defect will deteriorate rapidly if untreated")
+        return (
+            "urgent",
+            "Schedule repair: structural defect will deteriorate rapidly if untreated",
+        )
 
     # Rule 6: Medium severity non-structural
     if severity == "medium":
@@ -713,13 +746,15 @@ def _extract_detections(result, image_shape: tuple) -> list[dict]:
             # Detection model: use bounding box area
             area_pixels = int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
 
-        detections.append({
-            "class_name": cls_name,
-            "confidence": conf,
-            "bbox": bbox,
-            "mask": mask,
-            "area_pixels": area_pixels,
-        })
+        detections.append(
+            {
+                "class_name": cls_name,
+                "confidence": conf,
+                "bbox": bbox,
+                "mask": mask,
+                "area_pixels": area_pixels,
+            }
+        )
 
     return detections
 
@@ -754,7 +789,10 @@ def deduplicate_detections(all_detections: list[dict]) -> list[dict]:
             if iou > IOU_THRESHOLD:
                 # Merge: prefer specific class name over generic "crack"
                 other = sorted_dets[j]
-                if best["class_name"].lower() == "crack" and other["class_name"].lower() != "crack":
+                if (
+                    best["class_name"].lower() == "crack"
+                    and other["class_name"].lower() != "crack"
+                ):
                     best["class_name"] = other["class_name"]
                 # Keep mask from segmentation model if available
                 if best["mask"] is None and other["mask"] is not None:
@@ -780,8 +818,10 @@ def _harmonize_class_labels(
     The IoU-dedup path handles this implicitly by preferring specific names.
     """
     specific_dets = [
-        d for dets in detections_by_model.values()
-        for d in dets if d["class_name"].lower() != "crack"
+        d
+        for dets in detections_by_model.values()
+        for d in dets
+        if d["class_name"].lower() != "crack"
     ]
     if not specific_dets:
         return detections_by_model
@@ -895,7 +935,9 @@ def fuse_detections_wbf(
 
         if best_match is not None and best_match.get("mask") is not None:
             mask = best_match["mask"]
-            area_pixels = best_match.get("area_pixels", int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1])))
+            area_pixels = best_match.get(
+                "area_pixels", int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
+            )
         else:
             mask = None
             area_pixels = int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
@@ -920,6 +962,7 @@ def fuse_detections_wbf(
 # SAHI tiled inference
 # ---------------------------------------------------------------------------
 
+
 def _create_sahi_detection_model(model_path: str):
     """Create a SAHI AutoDetectionModel from a YOLO model path.
 
@@ -940,6 +983,7 @@ def _cuda_available() -> bool:
     """Check if CUDA GPU is available."""
     try:
         import torch
+
         return torch.cuda.is_available()
     except ImportError:
         return False
@@ -992,13 +1036,15 @@ def _convert_sahi_results(sahi_result, image_shape: tuple) -> list[dict]:
         cls_name = pred.category.name
         area_pixels = int((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
 
-        detections.append({
-            "class_name": cls_name,
-            "confidence": conf,
-            "bbox": bbox,
-            "mask": None,  # SAHI doesn't merge masks across tiles
-            "area_pixels": area_pixels,
-        })
+        detections.append(
+            {
+                "class_name": cls_name,
+                "confidence": conf,
+                "bbox": bbox,
+                "mask": None,  # SAHI doesn't merge masks across tiles
+                "area_pixels": area_pixels,
+            }
+        )
 
     return detections
 
@@ -1006,6 +1052,7 @@ def _convert_sahi_results(sahi_result, image_shape: tuple) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Main inference functions
 # ---------------------------------------------------------------------------
+
 
 def run_inference(
     model: YOLO,
@@ -1023,7 +1070,9 @@ def run_inference(
     Returns dict with "annotated_image", "detections", and "inference_time_ms".
     """
     t0 = time.perf_counter()
-    results = model.predict(image, conf=confidence, imgsz=imgsz, augment=augment, verbose=False)
+    results = model.predict(
+        image, conf=confidence, imgsz=imgsz, augment=augment, verbose=False
+    )
     inference_ms = (time.perf_counter() - t0) * 1000
 
     result = results[0]
@@ -1040,6 +1089,7 @@ def run_inference(
     # Phase 1: spatial clustering for the cluster-card UI. Imported locally to
     # avoid the model<->clustering import cycle.
     from .clustering import cluster_detections
+
     clusters = cluster_detections(detections)
 
     # Two annotated images: raw boxes (Compare mode + legacy callers) and
@@ -1124,7 +1174,9 @@ def run_ensemble_inference(
             )
         else:
             # Standard inference with resolution and TTA
-            results = model.predict(image, conf=confidence, imgsz=imgsz, augment=augment, verbose=False)
+            results = model.predict(
+                image, conf=confidence, imgsz=imgsz, augment=augment, verbose=False
+            )
             result = results[0]
             dets = _extract_detections(result, image.shape)
 
@@ -1149,6 +1201,7 @@ def run_ensemble_inference(
     # Phase 1: spatial clustering for the cluster-card UI. Imported locally to
     # avoid the model<->clustering import cycle.
     from .clustering import cluster_detections
+
     clusters = cluster_detections(merged)
 
     # Two annotated images: raw boxes (Compare mode side-by-side) and cluster
@@ -1175,9 +1228,9 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
     Critical/urgent defects get thicker borders for visual emphasis.
     """
     severity_colors = {
-        "low": (0, 200, 0),       # green
-        "medium": (0, 200, 255),   # yellow
-        "high": (0, 0, 255),       # red
+        "low": (0, 200, 0),  # green
+        "medium": (0, 200, 255),  # yellow
+        "high": (0, 0, 255),  # red
     }
 
     for det in detections:
@@ -1205,21 +1258,34 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
 
         font_scale = 0.5
         thickness = 1
-        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)
+        (tw, th), _ = cv2.getTextSize(
+            label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness
+        )
         cv2.rectangle(image, (x1, y1 - th - 6), (x1 + tw + 4, y1), color, -1)
-        cv2.putText(image, label, (x1 + 2, y1 - 4), cv2.FONT_HERSHEY_SIMPLEX, font_scale, (255, 255, 255), thickness)
+        cv2.putText(
+            image,
+            label,
+            (x1 + 2, y1 - 4),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            font_scale,
+            (255, 255, 255),
+            thickness,
+        )
 
         # Draw mask overlay if available
         if det.get("mask") is not None:
             mask_resized = cv2.resize(
-                det["mask"], (image.shape[1], image.shape[0]),
+                det["mask"],
+                (image.shape[1], image.shape[0]),
                 interpolation=cv2.INTER_NEAREST,
             )
             overlay = image.copy()
             overlay[mask_resized > 0] = color
             image = cv2.addWeighted(image, 0.7, overlay, 0.3, 0)
             contours, _ = cv2.findContours(
-                mask_resized, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE,
+                mask_resized,
+                cv2.RETR_EXTERNAL,
+                cv2.CHAIN_APPROX_SIMPLE,
             )
             outline_thickness = 3 if priority_key in ("critical", "urgent") else 2
             cv2.drawContours(image, contours, -1, color, outline_thickness)
@@ -1259,11 +1325,18 @@ def _draw_clusters(
 
         font_scale = 0.55
         thickness = 1
-        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)
+        (tw, th), _ = cv2.getTextSize(
+            label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness
+        )
         cv2.rectangle(image, (x1, y1 - th - 8), (x1 + tw + 6, y1), color, -1)
         cv2.putText(
-            image, label, (x1 + 3, y1 - 5),
-            cv2.FONT_HERSHEY_SIMPLEX, font_scale, (255, 255, 255), thickness,
+            image,
+            label,
+            (x1 + 3, y1 - 5),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            font_scale,
+            (255, 255, 255),
+            thickness,
         )
 
     return image
@@ -1272,9 +1345,9 @@ def _draw_clusters(
 def get_severity_color(severity: str) -> tuple:
     """Return BGR color for a severity level."""
     colors = {
-        "low": (0, 200, 0),       # green
-        "medium": (0, 200, 255),   # yellow
-        "high": (0, 0, 255),       # red
+        "low": (0, 200, 0),  # green
+        "medium": (0, 200, 255),  # yellow
+        "high": (0, 0, 255),  # red
     }
     return colors.get(severity, (200, 200, 200))
 
@@ -1306,7 +1379,9 @@ def summarize_detections(detections: list[dict]) -> dict:
             has_structural = True
 
     # Cluster risk: 6+ defects or 3+ structural
-    structural_count = sum(1 for d in detections if d["class_name"] in STRUCTURAL_FAILURE_TYPES)
+    structural_count = sum(
+        1 for d in detections if d["class_name"] in STRUCTURAL_FAILURE_TYPES
+    )
     cluster_risk = len(detections) >= 6 or structural_count >= 3
 
     return {

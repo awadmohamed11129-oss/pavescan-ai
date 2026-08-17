@@ -94,13 +94,22 @@ with st.sidebar:
         pair_options = ["V1 vs V2"]
         if new_det_present:
             pair_options.append("V2 vs V3 (new detector)")
+            pair_options.append("V2 vs V4 (best of both)")
+            pair_options.append("V3 vs V4 (best of both)")
         compare_pair = st.selectbox(
             "Compare Pair",
             options=pair_options,
             key="compare_pair",
-            help="V3 = V2 segmentation + the retrained RDD2022 road-damage detector.",
+            help=(
+                "V3 = V2 segmentation + the retrained RDD2022 road-damage detector. "
+                "V4 = V2 segmentation + BOTH detectors merged (highest confidence wins)."
+            ),
         )
-        if compare_pair.startswith("V2 vs V3"):
+        if compare_pair.startswith("V2 vs V4"):
+            left_version, right_version = "v2", "v4"
+        elif compare_pair.startswith("V3 vs V4"):
+            left_version, right_version = "v3", "v4"
+        elif compare_pair.startswith("V2 vs V3"):
             left_version, right_version = "v2", "v3"
         else:
             left_version, right_version = "v1", "v2"
@@ -113,7 +122,7 @@ with st.sidebar:
             f"Runs {left_label} and {right_label} ensembles on the same image. "
             f"Map/Report use {right_label} results by default — switch below results."
         )
-        st.caption("⚠️ Compare loads 4 models (~1.5 GB RAM peak).")
+        st.caption("⚠️ Compare loads 4-5 models (~1.5-2 GB RAM peak).")
 
     if mode == "Ensemble (Both Models)":
         version_labels = {
@@ -121,6 +130,7 @@ with st.sidebar:
             "v1": "V1 — original seg + detector",
             "v2": "V2 — fine-tuned seg + V1 detector",
             "v3": "V3 — V2 seg + new RDD2022 detector",
+            "v4": "V4 — Best of Both (V2 seg + both detectors)",
         }
         st.selectbox(
             "Ensemble Version",
@@ -132,7 +142,7 @@ with st.sidebar:
         )
         if not new_det_present:
             st.caption(
-                "V3 requires `pavescan_rdd2022_v2.pt` in `models/` — not installed yet."
+                "V3/V4 require `pavescan_rdd2022_v2.pt` in `models/` — not installed yet."
             )
 
     available_models = list_available_models()
