@@ -12,7 +12,7 @@ from scripts.fetch_weights import ensure_weights_present, list_missing_or_invali
 
 if list_missing_or_invalid():
     with st.spinner(
-        "First-time setup: downloading model weights (~66 MB). "
+        "First-time setup: downloading model weights (~120 MB). "
         "This takes about a minute on a fast connection..."
     ):
         ensure_weights_present()

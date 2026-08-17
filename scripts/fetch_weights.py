@@ -30,6 +30,10 @@ EXPECTED_WEIGHTS = {
         "fac7777db23e1f82fbd5de2e0f02836006f597f5a39ac5a18bf2d92a8225c572",
         6_247_914,
     ),
+    "pavescan_rdd2022_v2.pt": (
+        "fada7bce63ffed462cdac0a8c8ba39d119a7014ad53e1e5b7fee8430f65d2891",
+        51_193_369,
+    ),
 }
 
 
