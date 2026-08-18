@@ -2,11 +2,14 @@
 
 Usage:
   python scripts/video_scan.py ingest <clip.TS ...> [--spacing 5.0] [--scans-root DIR]
+  python scripts/video_scan.py detect <scan_id_or_path> [--merge-radius 2.5] [--scans-root DIR]
+  python scripts/video_scan.py run <clip.TS ...> [--spacing 5.0] [--merge-radius 2.5] [--scans-root DIR]
   python scripts/video_scan.py list [--scans-root DIR]
 
 ingest: clips (sorted by filename timestamp) -> one scan dir with GPS+OSD
-tracks, distance-sampled JPEG frames and manifest.json. Detection is the
-next pipeline stage (Phase 2).
+tracks, distance-sampled JPEG frames and manifest.json.
+detect: ensemble + road gating per frame -> detections.jsonl (resumable),
+then GPS dedup -> results.json. run = ingest + detect.
 """
 
 import argparse
@@ -145,6 +148,26 @@ def ingest(clip_paths, spacing_m: float = 5.0, scans_root=None) -> Path:
     return scan_dir
 
 
+def _resolve_scan(scan: str, scans_root=None) -> Path:
+    """Accept a scan dir path or a scan id under scans_root."""
+    p = Path(scan)
+    if p.is_dir():
+        return p
+    root = Path(scans_root) if scans_root else scan_store.DEFAULT_SCANS_ROOT
+    candidate = root / scan
+    if candidate.is_dir():
+        return candidate
+    sys.exit(f"scan not found: {scan}")
+
+
+def detect(scan: str, merge_radius_m: float = 2.5, scans_root=None) -> Path:
+    from src.video import pipeline  # lazy: keeps ingest/list free of torch
+
+    scan_dir = _resolve_scan(scan, scans_root)
+    pipeline.run_scan(scan_dir, merge_radius_m=merge_radius_m)
+    return scan_dir
+
+
 def cmd_list(scans_root=None) -> None:
     rows = scan_store.list_scans(scans_root)
     if not rows:
@@ -154,18 +177,36 @@ def cmd_list(scans_root=None) -> None:
         print(f"{r['scan_id']}  {r['status']}  {r['done']}/{r['total']}")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     ing = sub.add_parser("ingest", help="clips -> frames + manifest")
     ing.add_argument("clips", nargs="+")
     ing.add_argument("--spacing", type=float, default=5.0)
     ing.add_argument("--scans-root", default=None)
+    det = sub.add_parser("detect", help="detection + dedup on an ingested scan")
+    det.add_argument("scan")
+    det.add_argument("--merge-radius", type=float, default=2.5)
+    det.add_argument("--scans-root", default=None)
+    both = sub.add_parser("run", help="ingest + detect")
+    both.add_argument("clips", nargs="+")
+    both.add_argument("--spacing", type=float, default=5.0)
+    both.add_argument("--merge-radius", type=float, default=2.5)
+    both.add_argument("--scans-root", default=None)
     lst = sub.add_parser("list", help="list scans")
     lst.add_argument("--scans-root", default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.cmd == "ingest":
         ingest(args.clips, spacing_m=args.spacing, scans_root=args.scans_root)
+    elif args.cmd == "detect":
+        detect(args.scan, merge_radius_m=args.merge_radius, scans_root=args.scans_root)
+    elif args.cmd == "run":
+        scan_dir = ingest(
+            args.clips, spacing_m=args.spacing, scans_root=args.scans_root
+        )
+        from src.video import pipeline
+
+        pipeline.run_scan(scan_dir, merge_radius_m=args.merge_radius)
     elif args.cmd == "list":
         cmd_list(args.scans_root)
     return 0
