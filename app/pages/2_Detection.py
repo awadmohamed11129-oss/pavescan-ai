@@ -28,7 +28,6 @@ from src.detection.model import (
 )
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
-from src.detection.shadow_filter import normalize_shadows
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
 st.title("AI Crack Detection")
@@ -253,13 +252,6 @@ with st.sidebar:
         help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
     )
 
-    shadow_boost = st.toggle(
-        "Shadow Boost preprocessing",
-        key="shadow_boost",
-        on_change=_knob_touched,
-        help="Experimental. Brightens broad shadowed areas before inference so damage hiding inside a shadow stays detectable. Thin dark features (cracks) are preserved.",
-    )
-
     # Priority filter
     st.markdown("---")
     st.header("Display Filters")
@@ -356,8 +348,6 @@ if st.button("Run Detection on All Images", type="primary"):
             file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
             file.seek(0)
             image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-            if shadow_boost:
-                image = normalize_shadows(image)
 
             r1 = run_ensemble_inference(
                 ensemble_v1,
@@ -429,8 +419,6 @@ if st.button("Run Detection on All Images", type="primary"):
             file_bytes = np.frombuffer(file.read(), dtype=np.uint8)
             file.seek(0)
             image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-            if shadow_boost:
-                image = normalize_shadows(image)
 
             if mode == "Ensemble (Both Models)":
                 result = run_ensemble_inference(
