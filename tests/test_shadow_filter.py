@@ -14,6 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.detection import shadow_filter
 from src.detection.shadow_filter import (
     SHADOW_SCORE_THRESHOLD,
     flag_suspected_shadows,
@@ -22,6 +23,15 @@ from src.detection.shadow_filter import (
 )
 
 RNG = np.random.default_rng(42)
+
+
+@pytest.fixture(autouse=True)
+def _heuristic_scorer(monkeypatch):
+    """Force the heuristic path: these tests validate the hand-built signals
+    and the flagging mechanism deterministically against SHADOW_SCORE_THRESHOLD.
+    The trained judge (models/shadow_judge.pt) scores synthetic fixtures on its
+    own scale and is validated on real data by scripts/eval_shadow_filter.py."""
+    monkeypatch.setattr(shadow_filter, "_judge_cache", [None])
 
 
 def _asphalt(h=800, w=1200, base=150):

@@ -8,6 +8,8 @@ data/results/
 # Model weights (too large for git)
 models/*.pt
 models/*.onnx
+# Shadow-judge classifier is tiny (~140 KB) and versioned with the code
+!models/shadow_judge.pt
 
 # Python
 __pycache__/
