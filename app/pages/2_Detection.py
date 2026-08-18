@@ -69,7 +69,7 @@ with st.sidebar:
     mode = st.radio(
         "Detection Mode",
         options=mode_options,
-        index=1,
+        index=0,
         key="detection_mode",
         help="Ensemble merges seg + det for best coverage. Compare runs two model versions side-by-side. Single uses one model.",
     )
@@ -251,7 +251,7 @@ with st.sidebar:
     display_style = st.radio(
         "Result Display",
         options=["Cluster cards", "Raw boxes", "Both"],
-        index=0,
+        index=1,
         key="display_style",
         help="Cluster cards group nearby detections into inspector-reviewable regions. Raw boxes shows every individual model detection.",
     )
