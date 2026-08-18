@@ -24,6 +24,7 @@ def main() -> int:
 
     try:
         import cv2
+
         from src.detection.model import load_ensemble_models, run_ensemble_inference
         from src.reporting.generator import generate_report_html, html_to_pdf
     except Exception:

@@ -23,7 +23,7 @@ import cv2
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from src.detection.model import (  # noqa: E402
+from src.detection.model import (
     MODELS_DIR,
     _extract_detections,
     deduplicate_detections,
@@ -93,7 +93,7 @@ def resolve_images() -> list[Path]:
     return images
 
 
-def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, "YOLO"]:
+def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, YOLO]:
     """SHA + sanity-load each weight. Returns loaded models keyed by filename."""
     out("=" * 78)
     out("WEIGHT INTEGRITY CHECK")
@@ -227,7 +227,7 @@ def main() -> None:
     out = Tee(out_path)
 
     try:
-        out(f"DRR Phase A — V1 recall diagnostic")
+        out("DRR Phase A — V1 recall diagnostic")
         out(f"timestamp: {datetime.now().isoformat(timespec='seconds')}")
         out(f"report   : {out_path}")
 

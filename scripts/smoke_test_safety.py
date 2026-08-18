@@ -25,7 +25,6 @@ def main() -> int:
             DEFECT_RISK_WEIGHTS,
             SAFETY_PRIORITIES,
             classify_safety_priority,
-            classify_severity,
             estimate_crack_width_pixels,
             load_ensemble_models,
             run_ensemble_inference,

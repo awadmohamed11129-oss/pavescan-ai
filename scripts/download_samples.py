@@ -20,7 +20,7 @@ NUM_SAMPLES = 10  # how many images to extract
 def main():
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"Downloading crack-seg dataset (~92 MB)...")
+    print("Downloading crack-seg dataset (~92 MB)...")
     response = urlopen(CRACK_SEG_URL)
     zip_bytes = io.BytesIO(response.read())
     print("Download complete. Extracting sample images...")
