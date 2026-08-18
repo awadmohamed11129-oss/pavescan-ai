@@ -1,10 +1,13 @@
 """PaveScan video scan pipeline — headless CLI (also what the UI launches).
 
 Usage:
-  python scripts/video_scan.py ingest <clip.TS ...> [--spacing 5.0] [--scans-root DIR]
+  python scripts/video_scan.py ingest <clip.TS ...> [--spacing 5.0] [--scans-root DIR] [--scan-dir DIR]
   python scripts/video_scan.py detect <scan_id_or_path> [--merge-radius 2.5] [--scans-root DIR]
-  python scripts/video_scan.py run <clip.TS ...> [--spacing 5.0] [--merge-radius 2.5] [--scans-root DIR]
+  python scripts/video_scan.py run <clip.TS ...> [--spacing 5.0] [--merge-radius 2.5] [--scans-root DIR] [--scan-dir DIR]
   python scripts/video_scan.py list [--scans-root DIR]
+
+--scan-dir = ingest in place (clips already inside <DIR>/clips, e.g. streamed
+there by the upload UI); without it a new scan dir is created and clips copied.
 
 ingest: clips (sorted by filename timestamp) -> one scan dir with GPS+OSD
 tracks, distance-sampled JPEG frames and manifest.json.
@@ -37,11 +40,15 @@ def _lon_source_at(track: list[GpsFix], t: float) -> str:
     return nearest.lon_source
 
 
-def ingest(clip_paths, spacing_m: float = 5.0, scans_root=None) -> Path:
+def ingest(clip_paths, spacing_m: float = 5.0, scans_root=None, scan_dir=None) -> Path:
     clips = sorted((Path(p) for p in clip_paths), key=lambda p: p.name)
-    scan_dir = scan_store.new_scan_dir(clips[0].name, scans_root)
+    if scan_dir is None:
+        scan_dir = scan_store.new_scan_dir(clips[0].name, scans_root)
+    else:
+        # in-place mode (UI upload / retry): clips already live in the scan dir
+        scan_dir = Path(scan_dir)
     clips_dir = scan_dir / "clips"
-    clips_dir.mkdir()
+    clips_dir.mkdir(exist_ok=True)
 
     tracks: list[list[GpsFix]] = []
     clip_meta = []
@@ -51,7 +58,8 @@ def ingest(clip_paths, spacing_m: float = 5.0, scans_root=None) -> Path:
             scan_dir, "ingesting", i, len(clips), f"GPS + OSD: {src.name}"
         )
         clip = clips_dir / src.name
-        shutil.copy2(src, clip)
+        if src.resolve() != clip.resolve():
+            shutil.copy2(src, clip)
         track = build_track(clip, scan_dir / "osd" / f"clip{i:02d}")
         tracks.append(track)
         t = scan_store.clip_start_time(src.name)
@@ -184,6 +192,7 @@ def main(argv=None) -> int:
     ing.add_argument("clips", nargs="+")
     ing.add_argument("--spacing", type=float, default=5.0)
     ing.add_argument("--scans-root", default=None)
+    ing.add_argument("--scan-dir", default=None, help="ingest in place here")
     det = sub.add_parser("detect", help="detection + dedup on an ingested scan")
     det.add_argument("scan")
     det.add_argument("--merge-radius", type=float, default=2.5)
@@ -193,16 +202,25 @@ def main(argv=None) -> int:
     both.add_argument("--spacing", type=float, default=5.0)
     both.add_argument("--merge-radius", type=float, default=2.5)
     both.add_argument("--scans-root", default=None)
+    both.add_argument("--scan-dir", default=None, help="ingest in place here")
     lst = sub.add_parser("list", help="list scans")
     lst.add_argument("--scans-root", default=None)
     args = ap.parse_args(argv)
     if args.cmd == "ingest":
-        ingest(args.clips, spacing_m=args.spacing, scans_root=args.scans_root)
+        ingest(
+            args.clips,
+            spacing_m=args.spacing,
+            scans_root=args.scans_root,
+            scan_dir=args.scan_dir,
+        )
     elif args.cmd == "detect":
         detect(args.scan, merge_radius_m=args.merge_radius, scans_root=args.scans_root)
     elif args.cmd == "run":
         scan_dir = ingest(
-            args.clips, spacing_m=args.spacing, scans_root=args.scans_root
+            args.clips,
+            spacing_m=args.spacing,
+            scans_root=args.scans_root,
+            scan_dir=args.scan_dir,
         )
         from src.video import pipeline
 

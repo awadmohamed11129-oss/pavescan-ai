@@ -8,3 +8,5 @@ font = "sans serif"
 [server]
 headless = true
 port = 8501
+# Video scans: a 10-clip drive of 60 s .TS files is ~800 MB per upload batch
+maxUploadSize = 2000

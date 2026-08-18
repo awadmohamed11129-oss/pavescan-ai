@@ -1,14 +1,20 @@
 """Tests for the on-disk scan store."""
 
 import json
+import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.scan_store import (
+    STALE_AFTER_S,
+    derive_status,
     list_scans,
     new_scan_dir,
+    pid_alive,
     read_manifest,
     read_progress,
     write_json_atomic,
@@ -43,6 +49,25 @@ def test_write_json_atomic_overwrites(tmp_path):
     assert json.loads(p.read_text())["a"] == 2
 
 
+def test_write_json_atomic_retries_past_a_concurrent_reader(tmp_path):
+    """Windows: a reader holding the destination open (the UI polling
+    progress.json) makes os.replace fail with PermissionError; the writer
+    must retry instead of crashing the scan (killed a real 693-frame run
+    at frame 471 on 2026-08-18)."""
+    import threading
+
+    p = tmp_path / "progress.json"
+    write_json_atomic(p, {"a": 1})
+    with open(p, encoding="utf-8") as fh:
+        timer = threading.Timer(0.3, fh.close)
+        timer.start()
+        try:
+            write_json_atomic(p, {"a": 2})
+        finally:
+            timer.join()
+    assert json.loads(p.read_text())["a"] == 2
+
+
 def test_progress_roundtrip(tmp_path):
     d = new_scan_dir("CH1-20260815-072223.TS", scans_root=tmp_path)
     write_progress(d, status="ingesting", done=3, total=10, message="clip 1/2")
@@ -64,3 +89,58 @@ def test_list_scans_newest_first(tmp_path):
 
 def test_list_scans_empty_root(tmp_path):
     assert list_scans(scans_root=tmp_path / "nope") == []
+
+
+def test_list_scans_carries_full_progress(tmp_path):
+    d = new_scan_dir("CH1-20260815-072223.TS", scans_root=tmp_path)
+    write_progress(d, status="detecting", done=3, total=10, message="f00003.jpg")
+    row = list_scans(scans_root=tmp_path)[0]
+    pr = row["progress"]
+    assert pr["status"] == "detecting" and pr["message"] == "f00003.jpg"
+    assert pr["pid"] == os.getpid() and pr["updated_at"] > 0
+
+
+def test_pid_alive():
+    assert pid_alive(os.getpid()) is True
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    assert pid_alive(proc.pid) is False
+
+
+def _pr(status, age_s=0.0, pid=None, **extra):
+    return {
+        "status": status,
+        "done": 1,
+        "total": 4,
+        "message": "",
+        "error": None,
+        "pid": os.getpid() if pid is None else pid,
+        "updated_at": time.time() - age_s,
+        **extra,
+    }
+
+
+def test_derive_status_terminal_and_missing():
+    assert derive_status(None) == "new"
+    assert derive_status(_pr("done")) == "done"
+    assert derive_status(_pr("error")) == "error"
+
+
+def test_derive_status_fresh_heartbeat_is_running():
+    for status in ("queued", "ingesting", "ingested", "detecting"):
+        assert derive_status(_pr(status, age_s=1.0)) == "running"
+
+
+def test_derive_status_stale_heartbeat_checks_pid():
+    age = STALE_AFTER_S + 5
+    # writer process still alive (slow step, e.g. a long clip decode) -> running
+    assert derive_status(_pr("detecting", age_s=age)) == "running"
+    # writer dead -> stalled
+    assert derive_status(_pr("ingesting", age_s=age, pid=-1)) == "stalled"
+
+
+def test_derive_status_queued_stalls_on_time_alone():
+    # "queued" is written by the launcher (its pid = the UI, which stays
+    # alive) so a worker that never started must stall on age, not pid.
+    assert derive_status(_pr("queued", age_s=60)) == "running"
+    assert derive_status(_pr("queued", age_s=200)) == "stalled"

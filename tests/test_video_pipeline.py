@@ -297,9 +297,11 @@ def test_cli_resolve_detect_and_run(tmp_path, monkeypatch):
     calls.clear()
     ingest_calls = []
 
-    def fake_ingest(clips, spacing_m=5.0, scans_root=None):
+    ingested_dir = scan_dir
+
+    def fake_ingest(clips, spacing_m=5.0, scans_root=None, scan_dir=None):
         ingest_calls.append((list(clips), spacing_m))
-        return scan_dir
+        return ingested_dir
 
     monkeypatch.setattr(video_scan, "ingest", fake_ingest)
     video_scan.main(["run", "a.TS", "b.TS", "--spacing", "4"])
