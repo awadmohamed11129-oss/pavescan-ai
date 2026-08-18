@@ -10,10 +10,10 @@ import io
 from datetime import datetime
 
 import matplotlib
+
 matplotlib.use("Agg")  # non-interactive backend
 import matplotlib.pyplot as plt
 from xhtml2pdf import pisa
-
 
 SEVERITY_COLORS = {
     "low": "#00C853",
@@ -130,7 +130,11 @@ def generate_chart_base64(summary: dict) -> str:
         summary["by_severity"]["high"],
     ]
     labels = ["Low", "Medium", "High"]
-    colors = [SEVERITY_COLORS["low"], SEVERITY_COLORS["medium"], SEVERITY_COLORS["high"]]
+    colors = [
+        SEVERITY_COLORS["low"],
+        SEVERITY_COLORS["medium"],
+        SEVERITY_COLORS["high"],
+    ]
 
     # Filter out zero values
     filtered = [(l, v, c) for l, v, c in zip(labels, values, colors) if v > 0]
@@ -325,7 +329,9 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
         for d in dets:
             cn = d.get("class_name", "Unknown")
             type_counts[cn] = type_counts.get(cn, 0) + 1
-        type_summary = ", ".join(f"{v}x {k}" for k, v in sorted(type_counts.items(), key=lambda x: -x[1]))
+        type_summary = ", ".join(
+            f"{v}x {k}" for k, v in sorted(type_counts.items(), key=lambda x: -x[1])
+        )
 
         sections.append(f"""
         <div style="border-left:4px solid {color}; padding:8px 12px; margin:8px 0;
@@ -414,18 +420,28 @@ def generate_report_html(
     detection_results: list[dict],
     geo_results: list[dict] | None,
     project_info: dict,
+    detections_override: list[dict] | None = None,
 ) -> str:
     """Generate the full HTML report with safety-priority assessment.
 
     Args:
         detection_results: List of {"filename", "result"} from detection page.
+        detections_override: Deduped defect list (video scans). When given, the
+            summary, PCI, maintenance plan, and inventory use these instead of
+            flattening detection_results; each defect carries its own lat/lon
+            and best_frame.
         geo_results: List of {"filename", "result", "lat", "lon"} or None.
         project_info: Dict with keys: project_name, inspector_name, notes.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
     # Gather all detections
-    all_detections = [d for r in detection_results for d in r["result"]["detections"]]
+    if detections_override is not None:
+        all_detections = detections_override
+    else:
+        all_detections = [
+            d for r in detection_results for d in r["result"]["detections"]
+        ]
     summary = summarize_detections(all_detections)
     pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
     by_priority = summary.get("by_priority", {})
@@ -446,27 +462,45 @@ def generate_report_html(
     # Build methodology
     methodology_html = _build_methodology_html()
 
-    # Build defect rows
+    # Build defect rows: (filename, lat, lon, det) per row
+    if detections_override is not None:
+        flat_dets = [
+            (
+                d.get("best_frame", "-"),
+                f"{d['lat']:.6f}" if d.get("lat") is not None else "N/A",
+                f"{d['lon']:.6f}" if d.get("lon") is not None else "N/A",
+                d,
+            )
+            for d in detections_override
+        ]
+    else:
+        flat_dets = []
+        for item in detection_results:
+            filename = item["filename"]
+            lat = lon = "N/A"
+
+            # Find matching geo result
+            if geo_results:
+                for g in geo_results:
+                    if g["filename"] == filename:
+                        lat = f"{g['lat']:.6f}"
+                        lon = f"{g['lon']:.6f}"
+                        break
+
+            for det in item["result"]["detections"]:
+                flat_dets.append((filename, lat, lon, det))
+
     defect_rows = []
-    for item in detection_results:
-        filename = item["filename"]
-        lat = lon = "N/A"
+    for filename, lat, lon, det in flat_dets:
+        priority_key = det.get("safety_priority", "routine")
+        priority_info = SAFETY_PRIORITIES.get(
+            priority_key, SAFETY_PRIORITIES["routine"]
+        )
+        deterioration = det.get("deterioration_risk", {})
+        width_px = det.get("width_pixels", 0.0)
 
-        # Find matching geo result
-        if geo_results:
-            for g in geo_results:
-                if g["filename"] == filename:
-                    lat = f"{g['lat']:.6f}"
-                    lon = f"{g['lon']:.6f}"
-                    break
-
-        for det in item["result"]["detections"]:
-            priority_key = det.get("safety_priority", "routine")
-            priority_info = SAFETY_PRIORITIES.get(priority_key, SAFETY_PRIORITIES["routine"])
-            deterioration = det.get("deterioration_risk", {})
-            width_px = det.get("width_pixels", 0.0)
-
-            defect_rows.append({
+        defect_rows.append(
+            {
                 "filename": filename,
                 "class_name": det["class_name"],
                 "confidence": f"{det['confidence']:.1%}",
@@ -481,11 +515,17 @@ def generate_report_html(
                 "action": det.get("recommended_action", ""),
                 "lat": lat,
                 "lon": lon,
-            })
+            }
+        )
 
     # Sort defect rows by priority (critical first), then severity score descending
     priority_order = {"CRITICAL": 0, "URGENT": 1, "MONITOR": 2, "ROUTINE": 3}
-    defect_rows.sort(key=lambda r: (priority_order.get(r["priority_label"], 99), -float(r["severity_score"])))
+    defect_rows.sort(
+        key=lambda r: (
+            priority_order.get(r["priority_label"], 99),
+            -float(r["severity_score"]),
+        )
+    )
 
     now = datetime.now().strftime("%B %d, %Y at %I:%M %p")
     project_name = project_info.get("project_name", "Pavement Inspection")
@@ -526,7 +566,7 @@ def generate_report_html(
     if defect_rows:
         inventory_rows = "".join(
             f"<tr>"
-            f"<td>{i+1}</td>"
+            f"<td>{i + 1}</td>"
             f"<td>{r['filename']}</td>"
             f"<td>{r['class_name']}</td>"
             f"<td><span class='severity-badge' style='background-color:{r['priority_color']};'>"
@@ -547,9 +587,7 @@ def generate_report_html(
             "<tr><th>#</th><th>File</th><th>Defect Type</th><th>Priority</th>"
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
-            "<th>Deterioration Risk</th></tr>"
-            + inventory_rows
-            + "</table>"
+            "<th>Deterioration Risk</th></tr>" + inventory_rows + "</table>"
         )
     else:
         inventory_html = "<p>No defects detected in the analyzed images.</p>"
@@ -742,24 +780,24 @@ def generate_report_html(
     <table class="stats-table">
         <tr>
             <td>
-                <div class="stat-value">{summary['total_detections']}</div>
+                <div class="stat-value">{summary["total_detections"]}</div>
                 <div class="stat-label">Total Defects</div>
             </td>
             <td>
-                <div class="stat-value" style="color: #FF1744;">{summary['by_severity']['high']}</div>
+                <div class="stat-value" style="color: #FF1744;">{summary["by_severity"]["high"]}</div>
                 <div class="stat-label">High Severity</div>
             </td>
             <td>
-                <div class="stat-value" style="color: #FF9100;">{summary['by_severity']['medium']}</div>
+                <div class="stat-value" style="color: #FF9100;">{summary["by_severity"]["medium"]}</div>
                 <div class="stat-label">Medium Severity</div>
             </td>
             <td>
-                <div class="stat-value" style="color: #00C853;">{summary['by_severity']['low']}</div>
+                <div class="stat-value" style="color: #00C853;">{summary["by_severity"]["low"]}</div>
                 <div class="stat-label">Low Severity</div>
             </td>
         </tr>
     </table>
-    {"<p><b>Average Confidence:</b> " + f"{summary['avg_confidence']:.1%}</p>" if summary['total_detections'] > 0 else ""}
+    {"<p><b>Average Confidence:</b> " + f"{summary['avg_confidence']:.1%}</p>" if summary["total_detections"] > 0 else ""}
     <p><b>Images Analyzed:</b> {len(detection_results)}</p>
 </div>
 

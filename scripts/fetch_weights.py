@@ -34,6 +34,10 @@ EXPECTED_WEIGHTS = {
         "fada7bce63ffed462cdac0a8c8ba39d119a7014ad53e1e5b7fee8430f65d2891",
         51_193_369,
     ),
+    "roadseg_segformer_b2.onnx": (
+        "c4ca9ca041be43b7902ff4b14ac0baa83c21caccbed1aebd46fbd4a4ec6dafb9",
+        112_332_718,
+    ),
 }
 
 
@@ -70,7 +74,9 @@ def ensure_weights_present(progress_callback=None) -> None:
         if progress_callback:
             progress_callback(name, 0, total)
         else:
-            print(f"[fetch_weights] downloading {name} ({total / 1e6:.1f} MB) from {url}")
+            print(
+                f"[fetch_weights] downloading {name} ({total / 1e6:.1f} MB) from {url}"
+            )
 
         def _hook(blocks, blocksize, _totalsize, _name=name, _total=total):
             done = min(blocks * blocksize, _total)

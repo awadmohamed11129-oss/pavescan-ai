@@ -7,13 +7,10 @@ Handles:
 """
 
 import io
-import math
 import random
-from pathlib import Path
 
 from PIL import Image
 from PIL.ExifTags import GPSTAGS, TAGS
-
 
 # Demo mode: University of Toronto / downtown Toronto area
 DEMO_CENTER = (43.6605, -79.3955)
@@ -128,7 +125,9 @@ def generate_demo_coordinates(
         # with small perpendicular jitter
         progress = i / max(num_points - 1, 1)
         current_lat = lat - spread / 2 + progress * spread + rng.gauss(0, spread * 0.05)
-        current_lon = lon - spread / 2 + progress * spread * 0.6 + rng.gauss(0, spread * 0.03)
+        current_lon = (
+            lon - spread / 2 + progress * spread * 0.6 + rng.gauss(0, spread * 0.03)
+        )
 
         coords.append((current_lat, current_lon))
 
@@ -138,6 +137,7 @@ def generate_demo_coordinates(
 def assign_coordinates_to_results(
     detection_results: list[dict],
     uploaded_files: list,
+    coord_overrides: dict[str, tuple[float, float]] | None = None,
 ) -> tuple[list[dict], bool]:
     """Assign GPS coordinates to detection results.
 
@@ -147,6 +147,8 @@ def assign_coordinates_to_results(
     Args:
         detection_results: List of {"filename": str, "result": {...}} from detection page.
         uploaded_files: List of uploaded file objects (with .read() and .name).
+        coord_overrides: Optional filename -> (lat, lon) map that wins over EXIF.
+            Used by the video-scan path (scan_coords); photo path passes None.
 
     Returns:
         Tuple of (geo_results, is_demo_mode):
@@ -171,25 +173,31 @@ def assign_coordinates_to_results(
         filename = item["filename"]
         coords = None
 
-        if filename in file_bytes_map:
+        if coord_overrides and filename in coord_overrides:
+            coords = coord_overrides[filename]
+        elif filename in file_bytes_map:
             coords = extract_gps_from_bytes(file_bytes_map[filename])
 
         if coords:
             has_real_gps = True
-            geo_results.append({
-                "filename": filename,
-                "result": item["result"],
-                "lat": coords[0],
-                "lon": coords[1],
-            })
+            geo_results.append(
+                {
+                    "filename": filename,
+                    "result": item["result"],
+                    "lat": coords[0],
+                    "lon": coords[1],
+                }
+            )
         else:
             # Placeholder — will be replaced with demo coords below if needed
-            geo_results.append({
-                "filename": filename,
-                "result": item["result"],
-                "lat": None,
-                "lon": None,
-            })
+            geo_results.append(
+                {
+                    "filename": filename,
+                    "result": item["result"],
+                    "lat": None,
+                    "lon": None,
+                }
+            )
 
     # If no real GPS data, assign demo coordinates
     is_demo = not has_real_gps
@@ -220,35 +228,39 @@ def build_marker_data(geo_results: list[dict]) -> list[dict]:
 
         if not detections:
             # Still place a marker for images with no detections
-            markers.append({
-                "lat": lat,
-                "lon": lon,
-                "class_name": "No defects",
-                "confidence": 0.0,
-                "severity": "low",
-                "filename": filename,
-                "area_pixels": 0,
-            })
+            markers.append(
+                {
+                    "lat": lat,
+                    "lon": lon,
+                    "class_name": "No defects",
+                    "confidence": 0.0,
+                    "severity": "low",
+                    "filename": filename,
+                    "area_pixels": 0,
+                }
+            )
         else:
             for det in detections:
                 # Add small random offset so overlapping markers are visible
                 offset_lat = random.gauss(0, 0.00005)
                 offset_lon = random.gauss(0, 0.00005)
 
-                markers.append({
-                    "lat": lat + offset_lat,
-                    "lon": lon + offset_lon,
-                    "class_name": det["class_name"],
-                    "confidence": det["confidence"],
-                    "severity": det.get("severity", "low"),
-                    "filename": filename,
-                    "area_pixels": det.get("area_pixels", 0),
-                    "safety_priority": det.get("safety_priority", "routine"),
-                    "recommended_action": det.get("recommended_action", ""),
-                    "severity_score": det.get("severity_score", 0.0),
-                    "width_pixels": det.get("width_pixels", 0.0),
-                    "deterioration_risk": det.get("deterioration_risk", {}),
-                })
+                markers.append(
+                    {
+                        "lat": lat + offset_lat,
+                        "lon": lon + offset_lon,
+                        "class_name": det["class_name"],
+                        "confidence": det["confidence"],
+                        "severity": det.get("severity", "low"),
+                        "filename": filename,
+                        "area_pixels": det.get("area_pixels", 0),
+                        "safety_priority": det.get("safety_priority", "routine"),
+                        "recommended_action": det.get("recommended_action", ""),
+                        "severity_score": det.get("severity_score", 0.0),
+                        "width_pixels": det.get("width_pixels", 0.0),
+                        "deterioration_risk": det.get("deterioration_risk", {}),
+                    }
+                )
 
     return markers
 
@@ -259,7 +271,5 @@ def compute_heatmap_data(markers: list[dict]) -> list[list[float]]:
     Weight is based on confidence score — higher confidence = hotter spot.
     """
     return [
-        [m["lat"], m["lon"], m["confidence"]]
-        for m in markers
-        if m["confidence"] > 0
+        [m["lat"], m["lon"], m["confidence"]] for m in markers if m["confidence"] > 0
     ]

@@ -45,6 +45,9 @@ if uploaded_files:
             "compare_timing",
             "report_html",
             "report_pdf",
+            "scan_coords",
+            "scan_defects",
+            "active_scan",
         ):
             st.session_state.pop(k, None)
 

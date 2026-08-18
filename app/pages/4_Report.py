@@ -47,13 +47,17 @@ with st.sidebar:
     )
 
 # --- Guard: need detection results ---
-if "detection_results" not in st.session_state or not st.session_state["detection_results"]:
+if (
+    "detection_results" not in st.session_state
+    or not st.session_state["detection_results"]
+):
     st.warning("No detection results found. Run detection first.")
     st.page_link("pages/2_Detection.py", label="Go to Detection", icon="🔍")
     st.stop()
 
 detection_results = st.session_state["detection_results"]
 uploaded_files = st.session_state.get("uploaded_files", [])
+scan_defects = st.session_state.get("scan_defects")
 
 # Apply inspector overrides BEFORE summary/PCI so the report reflects the
 # human-classified safety priority everywhere (priority counts, maintenance
@@ -66,7 +70,11 @@ inspector_has_overrides = apply_priority_overrides(
 )
 
 # --- Compute summary stats ---
-all_detections = [d for r in detection_results for d in r["result"]["detections"]]
+if scan_defects:
+    # Video scans: count each unique deduped defect once, not per sighting
+    all_detections = scan_defects
+else:
+    all_detections = [d for r in detection_results for d in r["result"]["detections"]]
 summary = summarize_detections(all_detections)
 pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
 
@@ -129,7 +137,11 @@ st.markdown("---")
 if st.button("Generate PDF Report", type="primary"):
     with st.spinner("Generating report..."):
         # Get geo data
-        geo_results, _ = assign_coordinates_to_results(detection_results, uploaded_files)
+        geo_results, _ = assign_coordinates_to_results(
+            detection_results,
+            uploaded_files,
+            coord_overrides=st.session_state.get("scan_coords"),
+        )
 
         project_info = {
             "project_name": project_name,
@@ -139,7 +151,12 @@ if st.button("Generate PDF Report", type="primary"):
         }
 
         # Generate HTML and convert to PDF
-        html = generate_report_html(detection_results, geo_results, project_info)
+        html = generate_report_html(
+            detection_results,
+            geo_results,
+            project_info,
+            detections_override=scan_defects or None,
+        )
         pdf_bytes = html_to_pdf(html)
 
     st.success("Report generated!")

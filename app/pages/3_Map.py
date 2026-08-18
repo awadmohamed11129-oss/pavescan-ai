@@ -31,6 +31,14 @@ with st.sidebar:
 
     show_heatmap = st.toggle("Show Heatmap Layer", value=False)
 
+    per_frame_markers = False
+    if st.session_state.get("scan_defects"):
+        per_frame_markers = st.toggle(
+            "Per-frame sightings",
+            value=False,
+            help="Show every raw sighting instead of one marker per unique defect.",
+        )
+
     severity_filter = st.multiselect(
         "Filter by Severity",
         options=["low", "medium", "high"],
@@ -58,7 +66,7 @@ with st.sidebar:
         timeline = SAFETY_PRIORITIES[key]["timeline"]
         st.markdown(
             f'<span style="color:{color}; font-size:1.4em;">&#9679;</span> '
-            f'**{label}** — {timeline}',
+            f"**{label}** — {timeline}",
             unsafe_allow_html=True,
         )
 
@@ -91,7 +99,10 @@ TILE_OPTIONS = {
 }
 
 # --- Guard: need detection results first ---
-if "detection_results" not in st.session_state or not st.session_state["detection_results"]:
+if (
+    "detection_results" not in st.session_state
+    or not st.session_state["detection_results"]
+):
     st.warning("No detection results found. Run detection first.")
     st.page_link("pages/2_Detection.py", label="Go to Detection", icon="\U0001f50d")
     st.stop()
@@ -100,7 +111,11 @@ detection_results = st.session_state["detection_results"]
 uploaded_files = st.session_state.get("uploaded_files", [])
 
 # --- Assign coordinates ---
-geo_results, is_demo = assign_coordinates_to_results(detection_results, uploaded_files)
+geo_results, is_demo = assign_coordinates_to_results(
+    detection_results,
+    uploaded_files,
+    coord_overrides=st.session_state.get("scan_coords"),
+)
 
 if is_demo:
     st.info(
@@ -110,11 +125,17 @@ if is_demo:
     )
 
 # --- Build map data ---
-all_markers = build_marker_data(geo_results)
+scan_defects = st.session_state.get("scan_defects")
+if scan_defects and not per_frame_markers:
+    # Video scans: one marker per unique deduped defect
+    all_markers = [{**d, "filename": d["best_frame"]} for d in scan_defects]
+else:
+    all_markers = build_marker_data(geo_results)
 
 # Apply severity + priority filters
 markers = [
-    m for m in all_markers
+    m
+    for m in all_markers
     if m["severity"] in severity_filter
     and m.get("safety_priority", "routine") in priority_filter
 ]
@@ -131,7 +152,10 @@ monitor_count = len([m for m in all_markers if m.get("safety_priority") == "moni
 
 col2.metric("Critical", critical_count)
 col3.metric("Urgent", urgent_count)
-col4.metric("Monitor / Routine", monitor_count + len(all_markers) - critical_count - urgent_count - monitor_count)
+col4.metric(
+    "Monitor / Routine",
+    monitor_count + len(all_markers) - critical_count - urgent_count - monitor_count,
+)
 
 st.markdown("---")
 
@@ -176,6 +200,8 @@ for marker in markers:
     """
     if marker.get("width_pixels", 0) > 0:
         popup_html += f"<b>Width:</b> {marker['width_pixels']:.0f} px<br>"
+    if marker.get("n_sightings", 0) > 1:
+        popup_html += f"<b>Sightings:</b> {marker['n_sightings']}<br>"
     if action:
         popup_html += f"<br><b>Action:</b> {action}<br>"
     if deterioration_warning:
@@ -202,7 +228,13 @@ if show_heatmap and markers:
             radius=25,
             blur=15,
             min_opacity=0.4,
-            gradient={0.2: "blue", 0.4: "lime", 0.6: "yellow", 0.8: "orange", 1.0: "red"},
+            gradient={
+                0.2: "blue",
+                0.4: "lime",
+                0.6: "yellow",
+                0.8: "orange",
+                1.0: "red",
+            },
         ).add_to(m)
 
 # Render the map
@@ -213,21 +245,27 @@ st.markdown("---")
 st.subheader("Defect Inventory")
 
 if markers:
-    df = pd.DataFrame([
-        {
-            "File": mk["filename"],
-            "Defect Type": mk["class_name"],
-            "Priority": SAFETY_PRIORITIES.get(mk.get("safety_priority", "routine"), {}).get("label", "ROUTINE"),
-            "Confidence": f"{mk['confidence']:.1%}",
-            "Severity": mk["severity"].upper(),
-            "Score": f"{mk.get('severity_score', 0):.2f}",
-            "Width (px)": f"{mk.get('width_pixels', 0):.0f}" if mk.get("width_pixels", 0) > 0 else "-",
-            "Latitude": f"{mk['lat']:.6f}",
-            "Longitude": f"{mk['lon']:.6f}",
-            "Area (px)": mk["area_pixels"],
-        }
-        for mk in markers
-    ])
+    df = pd.DataFrame(
+        [
+            {
+                "File": mk["filename"],
+                "Defect Type": mk["class_name"],
+                "Priority": SAFETY_PRIORITIES.get(
+                    mk.get("safety_priority", "routine"), {}
+                ).get("label", "ROUTINE"),
+                "Confidence": f"{mk['confidence']:.1%}",
+                "Severity": mk["severity"].upper(),
+                "Score": f"{mk.get('severity_score', 0):.2f}",
+                "Width (px)": f"{mk.get('width_pixels', 0):.0f}"
+                if mk.get("width_pixels", 0) > 0
+                else "-",
+                "Latitude": f"{mk['lat']:.6f}",
+                "Longitude": f"{mk['lon']:.6f}",
+                "Area (px)": mk["area_pixels"],
+            }
+            for mk in markers
+        ]
+    )
     st.dataframe(df, width="stretch", hide_index=True)
 else:
     st.info("No defects match the current filters.")
