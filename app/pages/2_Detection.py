@@ -38,9 +38,10 @@ st.title("AI Crack Detection")
 for _knob, _default in DETECTION_PRESETS[DEFAULT_PRESET]["values"].items():
     st.session_state.setdefault(_knob, _default)
 st.session_state.setdefault("detection_preset", DEFAULT_PRESET)
-# Road gating is not a preset knob — presets never touch it. Default OFF until
-# the fail-open safety evidence lands (locked decision, HANDOFF-dashcam.md §2).
-st.session_state.setdefault("use_road_gating", False)
+# Road gating is not a preset knob — presets never touch it. Default ON since
+# 2026-08-17: fail-open proved safe (G4: phone eval 113/113 zero loss via sky
+# scene guard; dashcam A/B audit clean — see road-gating ledger).
+st.session_state.setdefault("use_road_gating", True)
 
 
 def _apply_preset():
