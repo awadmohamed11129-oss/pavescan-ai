@@ -32,6 +32,7 @@ DETECTION_PRESETS = {
             "use_wbf": False,
             "ensemble_version": "auto",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "High Precision": {
@@ -45,6 +46,7 @@ DETECTION_PRESETS = {
             "use_wbf": False,
             "ensemble_version": "auto",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "Max Recall (SAHI)": {
@@ -58,6 +60,7 @@ DETECTION_PRESETS = {
             "use_wbf": False,
             "ensemble_version": "auto",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "Thorough (TTA + WBF)": {
@@ -71,6 +74,7 @@ DETECTION_PRESETS = {
             "use_wbf": True,
             "ensemble_version": "auto",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "Classic V1-era (640px)": {
@@ -84,6 +88,7 @@ DETECTION_PRESETS = {
             "use_wbf": False,
             "ensemble_version": "auto",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "New Detector (RDD2022 v2)": {
@@ -97,6 +102,7 @@ DETECTION_PRESETS = {
             "use_wbf": False,
             "ensemble_version": "v3",
             "flag_shadows": True,
+            "flag_manholes": True,
         },
     },
     "Best of Both (V2 + V3)": {
@@ -109,6 +115,7 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "v4",
+            "flag_manholes": True,
         },
     },
 }

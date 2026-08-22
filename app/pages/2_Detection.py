@@ -252,6 +252,13 @@ with st.sidebar:
         help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
     )
 
+    flag_manholes = st.toggle(
+        "Flag possible manholes",
+        key="flag_manholes",
+        on_change=_knob_touched,
+        help="Tags detections that look like manhole/utility covers (round, regular outline) and downgrades their confidence. Never deletes them — flagged detections stay marked 'possible manhole' and are excluded from the Report's PCI.",
+    )
+
     # Priority filter
     st.markdown("---")
     st.header("Display Filters")
@@ -362,6 +369,7 @@ if st.button("Run Detection on All Images", type="primary"):
                 road_gating=use_road_gating,
                 hood_mask=batch_hood_mask,
                 flag_shadows=flag_shadows,
+                flag_manholes=flag_manholes,
             )
             r2 = run_ensemble_inference(
                 ensemble_v2,
@@ -376,6 +384,7 @@ if st.button("Run Detection on All Images", type="primary"):
                 road_gating=use_road_gating,
                 hood_mask=batch_hood_mask,
                 flag_shadows=flag_shadows,
+                flag_manholes=flag_manholes,
             )
             time_v1 += r1.get("inference_time_ms", 0)
             time_v2 += r2.get("inference_time_ms", 0)
@@ -434,6 +443,7 @@ if st.button("Run Detection on All Images", type="primary"):
                     road_gating=use_road_gating,
                     hood_mask=batch_hood_mask,
                     flag_shadows=flag_shadows,
+                    flag_manholes=flag_manholes,
                 )
                 # Accumulate per-model counts
                 for name, count in result.get("per_model_counts", {}).items():
@@ -451,6 +461,7 @@ if st.button("Run Detection on All Images", type="primary"):
                     road_gating=use_road_gating,
                     hood_mask=batch_hood_mask,
                     flag_shadows=flag_shadows,
+                    flag_manholes=flag_manholes,
                 )
 
             total_inference_ms += result.get("inference_time_ms", 0)
@@ -868,6 +879,9 @@ if "detection_results" in st.session_state:
                             "shadow?": "⚠ possible shadow — review"
                             if d.get("shadow_suspect")
                             else "",
+                            "manhole?": "⚠ possible manhole — review"
+                            if d.get("manhole_suspect")
+                            else "",
                             "width_px": f"{d.get('width_pixels', 0):.0f}",
                             "models": ", ".join(d.get("models_agreeing", [])),
                         }
@@ -977,6 +991,9 @@ if "detection_results" in st.session_state:
                                 ),
                                 "shadow?": "⚠ possible shadow — review"
                                 if d.get("shadow_suspect")
+                                else "",
+                                "manhole?": "⚠ possible manhole — review"
+                                if d.get("manhole_suspect")
                                 else "",
                                 "width_px": f"{d.get('width_pixels', 0):.0f}",
                                 "models": ", ".join(d.get("models_agreeing", [])),

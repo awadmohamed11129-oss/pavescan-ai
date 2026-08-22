@@ -11,6 +11,7 @@ import numpy as np
 from ultralytics import YOLO
 
 from .calibration import apply_calibration
+from .manhole_filter import flag_suspected_manholes
 from .shadow_filter import flag_suspected_shadows
 
 # Where trained models live
@@ -1066,6 +1067,7 @@ def run_inference(
     road_gating: bool = False,
     hood_mask: np.ndarray | None = None,
     flag_shadows: bool = True,
+    flag_manholes: bool = True,
 ) -> dict:
     """Run crack detection on a single image with one model.
 
@@ -1104,6 +1106,11 @@ def run_inference(
     # Runs after gating: only on-road detections are worth judging.
     if flag_shadows:
         flag_suspected_shadows(image, detections)
+
+    # Same slot for suspected manhole/utility covers (round regular dark
+    # regions detected as potholes/cracks). Never deletes.
+    if flag_manholes:
+        flag_suspected_manholes(image, detections)
 
     # Two-pass: classify all detections with full context
     classify_all_detections(detections, image.shape)
@@ -1164,6 +1171,7 @@ def run_ensemble_inference(
     road_gating: bool = False,
     hood_mask: np.ndarray | None = None,
     flag_shadows: bool = True,
+    flag_manholes: bool = True,
 ) -> dict:
     """Run multiple models on the same image and merge results.
 
@@ -1236,6 +1244,11 @@ def run_ensemble_inference(
     if flag_shadows:
         flag_suspected_shadows(image, merged)
 
+    # Same slot for suspected manhole/utility covers (round regular dark
+    # regions detected as potholes/cracks). Never deletes.
+    if flag_manholes:
+        flag_suspected_manholes(image, merged)
+
     # Two-pass: classify all merged detections with full context
     classify_all_detections(merged, image.shape)
 
@@ -1280,13 +1293,18 @@ def _draw_dashed_rect(image: np.ndarray, pt1: tuple, pt2: tuple, color: tuple, t
 # solid priority-colored boxes.
 SHADOW_SUSPECT_BGR = (0, 170, 255)
 
+# Suspected-manhole outline color (BGR): cyan-blue, tellable apart from both
+# the amber shadow dashes and the solid priority colors.
+MANHOLE_SUSPECT_BGR = (255, 200, 0)
+
 
 def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
     """Draw bounding boxes, labels, and priority indicators on an image.
 
     Uses safety priority colors when available, falls back to severity colors.
     Critical/urgent defects get thicker borders for visual emphasis.
-    Suspected shadows get a dashed amber outline + "possible shadow" label.
+    Suspected shadows get a dashed amber outline + "possible shadow" label;
+    suspected manholes a dashed cyan outline + "possible manhole" label.
     """
     severity_colors = {
         "low": (0, 200, 0),  # green
@@ -1299,10 +1317,13 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
         x1, y1, x2, y2 = int(bbox[0]), int(bbox[1]), int(bbox[2]), int(bbox[3])
 
         shadow_suspect = det.get("shadow_suspect", False)
+        manhole_suspect = det.get("manhole_suspect", False)
 
         # Priority color if available, else severity color
         priority_key = det.get("safety_priority")
-        if shadow_suspect:
+        if manhole_suspect:
+            color = MANHOLE_SUSPECT_BGR
+        elif shadow_suspect:
             color = SHADOW_SUSPECT_BGR
         elif priority_key and priority_key in SAFETY_PRIORITIES:
             color = SAFETY_PRIORITIES[priority_key]["color_bgr"]
@@ -1312,8 +1333,8 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
         # Thicker borders for critical/urgent
         box_thickness = 3 if priority_key in ("critical", "urgent") else 2
 
-        # Draw box — dashed for suspected shadows, solid otherwise
-        if shadow_suspect:
+        # Draw box — dashed for suspects (shadow or manhole), solid otherwise
+        if shadow_suspect or manhole_suspect:
             _draw_dashed_rect(image, (x1, y1), (x2, y2), color, box_thickness)
         else:
             cv2.rectangle(image, (x1, y1), (x2, y2), color, box_thickness)
@@ -1323,8 +1344,15 @@ def _draw_detections(image: np.ndarray, detections: list[dict]) -> np.ndarray:
         if priority_key and priority_key in SAFETY_PRIORITIES:
             priority_tag = f" [{SAFETY_PRIORITIES[priority_key]['label']}]"
         # ASCII only — cv2.putText's Hershey fonts render non-ASCII as "?"
-        shadow_tag = " (possible shadow)" if shadow_suspect else ""
-        label = f"{det['class_name']} {det['confidence']:.0%}{priority_tag}{shadow_tag}"
+        if manhole_suspect:
+            suspect_tag = " (possible manhole)"
+        elif shadow_suspect:
+            suspect_tag = " (possible shadow)"
+        else:
+            suspect_tag = ""
+        label = (
+            f"{det['class_name']} {det['confidence']:.0%}{priority_tag}{suspect_tag}"
+        )
 
         font_scale = 0.5
         thickness = 1
