@@ -1,0 +1,24 @@
+{
+  "samples": [
+    {
+      "file": "01_street_pothole.jpg",
+      "label": "Pothole \u2014 street level",
+      "hint": "Phone photo of an open pothole with alligator cracking around it."
+    },
+    {
+      "file": "02_dashcam_pothole_manhole.jpg",
+      "label": "Pothole + manhole cover",
+      "hint": "Shows the manhole judge: the cover is flagged '(possible manhole)' and left out of the PCI, the real damage is not."
+    },
+    {
+      "file": "03_dashcam_crack_grate.jpg",
+      "label": "Cracking + drainage grate",
+      "hint": "Transverse cracking beside a grate the judge recognises as street furniture."
+    },
+    {
+      "file": "04_dashcam_clean_road.jpg",
+      "label": "Clean road (control)",
+      "hint": "Sound pavement. Honest negative control \u2014 the model should stay quiet here."
+    }
+  ]
+}

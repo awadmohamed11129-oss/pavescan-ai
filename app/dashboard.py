@@ -9,6 +9,7 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
 from scripts.fetch_weights import ensure_weights_present, list_missing_or_invalid
+from src.demo.samples import demo_scan_available, load_demo_scan
 
 if list_missing_or_invalid():
     with st.spinner(
@@ -81,6 +82,29 @@ with col3:
     st.page_link("pages/3_Map.py", label="View Map", icon="🗺️")
 with col4:
     st.page_link("pages/4_Report.py", label="Generate Report", icon="📄")
+
+# Two no-setup entry points. st.page_link above is pure navigation and can't run
+# a callback, so these have to be buttons: the demo needs to load the bundled
+# scan into session state before it switches page.
+st.markdown("##### No photos of your own?")
+demo_col, sample_col = st.columns(2)
+
+with demo_col:
+    if demo_scan_available():
+        if st.button("▶ See it in action", type="primary", width="stretch"):
+            load_demo_scan()
+            st.switch_page("pages/3_Map.py")
+        st.caption(
+            "A real 3.5 km Toronto dashcam drive, already processed — 385 defects "
+            "on the map with a full PCI report. Nothing to wait for."
+        )
+
+with sample_col:
+    if st.button("🖼 Try a sample photo", width="stretch"):
+        st.switch_page("pages/1_Upload.py")
+    st.caption(
+        "Pick a bundled road photo and watch the AI run on it live. Or upload your own."
+    )
 
 st.markdown("---")
 st.caption("PaveScan AI | Built with YOLO11, Streamlit, and Python | ASTM D6433 Compliant")

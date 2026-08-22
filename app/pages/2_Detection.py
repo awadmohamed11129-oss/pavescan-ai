@@ -327,8 +327,12 @@ with st.spinner("Loading model(s)..."):
         model = load_model(selected_model_path)
         st.success("Model loaded")
 
-# Run detection button
-if st.button("Run Detection on All Images", type="primary"):
+# Run detection button. Sample photos arrive with run_detection_now set so the
+# visitor sees detection run instead of hunting for the button. Pop before the
+# or-check: if the button is the true branch, the flag would otherwise survive
+# and re-fire the run on the next rerun.
+_auto_run = st.session_state.pop("run_detection_now", False)
+if st.button("Run Detection on All Images", type="primary") or _auto_run:
     progress = st.progress(0, text="Running detection...")
 
     # Hood auto-calibration: a batch of same-resolution images from one mounted

@@ -11,6 +11,12 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from src.demo.samples import (
+    list_samples,
+    load_sample_as_upload,
+    reset_for_new_images,
+)
+
 st.set_page_config(page_title="Upload | PaveScan AI", layout="wide")
 st.title("Upload Images")
 st.markdown("Upload pavement photos from a phone, dashcam, or any camera.")
@@ -76,6 +82,33 @@ else:
     - **JPEG or PNG** format recommended
     - Higher resolution = better crack detection
     - Good light beats high resolution in bad light
-
-    **Don't have photos yet?** Sample images are included in the `data/sample/` folder.
     """)
+
+# Built-in samples. Shown whether or not something is already uploaded — hunting
+# for a road photo is friction every single time, and a first-time visitor has
+# none at all.
+samples = list_samples()
+if samples:
+    st.markdown("---")
+    st.markdown("### Or start from a built-in sample")
+    st.caption(
+        "Real road photos bundled with the app. Pick one and detection runs "
+        "straight away — nothing to download."
+    )
+    cols = st.columns(len(samples))
+    for col, sample in zip(cols, samples):
+        with col, st.container(border=True):
+            st.image(str(sample["path"]), width="stretch")
+            st.markdown(f"**{sample['label']}**")
+            st.caption(sample["hint"])
+            if st.button(
+                "Use this photo",
+                key=f"use_sample_{sample['file']}",
+                width="stretch",
+            ):
+                reset_for_new_images()
+                st.session_state["uploaded_files"] = [
+                    load_sample_as_upload(sample["path"])
+                ]
+                st.session_state["run_detection_now"] = True
+                st.switch_page("pages/2_Detection.py")

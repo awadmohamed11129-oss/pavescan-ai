@@ -1,0 +1,6986 @@
+{
+ "scan_id": "scan_20260815-072223_404a",
+ "created_at": "2026-08-18 00:11:43",
+ "settings": {
+  "frame_spacing_m": 5.0,
+  "jpeg_quality": 85,
+  "gps_source": "ligo+osd",
+  "model_version": "auto"
+ },
+ "clips": [
+  {
+   "name": "CH1-20260815-072223.TS",
+   "order": 0,
+   "n_gps_records": 60,
+   "contiguous_with_prev": false
+  },
+  {
+   "name": "CH1-20260815-072323.TS",
+   "order": 1,
+   "n_gps_records": 61,
+   "contiguous_with_prev": true
+  },
+  {
+   "name": "CH1-20260815-072623.TS",
+   "order": 2,
+   "n_gps_records": 60,
+   "contiguous_with_prev": false
+  },
+  {
+   "name": "CH1-20260815-214809.TS",
+   "order": 3,
+   "n_gps_records": 61,
+   "contiguous_with_prev": false
+  },
+  {
+   "name": "CH1-20260815-224657.TS",
+   "order": 4,
+   "n_gps_records": 36,
+   "contiguous_with_prev": false
+  },
+  {
+   "name": "CH1-20260815-232258.TS",
+   "order": 5,
+   "n_gps_records": 60,
+   "contiguous_with_prev": false
+  },
+  {
+   "name": "CH1-20260816-011614.TS",
+   "order": 6,
+   "n_gps_records": 60,
+   "contiguous_with_prev": false
+  }
+ ],
+ "frames": [
+  {
+   "file": "f00000.jpg",
+   "clip": 0,
+   "media_t": 0.6,
+   "lat": 43.80576172,
+   "lon": -79.2182024,
+   "speed_kmh": 32.6,
+   "cum_dist_m": 5.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00001.jpg",
+   "clip": 0,
+   "media_t": 1.12,
+   "lat": 43.80572037666666,
+   "lon": -79.21816971999999,
+   "speed_kmh": 33.6,
+   "cum_dist_m": 10.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00002.jpg",
+   "clip": 0,
+   "media_t": 1.64,
+   "lat": 43.805682286666666,
+   "lon": -79.21813384,
+   "speed_kmh": 34.5,
+   "cum_dist_m": 15.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00003.jpg",
+   "clip": 0,
+   "media_t": 2.16,
+   "lat": 43.805642898,
+   "lon": -79.218109,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 20.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00004.jpg",
+   "clip": 0,
+   "media_t": 2.68,
+   "lat": 43.80560058733333,
+   "lon": -79.218109,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 25.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00005.jpg",
+   "clip": 0,
+   "media_t": 3.2,
+   "lat": 43.8055599,
+   "lon": -79.21808,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 30.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00006.jpg",
+   "clip": 0,
+   "media_t": 3.72,
+   "lat": 43.805521809999995,
+   "lon": -79.2180046,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 35.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00007.jpg",
+   "clip": 0,
+   "media_t": 4.2,
+   "lat": 43.80548665333333,
+   "lon": -79.21795039999999,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 40.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00008.jpg",
+   "clip": 0,
+   "media_t": 4.72,
+   "lat": 43.805448572,
+   "lon": -79.21791504,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 45.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00009.jpg",
+   "clip": 0,
+   "media_t": 5.24,
+   "lat": 43.80540853466667,
+   "lon": -79.21788112,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 50.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00010.jpg",
+   "clip": 0,
+   "media_t": 5.76,
+   "lat": 43.805366215333336,
+   "lon": -79.21784887999999,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 55.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00011.jpg",
+   "clip": 0,
+   "media_t": 6.28,
+   "lat": 43.805323896,
+   "lon": -79.21781272,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 60.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00012.jpg",
+   "clip": 0,
+   "media_t": 6.76,
+   "lat": 43.805284832,
+   "lon": -79.21777624,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 65.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00013.jpg",
+   "clip": 0,
+   "media_t": 7.28,
+   "lat": 43.805242512666666,
+   "lon": -79.21774092,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 70.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00014.jpg",
+   "clip": 0,
+   "media_t": 7.8,
+   "lat": 43.805200193333334,
+   "lon": -79.2177092,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 75.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00015.jpg",
+   "clip": 0,
+   "media_t": 8.32,
+   "lat": 43.805155271333334,
+   "lon": -79.21768004,
+   "speed_kmh": 35.8,
+   "cum_dist_m": 80.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00016.jpg",
+   "clip": 0,
+   "media_t": 8.8,
+   "lat": 43.80511230333334,
+   "lon": -79.2176546,
+   "speed_kmh": 36.7,
+   "cum_dist_m": 85.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00017.jpg",
+   "clip": 0,
+   "media_t": 9.28,
+   "lat": 43.805067058000006,
+   "lon": -79.21762888,
+   "speed_kmh": 37.6,
+   "cum_dist_m": 90.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00018.jpg",
+   "clip": 0,
+   "media_t": 9.76,
+   "lat": 43.805020186,
+   "lon": -79.21760296000001,
+   "speed_kmh": 38.4,
+   "cum_dist_m": 95.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00019.jpg",
+   "clip": 0,
+   "media_t": 10.24,
+   "lat": 43.804975266,
+   "lon": -79.21757728,
+   "speed_kmh": 39.3,
+   "cum_dist_m": 100.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00020.jpg",
+   "clip": 0,
+   "media_t": 10.68,
+   "lat": 43.80493587866667,
+   "lon": -79.21755395999999,
+   "speed_kmh": 40.2,
+   "cum_dist_m": 105.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00021.jpg",
+   "clip": 0,
+   "media_t": 11.12,
+   "lat": 43.804895513333335,
+   "lon": -79.21753147999999,
+   "speed_kmh": 40.5,
+   "cum_dist_m": 110.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00022.jpg",
+   "clip": 0,
+   "media_t": 11.56,
+   "lat": 43.804852540000006,
+   "lon": -79.21751124,
+   "speed_kmh": 39.7,
+   "cum_dist_m": 115.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00023.jpg",
+   "clip": 0,
+   "media_t": 12.04,
+   "lat": 43.804805660666666,
+   "lon": -79.21748948,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 120.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00024.jpg",
+   "clip": 0,
+   "media_t": 12.48,
+   "lat": 43.80476269466667,
+   "lon": -79.21747276,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 125.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00025.jpg",
+   "clip": 0,
+   "media_t": 12.96,
+   "lat": 43.80471582266667,
+   "lon": -79.21745452,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 130.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00026.jpg",
+   "clip": 0,
+   "media_t": 13.44,
+   "lat": 43.80466894333333,
+   "lon": -79.21743628,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 135.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00027.jpg",
+   "clip": 0,
+   "media_t": 13.88,
+   "lat": 43.804625970000004,
+   "lon": -79.21741956,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 140.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00028.jpg",
+   "clip": 0,
+   "media_t": 14.36,
+   "lat": 43.804579096000005,
+   "lon": -79.21740384,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 145.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00029.jpg",
+   "clip": 0,
+   "media_t": 14.8,
+   "lat": 43.80453613,
+   "lon": -79.2173902,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 150.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00030.jpg",
+   "clip": 0,
+   "media_t": 15.28,
+   "lat": 43.804489258000004,
+   "lon": -79.2173756,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 155.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00031.jpg",
+   "clip": 0,
+   "media_t": 15.72,
+   "lat": 43.80444629200001,
+   "lon": -79.2173624,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 160.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00032.jpg",
+   "clip": 0,
+   "media_t": 16.2,
+   "lat": 43.80439616333334,
+   "lon": -79.2173494,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 165.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00033.jpg",
+   "clip": 0,
+   "media_t": 16.68,
+   "lat": 43.80434147533334,
+   "lon": -79.21733836,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 170.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00034.jpg",
+   "clip": 0,
+   "media_t": 17.12,
+   "lat": 43.804291344666666,
+   "lon": -79.2173292,
+   "speed_kmh": 39.3,
+   "cum_dist_m": 175.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00035.jpg",
+   "clip": 0,
+   "media_t": 17.56,
+   "lat": 43.804241214,
+   "lon": -79.2173226,
+   "speed_kmh": 41.0,
+   "cum_dist_m": 180.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00036.jpg",
+   "clip": 0,
+   "media_t": 18.0,
+   "lat": 43.804191083333336,
+   "lon": -79.217316,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 185.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00037.jpg",
+   "clip": 0,
+   "media_t": 18.44,
+   "lat": 43.804140952666664,
+   "lon": -79.217316,
+   "speed_kmh": 43.4,
+   "cum_dist_m": 190.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00038.jpg",
+   "clip": 0,
+   "media_t": 18.84,
+   "lat": 43.80409537933333,
+   "lon": -79.217316,
+   "speed_kmh": 44.2,
+   "cum_dist_m": 195.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00039.jpg",
+   "clip": 0,
+   "media_t": 19.24,
+   "lat": 43.804047854,
+   "lon": -79.21730688,
+   "speed_kmh": 44.9,
+   "cum_dist_m": 200.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00040.jpg",
+   "clip": 0,
+   "media_t": 19.64,
+   "lat": 43.803999027333326,
+   "lon": -79.21729167999999,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 205.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00041.jpg",
+   "clip": 0,
+   "media_t": 20.04,
+   "lat": 43.803950525999994,
+   "lon": -79.217278,
+   "speed_kmh": 46.2,
+   "cum_dist_m": 210.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00042.jpg",
+   "clip": 0,
+   "media_t": 20.44,
+   "lat": 43.80390495266666,
+   "lon": -79.217278,
+   "speed_kmh": 45.5,
+   "cum_dist_m": 215.5,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00043.jpg",
+   "clip": 0,
+   "media_t": 20.8,
+   "lat": 43.803863936666666,
+   "lon": -79.217278,
+   "speed_kmh": 44.8,
+   "cum_dist_m": 220.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00044.jpg",
+   "clip": 0,
+   "media_t": 21.24,
+   "lat": 43.803813806,
+   "lon": -79.217278,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 225.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00045.jpg",
+   "clip": 0,
+   "media_t": 21.64,
+   "lat": 43.80376823266666,
+   "lon": -79.217278,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 230.4,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00046.jpg",
+   "clip": 0,
+   "media_t": 22.04,
+   "lat": 43.803722659333324,
+   "lon": -79.2172786,
+   "speed_kmh": 44.5,
+   "cum_dist_m": 235.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00047.jpg",
+   "clip": 0,
+   "media_t": 22.44,
+   "lat": 43.80367708599999,
+   "lon": -79.2172846,
+   "speed_kmh": 45.3,
+   "cum_dist_m": 240.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00048.jpg",
+   "clip": 0,
+   "media_t": 22.84,
+   "lat": 43.80363151266667,
+   "lon": -79.2172906,
+   "speed_kmh": 46.0,
+   "cum_dist_m": 245.4,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00049.jpg",
+   "clip": 0,
+   "media_t": 23.2,
+   "lat": 43.803590496666665,
+   "lon": -79.2172944,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 250.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00050.jpg",
+   "clip": 0,
+   "media_t": 23.6,
+   "lat": 43.803544923333334,
+   "lon": -79.21729719999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 255.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00051.jpg",
+   "clip": 0,
+   "media_t": 24.0,
+   "lat": 43.803499349999996,
+   "lon": -79.2173,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 260.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00052.jpg",
+   "clip": 0,
+   "media_t": 24.4,
+   "lat": 43.80345703,
+   "lon": -79.21730919999999,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 265.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00053.jpg",
+   "clip": 0,
+   "media_t": 24.8,
+   "lat": 43.80341471,
+   "lon": -79.2173184,
+   "speed_kmh": 44.8,
+   "cum_dist_m": 270.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00054.jpg",
+   "clip": 0,
+   "media_t": 25.2,
+   "lat": 43.80337239333333,
+   "lon": -79.21732759999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 275.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00055.jpg",
+   "clip": 0,
+   "media_t": 25.6,
+   "lat": 43.80333008,
+   "lon": -79.2173368,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 280.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00056.jpg",
+   "clip": 0,
+   "media_t": 26.0,
+   "lat": 43.80328776666667,
+   "lon": -79.217346,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 285.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00057.jpg",
+   "clip": 0,
+   "media_t": 26.4,
+   "lat": 43.80324219333333,
+   "lon": -79.21735840000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 290.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00058.jpg",
+   "clip": 0,
+   "media_t": 26.8,
+   "lat": 43.803196619999994,
+   "lon": -79.2173708,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 295.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00059.jpg",
+   "clip": 0,
+   "media_t": 27.2,
+   "lat": 43.80315104666666,
+   "lon": -79.2173816,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 300.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00060.jpg",
+   "clip": 0,
+   "media_t": 27.6,
+   "lat": 43.80310547333333,
+   "lon": -79.2173908,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 305.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00061.jpg",
+   "clip": 0,
+   "media_t": 28.04,
+   "lat": 43.803055668,
+   "lon": -79.21740152,
+   "speed_kmh": 44.5,
+   "cum_dist_m": 310.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00062.jpg",
+   "clip": 0,
+   "media_t": 28.44,
+   "lat": 43.803013348,
+   "lon": -79.21741672,
+   "speed_kmh": 45.3,
+   "cum_dist_m": 315.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00063.jpg",
+   "clip": 0,
+   "media_t": 28.84,
+   "lat": 43.802971028,
+   "lon": -79.21743192,
+   "speed_kmh": 46.0,
+   "cum_dist_m": 320.51,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00064.jpg",
+   "clip": 0,
+   "media_t": 29.2,
+   "lat": 43.80293131333333,
+   "lon": -79.2174486,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 325.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00065.jpg",
+   "clip": 0,
+   "media_t": 29.6,
+   "lat": 43.80288574,
+   "lon": -79.2174698,
+   "speed_kmh": 44.1,
+   "cum_dist_m": 330.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00066.jpg",
+   "clip": 0,
+   "media_t": 30.04,
+   "lat": 43.80283593466666,
+   "lon": -79.21749283999999,
+   "speed_kmh": 42.7,
+   "cum_dist_m": 335.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00067.jpg",
+   "clip": 0,
+   "media_t": 30.44,
+   "lat": 43.80279361466666,
+   "lon": -79.21751124,
+   "speed_kmh": 43.4,
+   "cum_dist_m": 340.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00068.jpg",
+   "clip": 0,
+   "media_t": 30.84,
+   "lat": 43.80275129466666,
+   "lon": -79.21752964,
+   "speed_kmh": 44.2,
+   "cum_dist_m": 345.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00069.jpg",
+   "clip": 0,
+   "media_t": 31.28,
+   "lat": 43.80270246999999,
+   "lon": -79.21755408,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 350.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00070.jpg",
+   "clip": 0,
+   "media_t": 31.68,
+   "lat": 43.80265690333333,
+   "lon": -79.21757848,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 355.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00071.jpg",
+   "clip": 0,
+   "media_t": 32.08,
+   "lat": 43.802611985999995,
+   "lon": -79.21760352,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 360.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00072.jpg",
+   "clip": 0,
+   "media_t": 32.48,
+   "lat": 43.802569666,
+   "lon": -79.21763112000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 365.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00073.jpg",
+   "clip": 0,
+   "media_t": 32.88,
+   "lat": 43.802527346,
+   "lon": -79.21765872,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 370.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00074.jpg",
+   "clip": 0,
+   "media_t": 33.28,
+   "lat": 43.802485026,
+   "lon": -79.21768184,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 375.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00075.jpg",
+   "clip": 0,
+   "media_t": 33.68,
+   "lat": 43.802442706,
+   "lon": -79.21770304,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 380.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00076.jpg",
+   "clip": 0,
+   "media_t": 34.08,
+   "lat": 43.802400387333336,
+   "lon": -79.21772424,
+   "speed_kmh": 44.3,
+   "cum_dist_m": 385.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00077.jpg",
+   "clip": 0,
+   "media_t": 34.52,
+   "lat": 43.80235384266667,
+   "lon": -79.21774755999999,
+   "speed_kmh": 43.5,
+   "cum_dist_m": 390.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00078.jpg",
+   "clip": 0,
+   "media_t": 34.92,
+   "lat": 43.80231152933334,
+   "lon": -79.21776876,
+   "speed_kmh": 42.7,
+   "cum_dist_m": 395.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00079.jpg",
+   "clip": 0,
+   "media_t": 35.36,
+   "lat": 43.80226790666667,
+   "lon": -79.21779244,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 400.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00080.jpg",
+   "clip": 0,
+   "media_t": 35.76,
+   "lat": 43.802228840000005,
+   "lon": -79.21781404,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 405.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00081.jpg",
+   "clip": 0,
+   "media_t": 36.2,
+   "lat": 43.802184243333336,
+   "lon": -79.2178376,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 410.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00082.jpg",
+   "clip": 0,
+   "media_t": 36.6,
+   "lat": 43.80214193,
+   "lon": -79.2178588,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 415.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00083.jpg",
+   "clip": 0,
+   "media_t": 37.04,
+   "lat": 43.80209538466666,
+   "lon": -79.21788215999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 420.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00084.jpg",
+   "clip": 0,
+   "media_t": 37.48,
+   "lat": 43.802048832666664,
+   "lon": -79.21790591999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 425.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00085.jpg",
+   "clip": 0,
+   "media_t": 37.88,
+   "lat": 43.802006512666665,
+   "lon": -79.21792752,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 430.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00086.jpg",
+   "clip": 0,
+   "media_t": 38.32,
+   "lat": 43.801957358,
+   "lon": -79.21795096,
+   "speed_kmh": 43.2,
+   "cum_dist_m": 435.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00087.jpg",
+   "clip": 0,
+   "media_t": 38.72,
+   "lat": 43.801911784666665,
+   "lon": -79.21797216,
+   "speed_kmh": 43.9,
+   "cum_dist_m": 440.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00088.jpg",
+   "clip": 0,
+   "media_t": 39.12,
+   "lat": 43.80186816533334,
+   "lon": -79.21799431999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 445.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00089.jpg",
+   "clip": 0,
+   "media_t": 39.52,
+   "lat": 43.80182910533334,
+   "lon": -79.21801871999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 450.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00090.jpg",
+   "clip": 0,
+   "media_t": 39.92,
+   "lat": 43.80179004533334,
+   "lon": -79.21804311999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 455.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00091.jpg",
+   "clip": 0,
+   "media_t": 40.32,
+   "lat": 43.80174837733334,
+   "lon": -79.21806751999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 460.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00092.jpg",
+   "clip": 0,
+   "media_t": 40.76,
+   "lat": 43.80170182533333,
+   "lon": -79.21809436,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 465.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00093.jpg",
+   "clip": 0,
+   "media_t": 41.16,
+   "lat": 43.801659505333326,
+   "lon": -79.21811636,
+   "speed_kmh": 44.2,
+   "cum_dist_m": 470.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00094.jpg",
+   "clip": 0,
+   "media_t": 41.56,
+   "lat": 43.80161718533333,
+   "lon": -79.21813476,
+   "speed_kmh": 43.4,
+   "cum_dist_m": 475.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00095.jpg",
+   "clip": 0,
+   "media_t": 41.96,
+   "lat": 43.80157486533333,
+   "lon": -79.21815316,
+   "speed_kmh": 42.7,
+   "cum_dist_m": 480.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00096.jpg",
+   "clip": 0,
+   "media_t": 42.4,
+   "lat": 43.801528319999996,
+   "lon": -79.218155,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 485.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00097.jpg",
+   "clip": 0,
+   "media_t": 42.84,
+   "lat": 43.801481775333336,
+   "lon": -79.218155,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 490.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00098.jpg",
+   "clip": 0,
+   "media_t": 43.24,
+   "lat": 43.801439458000004,
+   "lon": -79.21818067999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 495.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00099.jpg",
+   "clip": 0,
+   "media_t": 43.68,
+   "lat": 43.801392906000004,
+   "lon": -79.21822775999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 500.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00100.jpg",
+   "clip": 0,
+   "media_t": 44.08,
+   "lat": 43.801350586000005,
+   "lon": -79.21826623999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 505.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00101.jpg",
+   "clip": 0,
+   "media_t": 44.52,
+   "lat": 43.801304034000005,
+   "lon": -79.21828956,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 510.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00102.jpg",
+   "clip": 0,
+   "media_t": 44.92,
+   "lat": 43.801261714000006,
+   "lon": -79.21831076000001,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 515.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00103.jpg",
+   "clip": 0,
+   "media_t": 45.36,
+   "lat": 43.801215168000006,
+   "lon": -79.21832868,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 520.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00104.jpg",
+   "clip": 0,
+   "media_t": 45.8,
+   "lat": 43.80116862333333,
+   "lon": -79.21834539999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 525.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00105.jpg",
+   "clip": 0,
+   "media_t": 46.2,
+   "lat": 43.80112630666667,
+   "lon": -79.2183622,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 530.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00106.jpg",
+   "clip": 0,
+   "media_t": 46.64,
+   "lat": 43.80107975466667,
+   "lon": -79.21838244,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 535.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00107.jpg",
+   "clip": 0,
+   "media_t": 47.04,
+   "lat": 43.801037109333336,
+   "lon": -79.21840024000001,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 540.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00108.jpg",
+   "clip": 0,
+   "media_t": 47.48,
+   "lat": 43.80098697866667,
+   "lon": -79.21841388,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 545.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00109.jpg",
+   "clip": 0,
+   "media_t": 47.88,
+   "lat": 43.80094140533334,
+   "lon": -79.21842628,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 550.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00110.jpg",
+   "clip": 0,
+   "media_t": 48.32,
+   "lat": 43.80089127466667,
+   "lon": -79.21843704,
+   "speed_kmh": 43.2,
+   "cum_dist_m": 555.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00111.jpg",
+   "clip": 0,
+   "media_t": 48.72,
+   "lat": 43.80084570133334,
+   "lon": -79.21844584,
+   "speed_kmh": 43.9,
+   "cum_dist_m": 560.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00112.jpg",
+   "clip": 0,
+   "media_t": 49.12,
+   "lat": 43.800800128,
+   "lon": -79.21845476,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 565.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00113.jpg",
+   "clip": 0,
+   "media_t": 49.56,
+   "lat": 43.80074999733334,
+   "lon": -79.21846488,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 570.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00114.jpg",
+   "clip": 0,
+   "media_t": 49.96,
+   "lat": 43.80070442400001,
+   "lon": -79.21847408,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 575.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00115.jpg",
+   "clip": 0,
+   "media_t": 50.36,
+   "lat": 43.80065885066667,
+   "lon": -79.21847788,
+   "speed_kmh": 43.8,
+   "cum_dist_m": 580.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00116.jpg",
+   "clip": 0,
+   "media_t": 50.76,
+   "lat": 43.80061327733333,
+   "lon": -79.21848108,
+   "speed_kmh": 43.0,
+   "cum_dist_m": 585.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00117.jpg",
+   "clip": 0,
+   "media_t": 51.2,
+   "lat": 43.80056477666667,
+   "lon": -79.218486,
+   "speed_kmh": 43.0,
+   "cum_dist_m": 590.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00118.jpg",
+   "clip": 0,
+   "media_t": 51.6,
+   "lat": 43.80052246333334,
+   "lon": -79.218492,
+   "speed_kmh": 43.7,
+   "cum_dist_m": 595.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00119.jpg",
+   "clip": 0,
+   "media_t": 52.0,
+   "lat": 43.800480150000006,
+   "lon": -79.218498,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 600.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00120.jpg",
+   "clip": 0,
+   "media_t": 52.4,
+   "lat": 43.80043131666667,
+   "lon": -79.2185012,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 605.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00121.jpg",
+   "clip": 0,
+   "media_t": 52.84,
+   "lat": 43.800377600000004,
+   "lon": -79.21850472,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 610.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00122.jpg",
+   "clip": 0,
+   "media_t": 53.24,
+   "lat": 43.800330722666665,
+   "lon": -79.218506,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 615.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00123.jpg",
+   "clip": 0,
+   "media_t": 53.64,
+   "lat": 43.800285149333334,
+   "lon": -79.218506,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 620.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00124.jpg",
+   "clip": 0,
+   "media_t": 54.04,
+   "lat": 43.800239576,
+   "lon": -79.21850508,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 625.29,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00125.jpg",
+   "clip": 0,
+   "media_t": 54.44,
+   "lat": 43.800194002666665,
+   "lon": -79.21849588,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 630.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00126.jpg",
+   "clip": 0,
+   "media_t": 54.84,
+   "lat": 43.80014842933333,
+   "lon": -79.21848668000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 635.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00127.jpg",
+   "clip": 0,
+   "media_t": 55.24,
+   "lat": 43.800102859999996,
+   "lon": -79.218483,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 640.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00128.jpg",
+   "clip": 0,
+   "media_t": 55.64,
+   "lat": 43.80005729333333,
+   "lon": -79.218483,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 645.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00129.jpg",
+   "clip": 0,
+   "media_t": 56.08,
+   "lat": 43.80000716866666,
+   "lon": -79.2184818,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 650.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00130.jpg",
+   "clip": 0,
+   "media_t": 56.48,
+   "lat": 43.79996159533333,
+   "lon": -79.21847580000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 655.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00131.jpg",
+   "clip": 0,
+   "media_t": 56.88,
+   "lat": 43.799916022000005,
+   "lon": -79.21846980000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 660.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00132.jpg",
+   "clip": 0,
+   "media_t": 57.28,
+   "lat": 43.79986816666667,
+   "lon": -79.21846352,
+   "speed_kmh": 45.0,
+   "cum_dist_m": 665.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00133.jpg",
+   "clip": 0,
+   "media_t": 57.68,
+   "lat": 43.79981933333333,
+   "lon": -79.21845712,
+   "speed_kmh": 45.7,
+   "cum_dist_m": 670.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00134.jpg",
+   "clip": 0,
+   "media_t": 58.08,
+   "lat": 43.799771803999995,
+   "lon": -79.2184496,
+   "speed_kmh": 46.2,
+   "cum_dist_m": 675.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00135.jpg",
+   "clip": 0,
+   "media_t": 58.44,
+   "lat": 43.799733722,
+   "lon": -79.2184388,
+   "speed_kmh": 45.5,
+   "cum_dist_m": 680.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00136.jpg",
+   "clip": 0,
+   "media_t": 58.84,
+   "lat": 43.79969140866667,
+   "lon": -79.2184268,
+   "speed_kmh": 44.7,
+   "cum_dist_m": 685.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00137.jpg",
+   "clip": 0,
+   "media_t": 59.24,
+   "lat": 43.799674483333334,
+   "lon": -79.218422,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 690.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00138.jpg",
+   "clip": 0,
+   "media_t": 59.68,
+   "lat": 43.799674483333334,
+   "lon": -79.218422,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 695.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00139.jpg",
+   "clip": 1,
+   "media_t": 0.08,
+   "lat": 43.79955143533333,
+   "lon": -79.21838796,
+   "speed_kmh": 42.7,
+   "cum_dist_m": 700.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00140.jpg",
+   "clip": 1,
+   "media_t": 0.48,
+   "lat": 43.799505862,
+   "lon": -79.21837276,
+   "speed_kmh": 43.5,
+   "cum_dist_m": 705.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00141.jpg",
+   "clip": 1,
+   "media_t": 0.92,
+   "lat": 43.79945573133333,
+   "lon": -79.21835603999999,
+   "speed_kmh": 44.3,
+   "cum_dist_m": 710.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00142.jpg",
+   "clip": 1,
+   "media_t": 1.32,
+   "lat": 43.79941015799999,
+   "lon": -79.21834084,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 715.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00143.jpg",
+   "clip": 1,
+   "media_t": 1.72,
+   "lat": 43.79936458466666,
+   "lon": -79.21832564,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 720.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00144.jpg",
+   "clip": 1,
+   "media_t": 2.12,
+   "lat": 43.79931998733333,
+   "lon": -79.2183114,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 725.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00145.jpg",
+   "clip": 1,
+   "media_t": 2.52,
+   "lat": 43.79927766733333,
+   "lon": -79.21829939999999,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 730.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00146.jpg",
+   "clip": 1,
+   "media_t": 2.92,
+   "lat": 43.79923534733332,
+   "lon": -79.2182874,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 735.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00147.jpg",
+   "clip": 1,
+   "media_t": 3.32,
+   "lat": 43.79919042466666,
+   "lon": -79.21826772,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 740.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00148.jpg",
+   "clip": 1,
+   "media_t": 3.72,
+   "lat": 43.79914485133333,
+   "lon": -79.21824612,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 745.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00149.jpg",
+   "clip": 1,
+   "media_t": 4.12,
+   "lat": 43.799099278,
+   "lon": -79.21822464,
+   "speed_kmh": 44.7,
+   "cum_dist_m": 750.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00150.jpg",
+   "clip": 1,
+   "media_t": 4.52,
+   "lat": 43.79905370466667,
+   "lon": -79.21820344,
+   "speed_kmh": 45.4,
+   "cum_dist_m": 755.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00151.jpg",
+   "clip": 1,
+   "media_t": 4.92,
+   "lat": 43.79900813133333,
+   "lon": -79.21818223999999,
+   "speed_kmh": 46.2,
+   "cum_dist_m": 760.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00152.jpg",
+   "clip": 1,
+   "media_t": 5.32,
+   "lat": 43.798962558,
+   "lon": -79.21814375999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 765.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00153.jpg",
+   "clip": 1,
+   "media_t": 5.72,
+   "lat": 43.79891698466666,
+   "lon": -79.21810096,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 770.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00154.jpg",
+   "clip": 1,
+   "media_t": 6.08,
+   "lat": 43.79887662066666,
+   "lon": -79.21806731999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 775.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00155.jpg",
+   "clip": 1,
+   "media_t": 6.48,
+   "lat": 43.79883430733333,
+   "lon": -79.21804892,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 780.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00156.jpg",
+   "clip": 1,
+   "media_t": 6.88,
+   "lat": 43.79879199399999,
+   "lon": -79.21803052,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 785.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00157.jpg",
+   "clip": 1,
+   "media_t": 7.28,
+   "lat": 43.79874967599999,
+   "lon": -79.218025,
+   "speed_kmh": 45.8,
+   "cum_dist_m": 790.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00158.jpg",
+   "clip": 1,
+   "media_t": 7.68,
+   "lat": 43.798707355999994,
+   "lon": -79.218025,
+   "speed_kmh": 45.0,
+   "cum_dist_m": 795.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00159.jpg",
+   "clip": 1,
+   "media_t": 8.08,
+   "lat": 43.798665035999996,
+   "lon": -79.21802196,
+   "speed_kmh": 44.3,
+   "cum_dist_m": 800.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00160.jpg",
+   "clip": 1,
+   "media_t": 8.48,
+   "lat": 43.798622716,
+   "lon": -79.21800676,
+   "speed_kmh": 43.6,
+   "cum_dist_m": 805.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00161.jpg",
+   "clip": 1,
+   "media_t": 8.88,
+   "lat": 43.798580396,
+   "lon": -79.21799155999999,
+   "speed_kmh": 42.8,
+   "cum_dist_m": 810.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00162.jpg",
+   "clip": 1,
+   "media_t": 9.32,
+   "lat": 43.79853384933334,
+   "lon": -79.21797484,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 815.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00163.jpg",
+   "clip": 1,
+   "media_t": 9.72,
+   "lat": 43.79849153600001,
+   "lon": -79.21795964,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 820.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00164.jpg",
+   "clip": 1,
+   "media_t": 10.16,
+   "lat": 43.79844759400001,
+   "lon": -79.21794772,
+   "speed_kmh": 42.3,
+   "cum_dist_m": 825.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00165.jpg",
+   "clip": 1,
+   "media_t": 10.6,
+   "lat": 43.79840820666667,
+   "lon": -79.2179442,
+   "speed_kmh": 41.5,
+   "cum_dist_m": 830.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00166.jpg",
+   "clip": 1,
+   "media_t": 11.04,
+   "lat": 43.798368819333334,
+   "lon": -79.2179398,
+   "speed_kmh": 40.7,
+   "cum_dist_m": 835.4,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00167.jpg",
+   "clip": 1,
+   "media_t": 11.48,
+   "lat": 43.798329431999996,
+   "lon": -79.2179266,
+   "speed_kmh": 39.9,
+   "cum_dist_m": 840.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00168.jpg",
+   "clip": 1,
+   "media_t": 11.92,
+   "lat": 43.798290044666665,
+   "lon": -79.2179134,
+   "speed_kmh": 39.0,
+   "cum_dist_m": 845.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00169.jpg",
+   "clip": 1,
+   "media_t": 12.4,
+   "lat": 43.79826009666666,
+   "lon": -79.2179018,
+   "speed_kmh": 37.4,
+   "cum_dist_m": 850.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00170.jpg",
+   "clip": 1,
+   "media_t": 12.88,
+   "lat": 43.79823275266666,
+   "lon": -79.21789076,
+   "speed_kmh": 35.6,
+   "cum_dist_m": 855.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00171.jpg",
+   "clip": 1,
+   "media_t": 13.4,
+   "lat": 43.79820638333333,
+   "lon": -79.21787880000001,
+   "speed_kmh": 33.0,
+   "cum_dist_m": 860.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00172.jpg",
+   "clip": 1,
+   "media_t": 14.0,
+   "lat": 43.798177083333336,
+   "lon": -79.217865,
+   "speed_kmh": 29.6,
+   "cum_dist_m": 865.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00173.jpg",
+   "clip": 1,
+   "media_t": 14.64,
+   "lat": 43.79815625133334,
+   "lon": -79.21785987999999,
+   "speed_kmh": 26.1,
+   "cum_dist_m": 870.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00174.jpg",
+   "clip": 1,
+   "media_t": 15.36,
+   "lat": 43.798138671333334,
+   "lon": -79.21785987999999,
+   "speed_kmh": 22.7,
+   "cum_dist_m": 875.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00175.jpg",
+   "clip": 1,
+   "media_t": 16.2,
+   "lat": 43.798121740000006,
+   "lon": -79.2178712,
+   "speed_kmh": 19.3,
+   "cum_dist_m": 880.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00176.jpg",
+   "clip": 1,
+   "media_t": 17.32,
+   "lat": 43.798085284,
+   "lon": -79.2179104,
+   "speed_kmh": 15.4,
+   "cum_dist_m": 885.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00177.jpg",
+   "clip": 1,
+   "media_t": 18.4,
+   "lat": 43.79805013,
+   "lon": -79.21796259999999,
+   "speed_kmh": 16.7,
+   "cum_dist_m": 890.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00178.jpg",
+   "clip": 1,
+   "media_t": 19.48,
+   "lat": 43.798022784,
+   "lon": -79.21803868,
+   "speed_kmh": 17.6,
+   "cum_dist_m": 895.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00179.jpg",
+   "clip": 1,
+   "media_t": 20.44,
+   "lat": 43.798003580666666,
+   "lon": -79.21813968000001,
+   "speed_kmh": 21.8,
+   "cum_dist_m": 900.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00180.jpg",
+   "clip": 1,
+   "media_t": 21.16,
+   "lat": 43.797986009999995,
+   "lon": -79.2182288,
+   "speed_kmh": 26.8,
+   "cum_dist_m": 905.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00181.jpg",
+   "clip": 1,
+   "media_t": 21.8,
+   "lat": 43.79797038333333,
+   "lon": -79.218312,
+   "speed_kmh": 30.4,
+   "cum_dist_m": 910.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00182.jpg",
+   "clip": 1,
+   "media_t": 22.36,
+   "lat": 43.79795378199999,
+   "lon": -79.21838732,
+   "speed_kmh": 32.8,
+   "cum_dist_m": 915.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00183.jpg",
+   "clip": 1,
+   "media_t": 22.92,
+   "lat": 43.797935554,
+   "lon": -79.21846404,
+   "speed_kmh": 34.9,
+   "cum_dist_m": 920.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00184.jpg",
+   "clip": 1,
+   "media_t": 23.4,
+   "lat": 43.79792318333333,
+   "lon": -79.2185942,
+   "speed_kmh": 37.4,
+   "cum_dist_m": 925.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00185.jpg",
+   "clip": 1,
+   "media_t": 23.88,
+   "lat": 43.79791146333334,
+   "lon": -79.21873724,
+   "speed_kmh": 40.1,
+   "cum_dist_m": 930.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00186.jpg",
+   "clip": 1,
+   "media_t": 24.32,
+   "lat": 43.79789811733334,
+   "lon": -79.2188242,
+   "speed_kmh": 41.3,
+   "cum_dist_m": 935.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00187.jpg",
+   "clip": 1,
+   "media_t": 24.76,
+   "lat": 43.79788379533334,
+   "lon": -79.2188946,
+   "speed_kmh": 42.2,
+   "cum_dist_m": 940.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00188.jpg",
+   "clip": 1,
+   "media_t": 25.16,
+   "lat": 43.79787207666667,
+   "lon": -79.218933,
+   "speed_kmh": 42.9,
+   "cum_dist_m": 945.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00189.jpg",
+   "clip": 1,
+   "media_t": 25.6,
+   "lat": 43.79786133333334,
+   "lon": -79.218933,
+   "speed_kmh": 43.7,
+   "cum_dist_m": 950.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00190.jpg",
+   "clip": 1,
+   "media_t": 26.0,
+   "lat": 43.797851566666665,
+   "lon": -79.218933,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 955.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00191.jpg",
+   "clip": 1,
+   "media_t": 26.4,
+   "lat": 43.7978418,
+   "lon": -79.21898780000001,
+   "speed_kmh": 43.7,
+   "cum_dist_m": 960.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00192.jpg",
+   "clip": 1,
+   "media_t": 26.8,
+   "lat": 43.79783203333333,
+   "lon": -79.21904260000001,
+   "speed_kmh": 43.0,
+   "cum_dist_m": 965.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00193.jpg",
+   "clip": 1,
+   "media_t": 27.24,
+   "lat": 43.797819338,
+   "lon": -79.21911032,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 970.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00194.jpg",
+   "clip": 1,
+   "media_t": 27.68,
+   "lat": 43.797805016,
+   "lon": -79.21918424,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 975.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00195.jpg",
+   "clip": 1,
+   "media_t": 28.08,
+   "lat": 43.797791995999994,
+   "lon": -79.21925024000001,
+   "speed_kmh": 42.9,
+   "cum_dist_m": 980.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00196.jpg",
+   "clip": 1,
+   "media_t": 28.48,
+   "lat": 43.797778976,
+   "lon": -79.21931144,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 985.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00197.jpg",
+   "clip": 1,
+   "media_t": 28.88,
+   "lat": 43.797765956,
+   "lon": -79.21937264,
+   "speed_kmh": 45.9,
+   "cum_dist_m": 990.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00198.jpg",
+   "clip": 1,
+   "media_t": 29.28,
+   "lat": 43.797750654,
+   "lon": -79.2194358,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 995.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00199.jpg",
+   "clip": 1,
+   "media_t": 29.68,
+   "lat": 43.797734373999994,
+   "lon": -79.2194998,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1000.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00200.jpg",
+   "clip": 1,
+   "media_t": 30.08,
+   "lat": 43.797719396666665,
+   "lon": -79.2195638,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1005.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00201.jpg",
+   "clip": 1,
+   "media_t": 30.44,
+   "lat": 43.79771060666666,
+   "lon": -79.2196214,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1010.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00202.jpg",
+   "clip": 1,
+   "media_t": 30.84,
+   "lat": 43.79770084,
+   "lon": -79.2196854,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1015.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00203.jpg",
+   "clip": 1,
+   "media_t": 31.24,
+   "lat": 43.79768912133333,
+   "lon": -79.21975132,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1020.4,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00204.jpg",
+   "clip": 1,
+   "media_t": 31.6,
+   "lat": 43.797677403333324,
+   "lon": -79.2198118,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1025.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00205.jpg",
+   "clip": 1,
+   "media_t": 32.0,
+   "lat": 43.79766438333333,
+   "lon": -79.219879,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1030.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00206.jpg",
+   "clip": 1,
+   "media_t": 32.4,
+   "lat": 43.79765461666666,
+   "lon": -79.21994020000001,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1035.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00207.jpg",
+   "clip": 1,
+   "media_t": 32.8,
+   "lat": 43.797644850000005,
+   "lon": -79.2200014,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1040.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00208.jpg",
+   "clip": 1,
+   "media_t": 33.16,
+   "lat": 43.797634758666675,
+   "lon": -79.22005888000001,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1045.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00209.jpg",
+   "clip": 1,
+   "media_t": 33.56,
+   "lat": 43.79762173866667,
+   "lon": -79.22012608,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1050.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00210.jpg",
+   "clip": 1,
+   "media_t": 33.96,
+   "lat": 43.79760871866667,
+   "lon": -79.22019328,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1055.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00211.jpg",
+   "clip": 1,
+   "media_t": 34.32,
+   "lat": 43.79759960333334,
+   "lon": -79.2202512,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1060.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00212.jpg",
+   "clip": 1,
+   "media_t": 34.72,
+   "lat": 43.79758983666667,
+   "lon": -79.2203152,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1065.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00213.jpg",
+   "clip": 1,
+   "media_t": 35.12,
+   "lat": 43.797580072,
+   "lon": -79.2203792,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1070.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00214.jpg",
+   "clip": 1,
+   "media_t": 35.52,
+   "lat": 43.797570312000005,
+   "lon": -79.22044319999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1075.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00215.jpg",
+   "clip": 1,
+   "media_t": 35.88,
+   "lat": 43.797561528,
+   "lon": -79.2205008,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1080.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00216.jpg",
+   "clip": 1,
+   "media_t": 36.28,
+   "lat": 43.797549481333334,
+   "lon": -79.22056479999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1085.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00217.jpg",
+   "clip": 1,
+   "media_t": 36.68,
+   "lat": 43.79753645466667,
+   "lon": -79.2206288,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1090.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00218.jpg",
+   "clip": 1,
+   "media_t": 37.08,
+   "lat": 43.797524081333336,
+   "lon": -79.22069408,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1095.51,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00219.jpg",
+   "clip": 1,
+   "media_t": 37.44,
+   "lat": 43.797515297333334,
+   "lon": -79.22075744,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1100.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00220.jpg",
+   "clip": 1,
+   "media_t": 37.84,
+   "lat": 43.797505537333336,
+   "lon": -79.22082784,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1105.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00221.jpg",
+   "clip": 1,
+   "media_t": 38.24,
+   "lat": 43.79749382133333,
+   "lon": -79.22089079999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1110.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00222.jpg",
+   "clip": 1,
+   "media_t": 38.6,
+   "lat": 43.79748210333333,
+   "lon": -79.220943,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1115.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00223.jpg",
+   "clip": 1,
+   "media_t": 39.0,
+   "lat": 43.79746908333333,
+   "lon": -79.221001,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1120.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00224.jpg",
+   "clip": 1,
+   "media_t": 39.4,
+   "lat": 43.79745605666666,
+   "lon": -79.2211258,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 1125.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00225.jpg",
+   "clip": 1,
+   "media_t": 39.8,
+   "lat": 43.79744302999999,
+   "lon": -79.22125059999999,
+   "speed_kmh": 44.8,
+   "cum_dist_m": 1130.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00226.jpg",
+   "clip": 1,
+   "media_t": 40.2,
+   "lat": 43.79743163666666,
+   "lon": -79.221313,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1135.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00227.jpg",
+   "clip": 1,
+   "media_t": 40.6,
+   "lat": 43.79742187666666,
+   "lon": -79.221313,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1140.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00228.jpg",
+   "clip": 1,
+   "media_t": 41.0,
+   "lat": 43.79741211666666,
+   "lon": -79.221313,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1145.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00229.jpg",
+   "clip": 1,
+   "media_t": 41.4,
+   "lat": 43.79739909,
+   "lon": -79.2214446,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1150.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00230.jpg",
+   "clip": 1,
+   "media_t": 41.8,
+   "lat": 43.797386063333335,
+   "lon": -79.2215762,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1155.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00231.jpg",
+   "clip": 1,
+   "media_t": 42.24,
+   "lat": 43.797371738,
+   "lon": -79.221642,
+   "speed_kmh": 44.9,
+   "cum_dist_m": 1160.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00232.jpg",
+   "clip": 1,
+   "media_t": 42.6,
+   "lat": 43.797360020000006,
+   "lon": -79.221642,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 1165.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00233.jpg",
+   "clip": 1,
+   "media_t": 43.0,
+   "lat": 43.79734700000001,
+   "lon": -79.221642,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1170.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00234.jpg",
+   "clip": 1,
+   "media_t": 43.4,
+   "lat": 43.79733398000001,
+   "lon": -79.221706,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1175.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00235.jpg",
+   "clip": 1,
+   "media_t": 43.8,
+   "lat": 43.79732096000001,
+   "lon": -79.22176999999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1180.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00236.jpg",
+   "clip": 1,
+   "media_t": 44.16,
+   "lat": 43.79731054333334,
+   "lon": -79.2218276,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1185.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00237.jpg",
+   "clip": 1,
+   "media_t": 44.56,
+   "lat": 43.79730077666667,
+   "lon": -79.2218916,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1190.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00238.jpg",
+   "clip": 1,
+   "media_t": 44.96,
+   "lat": 43.79729101,
+   "lon": -79.2219556,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1195.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00239.jpg",
+   "clip": 1,
+   "media_t": 45.36,
+   "lat": 43.79727831533333,
+   "lon": -79.2220196,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1200.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00240.jpg",
+   "clip": 1,
+   "media_t": 45.72,
+   "lat": 43.79726659733333,
+   "lon": -79.2220772,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1205.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00241.jpg",
+   "clip": 1,
+   "media_t": 46.12,
+   "lat": 43.797253577333336,
+   "lon": -79.22214216,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1210.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00242.jpg",
+   "clip": 1,
+   "media_t": 46.52,
+   "lat": 43.79724055733334,
+   "lon": -79.22220936,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1215.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00243.jpg",
+   "clip": 1,
+   "media_t": 46.88,
+   "lat": 43.797228839333336,
+   "lon": -79.22226984,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1220.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00244.jpg",
+   "clip": 1,
+   "media_t": 47.28,
+   "lat": 43.797213542,
+   "lon": -79.22233928,
+   "speed_kmh": 46.8,
+   "cum_dist_m": 1225.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00245.jpg",
+   "clip": 1,
+   "media_t": 47.68,
+   "lat": 43.797197268666665,
+   "lon": -79.22240968,
+   "speed_kmh": 47.6,
+   "cum_dist_m": 1230.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00246.jpg",
+   "clip": 1,
+   "media_t": 48.04,
+   "lat": 43.79718294799999,
+   "lon": -79.2224724,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1235.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00247.jpg",
+   "clip": 1,
+   "media_t": 48.4,
+   "lat": 43.79717123,
+   "lon": -79.22253,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1240.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00248.jpg",
+   "clip": 1,
+   "media_t": 48.8,
+   "lat": 43.79715820999999,
+   "lon": -79.222594,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1245.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00249.jpg",
+   "clip": 1,
+   "media_t": 49.16,
+   "lat": 43.797145187999995,
+   "lon": -79.22265288,
+   "speed_kmh": 48.4,
+   "cum_dist_m": 1250.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00250.jpg",
+   "clip": 1,
+   "media_t": 49.52,
+   "lat": 43.79713053599999,
+   "lon": -79.22271336,
+   "speed_kmh": 49.1,
+   "cum_dist_m": 1255.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00251.jpg",
+   "clip": 1,
+   "media_t": 49.88,
+   "lat": 43.79711588399999,
+   "lon": -79.22277383999999,
+   "speed_kmh": 49.8,
+   "cum_dist_m": 1260.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00252.jpg",
+   "clip": 1,
+   "media_t": 50.24,
+   "lat": 43.797103187999994,
+   "lon": -79.22283408,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 1265.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00253.jpg",
+   "clip": 1,
+   "media_t": 50.6,
+   "lat": 43.79709146999999,
+   "lon": -79.2228942,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 1270.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00254.jpg",
+   "clip": 1,
+   "media_t": 50.96,
+   "lat": 43.797079751999995,
+   "lon": -79.22295432,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 1275.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00255.jpg",
+   "clip": 1,
+   "media_t": 51.36,
+   "lat": 43.79706673199999,
+   "lon": -79.22302436,
+   "speed_kmh": 49.3,
+   "cum_dist_m": 1280.53,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00256.jpg",
+   "clip": 1,
+   "media_t": 51.72,
+   "lat": 43.797055013999994,
+   "lon": -79.22308772,
+   "speed_kmh": 48.7,
+   "cum_dist_m": 1285.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00257.jpg",
+   "clip": 1,
+   "media_t": 52.08,
+   "lat": 43.79704329599999,
+   "lon": -79.2231498,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1290.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00258.jpg",
+   "clip": 1,
+   "media_t": 52.44,
+   "lat": 43.797031577999995,
+   "lon": -79.22320739999999,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1295.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00259.jpg",
+   "clip": 1,
+   "media_t": 52.84,
+   "lat": 43.797018558,
+   "lon": -79.2232714,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1300.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00260.jpg",
+   "clip": 1,
+   "media_t": 53.2,
+   "lat": 43.79700684,
+   "lon": -79.2233306,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1305.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00261.jpg",
+   "clip": 1,
+   "media_t": 53.56,
+   "lat": 43.796995122,
+   "lon": -79.22339108,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1310.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00262.jpg",
+   "clip": 1,
+   "media_t": 53.96,
+   "lat": 43.796982102,
+   "lon": -79.22345828,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1315.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00263.jpg",
+   "clip": 1,
+   "media_t": 54.32,
+   "lat": 43.796970384,
+   "lon": -79.223521,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1320.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00264.jpg",
+   "clip": 1,
+   "media_t": 54.68,
+   "lat": 43.796958666,
+   "lon": -79.223584,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1325.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00265.jpg",
+   "clip": 1,
+   "media_t": 55.08,
+   "lat": 43.796945644666664,
+   "lon": -79.22365344,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1330.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00266.jpg",
+   "clip": 1,
+   "media_t": 55.44,
+   "lat": 43.79693392066666,
+   "lon": -79.22371392000001,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1335.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00267.jpg",
+   "clip": 1,
+   "media_t": 55.8,
+   "lat": 43.79692219666666,
+   "lon": -79.22377440000001,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1340.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00268.jpg",
+   "clip": 1,
+   "media_t": 56.2,
+   "lat": 43.79690754666666,
+   "lon": -79.2238402,
+   "speed_kmh": 48.5,
+   "cum_dist_m": 1345.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00269.jpg",
+   "clip": 1,
+   "media_t": 56.56,
+   "lat": 43.79689290066666,
+   "lon": -79.22389816,
+   "speed_kmh": 49.2,
+   "cum_dist_m": 1350.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00270.jpg",
+   "clip": 1,
+   "media_t": 56.92,
+   "lat": 43.796878254666666,
+   "lon": -79.22395612,
+   "speed_kmh": 49.9,
+   "cum_dist_m": 1355.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00271.jpg",
+   "clip": 1,
+   "media_t": 57.28,
+   "lat": 43.796865886,
+   "lon": -79.22401576,
+   "speed_kmh": 49.5,
+   "cum_dist_m": 1360.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00272.jpg",
+   "clip": 1,
+   "media_t": 57.64,
+   "lat": 43.796854168,
+   "lon": -79.22407588,
+   "speed_kmh": 48.8,
+   "cum_dist_m": 1365.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00273.jpg",
+   "clip": 1,
+   "media_t": 58.04,
+   "lat": 43.796841148,
+   "lon": -79.22414304,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1370.5,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00274.jpg",
+   "clip": 1,
+   "media_t": 58.4,
+   "lat": 43.79682943,
+   "lon": -79.2242064,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1375.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00275.jpg",
+   "clip": 1,
+   "media_t": 58.76,
+   "lat": 43.796817712,
+   "lon": -79.22426976,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1380.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00276.jpg",
+   "clip": 1,
+   "media_t": 59.16,
+   "lat": 43.796804692,
+   "lon": -79.224312,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1385.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00277.jpg",
+   "clip": 1,
+   "media_t": 59.52,
+   "lat": 43.796792974,
+   "lon": -79.224312,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1390.3,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00278.jpg",
+   "clip": 1,
+   "media_t": 59.88,
+   "lat": 43.796781256,
+   "lon": -79.224312,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 1395.11,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00279.jpg",
+   "clip": 2,
+   "media_t": 0.92,
+   "lat": 43.794695318,
+   "lon": -79.23503164,
+   "speed_kmh": 21.9,
+   "cum_dist_m": 1415.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00280.jpg",
+   "clip": 2,
+   "media_t": 1.68,
+   "lat": 43.794682944,
+   "lon": -79.23510632,
+   "speed_kmh": 26.0,
+   "cum_dist_m": 1420.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00281.jpg",
+   "clip": 2,
+   "media_t": 2.32,
+   "lat": 43.794672528,
+   "lon": -79.23517448000001,
+   "speed_kmh": 28.4,
+   "cum_dist_m": 1425.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00282.jpg",
+   "clip": 2,
+   "media_t": 2.96,
+   "lat": 43.79466211733333,
+   "lon": -79.23524744000001,
+   "speed_kmh": 29.6,
+   "cum_dist_m": 1430.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00283.jpg",
+   "clip": 2,
+   "media_t": 3.56,
+   "lat": 43.79464779333333,
+   "lon": -79.2353164,
+   "speed_kmh": 31.7,
+   "cum_dist_m": 1435.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00284.jpg",
+   "clip": 2,
+   "media_t": 4.08,
+   "lat": 43.79463574733333,
+   "lon": -79.23537739999999,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1440.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00285.jpg",
+   "clip": 2,
+   "media_t": 4.64,
+   "lat": 43.79462662866667,
+   "lon": -79.2354502,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1445.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00286.jpg",
+   "clip": 2,
+   "media_t": 5.16,
+   "lat": 43.79461686,
+   "lon": -79.23551651999999,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1450.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00287.jpg",
+   "clip": 2,
+   "media_t": 5.72,
+   "lat": 43.79460318666666,
+   "lon": -79.23558484,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1455.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00288.jpg",
+   "clip": 2,
+   "media_t": 6.24,
+   "lat": 43.79459049,
+   "lon": -79.23564828,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1460.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00289.jpg",
+   "clip": 2,
+   "media_t": 6.8,
+   "lat": 43.79457681666666,
+   "lon": -79.2357166,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1465.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00290.jpg",
+   "clip": 2,
+   "media_t": 7.32,
+   "lat": 43.79456151733333,
+   "lon": -79.23578228000001,
+   "speed_kmh": 33.9,
+   "cum_dist_m": 1470.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00291.jpg",
+   "clip": 2,
+   "media_t": 7.84,
+   "lat": 43.79454459133333,
+   "lon": -79.23584936,
+   "speed_kmh": 34.9,
+   "cum_dist_m": 1475.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00292.jpg",
+   "clip": 2,
+   "media_t": 8.36,
+   "lat": 43.794530593333334,
+   "lon": -79.23591968000001,
+   "speed_kmh": 35.9,
+   "cum_dist_m": 1480.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00293.jpg",
+   "clip": 2,
+   "media_t": 8.84,
+   "lat": 43.79451887333334,
+   "lon": -79.23598592,
+   "speed_kmh": 36.7,
+   "cum_dist_m": 1485.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00294.jpg",
+   "clip": 2,
+   "media_t": 9.36,
+   "lat": 43.794509110666674,
+   "lon": -79.23605444,
+   "speed_kmh": 37.7,
+   "cum_dist_m": 1490.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00295.jpg",
+   "clip": 2,
+   "media_t": 9.8,
+   "lat": 43.79450195333333,
+   "lon": -79.2361112,
+   "speed_kmh": 38.5,
+   "cum_dist_m": 1495.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00296.jpg",
+   "clip": 2,
+   "media_t": 10.28,
+   "lat": 43.794491863333334,
+   "lon": -79.236137,
+   "speed_kmh": 38.4,
+   "cum_dist_m": 1500.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00297.jpg",
+   "clip": 2,
+   "media_t": 10.76,
+   "lat": 43.79448014333333,
+   "lon": -79.236137,
+   "speed_kmh": 37.5,
+   "cum_dist_m": 1505.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00298.jpg",
+   "clip": 2,
+   "media_t": 11.24,
+   "lat": 43.79446647133333,
+   "lon": -79.23620108,
+   "speed_kmh": 37.5,
+   "cum_dist_m": 1510.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00299.jpg",
+   "clip": 2,
+   "media_t": 11.72,
+   "lat": 43.79445084733333,
+   "lon": -79.23632923999999,
+   "speed_kmh": 38.4,
+   "cum_dist_m": 1515.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00300.jpg",
+   "clip": 2,
+   "media_t": 12.16,
+   "lat": 43.794437826666666,
+   "lon": -79.23642608,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1520.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00301.jpg",
+   "clip": 2,
+   "media_t": 12.64,
+   "lat": 43.79442610666667,
+   "lon": -79.23649232,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1525.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00302.jpg",
+   "clip": 2,
+   "media_t": 13.12,
+   "lat": 43.79441341066667,
+   "lon": -79.236542,
+   "speed_kmh": 39.1,
+   "cum_dist_m": 1530.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00303.jpg",
+   "clip": 2,
+   "media_t": 13.56,
+   "lat": 43.794399088666665,
+   "lon": -79.236542,
+   "speed_kmh": 39.9,
+   "cum_dist_m": 1535.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00304.jpg",
+   "clip": 2,
+   "media_t": 14.0,
+   "lat": 43.79438476666666,
+   "lon": -79.236542,
+   "speed_kmh": 40.7,
+   "cum_dist_m": 1540.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00305.jpg",
+   "clip": 2,
+   "media_t": 14.44,
+   "lat": 43.79437402333333,
+   "lon": -79.23667268,
+   "speed_kmh": 41.6,
+   "cum_dist_m": 1545.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00306.jpg",
+   "clip": 2,
+   "media_t": 14.88,
+   "lat": 43.794363280000006,
+   "lon": -79.23680336,
+   "speed_kmh": 42.4,
+   "cum_dist_m": 1550.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00307.jpg",
+   "clip": 2,
+   "media_t": 15.28,
+   "lat": 43.794351236000004,
+   "lon": -79.23687960000001,
+   "speed_kmh": 42.1,
+   "cum_dist_m": 1555.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00308.jpg",
+   "clip": 2,
+   "media_t": 15.72,
+   "lat": 43.794336914000006,
+   "lon": -79.2369434,
+   "speed_kmh": 41.3,
+   "cum_dist_m": 1560.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00309.jpg",
+   "clip": 2,
+   "media_t": 16.16,
+   "lat": 43.794323893333335,
+   "lon": -79.236984,
+   "speed_kmh": 41.0,
+   "cum_dist_m": 1565.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00310.jpg",
+   "clip": 2,
+   "media_t": 16.6,
+   "lat": 43.79431315,
+   "lon": -79.236984,
+   "speed_kmh": 41.9,
+   "cum_dist_m": 1570.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00311.jpg",
+   "clip": 2,
+   "media_t": 17.04,
+   "lat": 43.794302081333335,
+   "lon": -79.23699500000001,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1575.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00312.jpg",
+   "clip": 2,
+   "media_t": 17.44,
+   "lat": 43.79428906133334,
+   "lon": -79.237105,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1580.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00313.jpg",
+   "clip": 2,
+   "media_t": 17.88,
+   "lat": 43.79427473933334,
+   "lon": -79.23722599999999,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1585.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00314.jpg",
+   "clip": 2,
+   "media_t": 18.28,
+   "lat": 43.794263996666665,
+   "lon": -79.23729736,
+   "speed_kmh": 42.1,
+   "cum_dist_m": 1590.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00315.jpg",
+   "clip": 2,
+   "media_t": 18.72,
+   "lat": 43.79425325333333,
+   "lon": -79.23735764,
+   "speed_kmh": 41.3,
+   "cum_dist_m": 1595.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00316.jpg",
+   "clip": 2,
+   "media_t": 19.16,
+   "lat": 43.79424120866666,
+   "lon": -79.23741808,
+   "speed_kmh": 40.4,
+   "cum_dist_m": 1600.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00317.jpg",
+   "clip": 2,
+   "media_t": 19.64,
+   "lat": 43.79422558466666,
+   "lon": -79.23748432,
+   "speed_kmh": 39.6,
+   "cum_dist_m": 1605.52,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00318.jpg",
+   "clip": 2,
+   "media_t": 20.08,
+   "lat": 43.79421191333333,
+   "lon": -79.23754432,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1610.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00319.jpg",
+   "clip": 2,
+   "media_t": 20.56,
+   "lat": 43.79420019333333,
+   "lon": -79.23760623999999,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1615.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00320.jpg",
+   "clip": 2,
+   "media_t": 21.0,
+   "lat": 43.794189450000005,
+   "lon": -79.237663,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1620.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00321.jpg",
+   "clip": 2,
+   "media_t": 21.48,
+   "lat": 43.79417773,
+   "lon": -79.23771436,
+   "speed_kmh": 36.2,
+   "cum_dist_m": 1625.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00322.jpg",
+   "clip": 2,
+   "media_t": 22.0,
+   "lat": 43.794165033333336,
+   "lon": -79.23777,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 1630.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00323.jpg",
+   "clip": 2,
+   "media_t": 22.56,
+   "lat": 43.794151369333335,
+   "lon": -79.23782992,
+   "speed_kmh": 31.3,
+   "cum_dist_m": 1635.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00324.jpg",
+   "clip": 2,
+   "media_t": 23.16,
+   "lat": 43.794138028,
+   "lon": -79.23789044,
+   "speed_kmh": 29.3,
+   "cum_dist_m": 1640.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00325.jpg",
+   "clip": 2,
+   "media_t": 23.76,
+   "lat": 43.79412825799999,
+   "lon": -79.23794084,
+   "speed_kmh": 28.2,
+   "cum_dist_m": 1645.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00326.jpg",
+   "clip": 2,
+   "media_t": 24.44,
+   "lat": 43.79411718533333,
+   "lon": -79.23799444000001,
+   "speed_kmh": 25.3,
+   "cum_dist_m": 1650.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00327.jpg",
+   "clip": 2,
+   "media_t": 25.2,
+   "lat": 43.79410644,
+   "lon": -79.2380478,
+   "speed_kmh": 21.5,
+   "cum_dist_m": 1655.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00328.jpg",
+   "clip": 2,
+   "media_t": 26.12,
+   "lat": 43.79409895733333,
+   "lon": -79.2380964,
+   "speed_kmh": 18.1,
+   "cum_dist_m": 1660.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00329.jpg",
+   "clip": 2,
+   "media_t": 27.24,
+   "lat": 43.794089848,
+   "lon": -79.23814896,
+   "speed_kmh": 14.4,
+   "cum_dist_m": 1665.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00330.jpg",
+   "clip": 2,
+   "media_t": 28.6,
+   "lat": 43.79407389666667,
+   "lon": -79.2382128,
+   "speed_kmh": 11.9,
+   "cum_dist_m": 1670.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00331.jpg",
+   "clip": 2,
+   "media_t": 30.36,
+   "lat": 43.794056315999995,
+   "lon": -79.23825928000001,
+   "speed_kmh": 8.6,
+   "cum_dist_m": 1675.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00332.jpg",
+   "clip": 2,
+   "media_t": 37.8,
+   "lat": 43.79403646,
+   "lon": -79.238304,
+   "speed_kmh": 5.2,
+   "cum_dist_m": 1680.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00333.jpg",
+   "clip": 2,
+   "media_t": 39.96,
+   "lat": 43.794011067999996,
+   "lon": -79.23843124,
+   "speed_kmh": 14.5,
+   "cum_dist_m": 1685.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00334.jpg",
+   "clip": 2,
+   "media_t": 41.16,
+   "lat": 43.793991530666666,
+   "lon": -79.23850716,
+   "speed_kmh": 15.7,
+   "cum_dist_m": 1690.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00335.jpg",
+   "clip": 2,
+   "media_t": 42.16,
+   "lat": 43.79397526133334,
+   "lon": -79.23858571999999,
+   "speed_kmh": 21.3,
+   "cum_dist_m": 1695.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00336.jpg",
+   "clip": 2,
+   "media_t": 42.92,
+   "lat": 43.79396288600001,
+   "lon": -79.23865564,
+   "speed_kmh": 25.5,
+   "cum_dist_m": 1700.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00337.jpg",
+   "clip": 2,
+   "media_t": 43.6,
+   "lat": 43.79395182333334,
+   "lon": -79.23873619999999,
+   "speed_kmh": 27.0,
+   "cum_dist_m": 1705.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00338.jpg",
+   "clip": 2,
+   "media_t": 44.24,
+   "lat": 43.793937504666665,
+   "lon": -79.23881596,
+   "speed_kmh": 29.1,
+   "cum_dist_m": 1710.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00339.jpg",
+   "clip": 2,
+   "media_t": 44.84,
+   "lat": 43.79391797466667,
+   "lon": -79.23889335999999,
+   "speed_kmh": 32.4,
+   "cum_dist_m": 1715.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00340.jpg",
+   "clip": 2,
+   "media_t": 45.4,
+   "lat": 43.793903,
+   "lon": -79.2389568,
+   "speed_kmh": 34.1,
+   "cum_dist_m": 1720.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00341.jpg",
+   "clip": 2,
+   "media_t": 45.92,
+   "lat": 43.79389030333333,
+   "lon": -79.23901244,
+   "speed_kmh": 35.0,
+   "cum_dist_m": 1725.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00342.jpg",
+   "clip": 2,
+   "media_t": 46.44,
+   "lat": 43.79388118533333,
+   "lon": -79.23907468,
+   "speed_kmh": 34.4,
+   "cum_dist_m": 1730.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00343.jpg",
+   "clip": 2,
+   "media_t": 46.96,
+   "lat": 43.793872718,
+   "lon": -79.23913811999999,
+   "speed_kmh": 33.4,
+   "cum_dist_m": 1735.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00344.jpg",
+   "clip": 2,
+   "media_t": 47.48,
+   "lat": 43.79385644266667,
+   "lon": -79.23920156,
+   "speed_kmh": 34.2,
+   "cum_dist_m": 1740.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00345.jpg",
+   "clip": 2,
+   "media_t": 48.0,
+   "lat": 43.79383951666667,
+   "lon": -79.239265,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1745.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00346.jpg",
+   "clip": 2,
+   "media_t": 48.52,
+   "lat": 43.79382682,
+   "lon": -79.2393326,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1750.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00347.jpg",
+   "clip": 2,
+   "media_t": 49.04,
+   "lat": 43.79381412333333,
+   "lon": -79.2393996,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1755.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00348.jpg",
+   "clip": 2,
+   "media_t": 49.52,
+   "lat": 43.79380240333333,
+   "lon": -79.2394548,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1760.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00349.jpg",
+   "clip": 2,
+   "media_t": 50.04,
+   "lat": 43.793789381333326,
+   "lon": -79.23951516,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1765.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00350.jpg",
+   "clip": 2,
+   "media_t": 50.56,
+   "lat": 43.793772455333325,
+   "lon": -79.23958223999999,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1770.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00351.jpg",
+   "clip": 2,
+   "media_t": 51.08,
+   "lat": 43.793756179999995,
+   "lon": -79.23964819999999,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1775.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00352.jpg",
+   "clip": 2,
+   "media_t": 51.6,
+   "lat": 43.79374348333334,
+   "lon": -79.23970800000001,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1780.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00353.jpg",
+   "clip": 2,
+   "media_t": 52.08,
+   "lat": 43.79373111266667,
+   "lon": -79.23976432,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1785.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00354.jpg",
+   "clip": 2,
+   "media_t": 52.6,
+   "lat": 43.79371418666667,
+   "lon": -79.2398314,
+   "speed_kmh": 35.2,
+   "cum_dist_m": 1790.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00355.jpg",
+   "clip": 2,
+   "media_t": 53.12,
+   "lat": 43.79369823666667,
+   "lon": -79.2398986,
+   "speed_kmh": 35.6,
+   "cum_dist_m": 1795.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00356.jpg",
+   "clip": 2,
+   "media_t": 53.6,
+   "lat": 43.79368651666667,
+   "lon": -79.23996100000001,
+   "speed_kmh": 37.4,
+   "cum_dist_m": 1800.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00357.jpg",
+   "clip": 2,
+   "media_t": 54.08,
+   "lat": 43.793674146,
+   "lon": -79.24002276,
+   "speed_kmh": 38.7,
+   "cum_dist_m": 1805.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00358.jpg",
+   "clip": 2,
+   "media_t": 54.56,
+   "lat": 43.793658522,
+   "lon": -79.24008132,
+   "speed_kmh": 37.9,
+   "cum_dist_m": 1810.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00359.jpg",
+   "clip": 2,
+   "media_t": 55.04,
+   "lat": 43.793643224,
+   "lon": -79.240135,
+   "speed_kmh": 37.0,
+   "cum_dist_m": 1815.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00360.jpg",
+   "clip": 2,
+   "media_t": 55.52,
+   "lat": 43.793631512000005,
+   "lon": -79.240135,
+   "speed_kmh": 36.1,
+   "cum_dist_m": 1820.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00361.jpg",
+   "clip": 2,
+   "media_t": 56.04,
+   "lat": 43.793618497333334,
+   "lon": -79.24014539999999,
+   "speed_kmh": 35.3,
+   "cum_dist_m": 1825.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00362.jpg",
+   "clip": 2,
+   "media_t": 56.52,
+   "lat": 43.793602865333334,
+   "lon": -79.2402702,
+   "speed_kmh": 37.1,
+   "cum_dist_m": 1830.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00363.jpg",
+   "clip": 2,
+   "media_t": 57.0,
+   "lat": 43.793587233333334,
+   "lon": -79.240395,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1835.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00364.jpg",
+   "clip": 2,
+   "media_t": 57.48,
+   "lat": 43.793571609333334,
+   "lon": -79.24045692,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1840.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00365.jpg",
+   "clip": 2,
+   "media_t": 57.92,
+   "lat": 43.793557287333336,
+   "lon": -79.24051367999999,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1845.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00366.jpg",
+   "clip": 2,
+   "media_t": 58.4,
+   "lat": 43.79354491666666,
+   "lon": -79.240524,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1850.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00367.jpg",
+   "clip": 2,
+   "media_t": 58.84,
+   "lat": 43.79353417333333,
+   "lon": -79.240524,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1855.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00368.jpg",
+   "clip": 2,
+   "media_t": 59.32,
+   "lat": 43.79353026666666,
+   "lon": -79.240524,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1860.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00369.jpg",
+   "clip": 2,
+   "media_t": 59.76,
+   "lat": 43.79353026666666,
+   "lon": -79.240524,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 1865.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00370.jpg",
+   "clip": 3,
+   "media_t": 0.44,
+   "lat": 43.79273600733333,
+   "lon": -79.36868224,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1873.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00371.jpg",
+   "clip": 3,
+   "media_t": 0.84,
+   "lat": 43.79268718066667,
+   "lon": -79.36866064,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1878.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00372.jpg",
+   "clip": 3,
+   "media_t": 1.24,
+   "lat": 43.792640306,
+   "lon": -79.368652,
+   "speed_kmh": 44.9,
+   "cum_dist_m": 1883.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00373.jpg",
+   "clip": 3,
+   "media_t": 1.64,
+   "lat": 43.79259473266667,
+   "lon": -79.368652,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 1888.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00374.jpg",
+   "clip": 3,
+   "media_t": 2.04,
+   "lat": 43.79254915933333,
+   "lon": -79.36864987999999,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1893.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00375.jpg",
+   "clip": 3,
+   "media_t": 2.4,
+   "lat": 43.792508143333336,
+   "lon": -79.3686308,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1897.79,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00376.jpg",
+   "clip": 3,
+   "media_t": 2.8,
+   "lat": 43.792462570000005,
+   "lon": -79.3686096,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 1902.93,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00377.jpg",
+   "clip": 3,
+   "media_t": 3.2,
+   "lat": 43.79241699666667,
+   "lon": -79.3685944,
+   "speed_kmh": 45.9,
+   "cum_dist_m": 1908.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00378.jpg",
+   "clip": 3,
+   "media_t": 3.6,
+   "lat": 43.792371423333336,
+   "lon": -79.3685852,
+   "speed_kmh": 45.2,
+   "cum_dist_m": 1913.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00379.jpg",
+   "clip": 3,
+   "media_t": 4.0,
+   "lat": 43.79232585,
+   "lon": -79.368576,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1918.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00380.jpg",
+   "clip": 3,
+   "media_t": 4.4,
+   "lat": 43.792280276666666,
+   "lon": -79.368576,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1923.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00381.jpg",
+   "clip": 3,
+   "media_t": 4.8,
+   "lat": 43.792234703333335,
+   "lon": -79.368576,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1927.98,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00382.jpg",
+   "clip": 3,
+   "media_t": 5.2,
+   "lat": 43.792189130000004,
+   "lon": -79.36856680000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1932.92,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00383.jpg",
+   "clip": 3,
+   "media_t": 5.6,
+   "lat": 43.792143556666666,
+   "lon": -79.36854840000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1937.86,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00384.jpg",
+   "clip": 3,
+   "media_t": 6.0,
+   "lat": 43.79209798333333,
+   "lon": -79.36853,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1942.8,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00385.jpg",
+   "clip": 3,
+   "media_t": 6.4,
+   "lat": 43.79205566333333,
+   "lon": -79.36852400000001,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1947.74,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00386.jpg",
+   "clip": 3,
+   "media_t": 6.84,
+   "lat": 43.792009111333336,
+   "lon": -79.3685174,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 1953.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00387.jpg",
+   "clip": 3,
+   "media_t": 7.24,
+   "lat": 43.79196483933333,
+   "lon": -79.36850948,
+   "speed_kmh": 44.0,
+   "cum_dist_m": 1958.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00388.jpg",
+   "clip": 3,
+   "media_t": 7.64,
+   "lat": 43.791919266,
+   "lon": -79.36850028,
+   "speed_kmh": 43.3,
+   "cum_dist_m": 1962.94,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00389.jpg",
+   "clip": 3,
+   "media_t": 8.04,
+   "lat": 43.79187369266667,
+   "lon": -79.36849108,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1967.71,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00390.jpg",
+   "clip": 3,
+   "media_t": 8.48,
+   "lat": 43.791823562,
+   "lon": -79.36848096,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1972.92,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00391.jpg",
+   "clip": 3,
+   "media_t": 8.92,
+   "lat": 43.79177343133333,
+   "lon": -79.36847084,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1978.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00392.jpg",
+   "clip": 3,
+   "media_t": 9.32,
+   "lat": 43.791730466000004,
+   "lon": -79.36846164,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1982.85,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00393.jpg",
+   "clip": 3,
+   "media_t": 9.76,
+   "lat": 43.79168392133334,
+   "lon": -79.36845152000001,
+   "speed_kmh": 42.6,
+   "cum_dist_m": 1988.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00394.jpg",
+   "clip": 3,
+   "media_t": 10.16,
+   "lat": 43.791640304000005,
+   "lon": -79.36844232,
+   "speed_kmh": 42.9,
+   "cum_dist_m": 1992.8,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00395.jpg",
+   "clip": 3,
+   "media_t": 10.6,
+   "lat": 43.79159017333333,
+   "lon": -79.3684322,
+   "speed_kmh": 43.7,
+   "cum_dist_m": 1998.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00396.jpg",
+   "clip": 3,
+   "media_t": 11.0,
+   "lat": 43.791544599999995,
+   "lon": -79.368423,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2002.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00397.jpg",
+   "clip": 3,
+   "media_t": 11.4,
+   "lat": 43.791495773333324,
+   "lon": -79.36841100000001,
+   "speed_kmh": 45.2,
+   "cum_dist_m": 2007.97,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00398.jpg",
+   "clip": 3,
+   "media_t": 11.8,
+   "lat": 43.79144694666666,
+   "lon": -79.368399,
+   "speed_kmh": 45.9,
+   "cum_dist_m": 2013.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00399.jpg",
+   "clip": 3,
+   "media_t": 12.2,
+   "lat": 43.79139974666666,
+   "lon": -79.3683868,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2018.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00400.jpg",
+   "clip": 3,
+   "media_t": 12.56,
+   "lat": 43.791358730666666,
+   "lon": -79.36837564,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2022.8,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00401.jpg",
+   "clip": 3,
+   "media_t": 12.96,
+   "lat": 43.791313157333335,
+   "lon": -79.36836324000001,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2027.94,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00402.jpg",
+   "clip": 3,
+   "media_t": 13.36,
+   "lat": 43.79126465,
+   "lon": -79.36835408,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2033.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00403.jpg",
+   "clip": 3,
+   "media_t": 13.72,
+   "lat": 43.7912207,
+   "lon": -79.36834616,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2037.71,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00404.jpg",
+   "clip": 3,
+   "media_t": 14.12,
+   "lat": 43.791171868666666,
+   "lon": -79.36833628000001,
+   "speed_kmh": 46.5,
+   "cum_dist_m": 2042.86,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00405.jpg",
+   "clip": 3,
+   "media_t": 14.52,
+   "lat": 43.791123042,
+   "lon": -79.36832388,
+   "speed_kmh": 47.3,
+   "cum_dist_m": 2048.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00406.jpg",
+   "clip": 3,
+   "media_t": 14.88,
+   "lat": 43.791079098000004,
+   "lon": -79.36831271999999,
+   "speed_kmh": 47.9,
+   "cum_dist_m": 2052.83,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00407.jpg",
+   "clip": 3,
+   "media_t": 15.28,
+   "lat": 43.79103027133334,
+   "lon": -79.36830256,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2058.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00408.jpg",
+   "clip": 3,
+   "media_t": 15.64,
+   "lat": 43.790986327333336,
+   "lon": -79.36829428,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2062.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00409.jpg",
+   "clip": 3,
+   "media_t": 16.0,
+   "lat": 43.79094238333334,
+   "lon": -79.368286,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2067.81,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00410.jpg",
+   "clip": 3,
+   "media_t": 16.4,
+   "lat": 43.79089355666667,
+   "lon": -79.368274,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2073.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00411.jpg",
+   "clip": 3,
+   "media_t": 16.76,
+   "lat": 43.79084961266667,
+   "lon": -79.3682632,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2077.97,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00412.jpg",
+   "clip": 3,
+   "media_t": 17.12,
+   "lat": 43.79080664466667,
+   "lon": -79.36825228000001,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2082.79,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00413.jpg",
+   "clip": 3,
+   "media_t": 17.52,
+   "lat": 43.790761071333336,
+   "lon": -79.36823988,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2088.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00414.jpg",
+   "clip": 3,
+   "media_t": 17.88,
+   "lat": 43.79072005533333,
+   "lon": -79.36822871999999,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2092.96,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00415.jpg",
+   "clip": 3,
+   "media_t": 18.24,
+   "lat": 43.79067903933333,
+   "lon": -79.3682178,
+   "speed_kmh": 47.7,
+   "cum_dist_m": 2097.76,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00416.jpg",
+   "clip": 3,
+   "media_t": 18.64,
+   "lat": 43.790633465999996,
+   "lon": -79.3682058,
+   "speed_kmh": 47.0,
+   "cum_dist_m": 2103.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00417.jpg",
+   "clip": 3,
+   "media_t": 19.04,
+   "lat": 43.790588869333334,
+   "lon": -79.36819408,
+   "speed_kmh": 46.1,
+   "cum_dist_m": 2108.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00418.jpg",
+   "clip": 3,
+   "media_t": 19.4,
+   "lat": 43.79055664333333,
+   "lon": -79.3681858,
+   "speed_kmh": 44.1,
+   "cum_dist_m": 2112.7,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00419.jpg",
+   "clip": 3,
+   "media_t": 19.84,
+   "lat": 43.790517255999994,
+   "lon": -79.36817568000001,
+   "speed_kmh": 41.6,
+   "cum_dist_m": 2117.94,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00420.jpg",
+   "clip": 3,
+   "media_t": 20.28,
+   "lat": 43.790480146,
+   "lon": -79.36816752,
+   "speed_kmh": 39.2,
+   "cum_dist_m": 2122.88,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00421.jpg",
+   "clip": 3,
+   "media_t": 20.76,
+   "lat": 43.790441082,
+   "lon": -79.36815984,
+   "speed_kmh": 36.5,
+   "cum_dist_m": 2127.92,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00422.jpg",
+   "clip": 3,
+   "media_t": 21.28,
+   "lat": 43.790403322,
+   "lon": -79.36815179999999,
+   "speed_kmh": 33.6,
+   "cum_dist_m": 2132.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00423.jpg",
+   "clip": 3,
+   "media_t": 21.84,
+   "lat": 43.79036686600001,
+   "lon": -79.3681434,
+   "speed_kmh": 30.5,
+   "cum_dist_m": 2137.98,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00424.jpg",
+   "clip": 3,
+   "media_t": 22.48,
+   "lat": 43.79033691400001,
+   "lon": -79.3681338,
+   "speed_kmh": 25.2,
+   "cum_dist_m": 2142.97,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00425.jpg",
+   "clip": 3,
+   "media_t": 23.28,
+   "lat": 43.790306636000004,
+   "lon": -79.36811956000001,
+   "speed_kmh": 18.8,
+   "cum_dist_m": 2147.79,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00426.jpg",
+   "clip": 3,
+   "media_t": 24.4,
+   "lat": 43.79027343333334,
+   "lon": -79.3680998,
+   "speed_kmh": 14.1,
+   "cum_dist_m": 2152.75,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00427.jpg",
+   "clip": 3,
+   "media_t": 25.88,
+   "lat": 43.79023729666667,
+   "lon": -79.368095,
+   "speed_kmh": 9.7,
+   "cum_dist_m": 2157.78,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00428.jpg",
+   "clip": 3,
+   "media_t": 29.24,
+   "lat": 43.790209966666666,
+   "lon": -79.368088,
+   "speed_kmh": 3.3,
+   "cum_dist_m": 2162.7,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00429.jpg",
+   "clip": 4,
+   "media_t": 9.12,
+   "lat": 43.77230534066666,
+   "lon": -79.32101496,
+   "speed_kmh": 3.7,
+   "cum_dist_m": 2169.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00430.jpg",
+   "clip": 5,
+   "media_t": 0.36,
+   "lat": 43.744064122666664,
+   "lon": -79.304756,
+   "speed_kmh": 51.2,
+   "cum_dist_m": 2177.14,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00431.jpg",
+   "clip": 5,
+   "media_t": 0.72,
+   "lat": 43.74402017866666,
+   "lon": -79.304756,
+   "speed_kmh": 50.5,
+   "cum_dist_m": 2182.22,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00432.jpg",
+   "clip": 5,
+   "media_t": 1.08,
+   "lat": 43.743976885333325,
+   "lon": -79.304756,
+   "speed_kmh": 49.7,
+   "cum_dist_m": 2187.24,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00433.jpg",
+   "clip": 5,
+   "media_t": 1.44,
+   "lat": 43.74393586933333,
+   "lon": -79.304756,
+   "speed_kmh": 48.4,
+   "cum_dist_m": 2192.14,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00434.jpg",
+   "clip": 5,
+   "media_t": 1.84,
+   "lat": 43.743890296000004,
+   "lon": -79.304756,
+   "speed_kmh": 46.9,
+   "cum_dist_m": 2197.44,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00435.jpg",
+   "clip": 5,
+   "media_t": 2.2,
+   "lat": 43.74385253666667,
+   "lon": -79.304756,
+   "speed_kmh": 45.6,
+   "cum_dist_m": 2202.06,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00436.jpg",
+   "clip": 5,
+   "media_t": 2.6,
+   "lat": 43.74381347666667,
+   "lon": -79.304756,
+   "speed_kmh": 44.1,
+   "cum_dist_m": 2207.04,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00437.jpg",
+   "clip": 5,
+   "media_t": 3.04,
+   "lat": 43.74377116133334,
+   "lon": -79.304756,
+   "speed_kmh": 42.4,
+   "cum_dist_m": 2212.33,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00438.jpg",
+   "clip": 5,
+   "media_t": 3.48,
+   "lat": 43.74373535266667,
+   "lon": -79.304756,
+   "speed_kmh": 39.9,
+   "cum_dist_m": 2217.36,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00439.jpg",
+   "clip": 5,
+   "media_t": 3.92,
+   "lat": 43.743699543999995,
+   "lon": -79.304756,
+   "speed_kmh": 37.5,
+   "cum_dist_m": 2222.09,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00440.jpg",
+   "clip": 5,
+   "media_t": 4.44,
+   "lat": 43.74366081066667,
+   "lon": -79.304756,
+   "speed_kmh": 34.6,
+   "cum_dist_m": 2227.29,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00441.jpg",
+   "clip": 5,
+   "media_t": 4.96,
+   "lat": 43.74362272933334,
+   "lon": -79.304756,
+   "speed_kmh": 31.7,
+   "cum_dist_m": 2232.08,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00442.jpg",
+   "clip": 5,
+   "media_t": 5.56,
+   "lat": 43.74358789866667,
+   "lon": -79.304756,
+   "speed_kmh": 28.4,
+   "cum_dist_m": 2237.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00443.jpg",
+   "clip": 5,
+   "media_t": 6.24,
+   "lat": 43.74355306533334,
+   "lon": -79.30475432,
+   "speed_kmh": 24.2,
+   "cum_dist_m": 2242.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00444.jpg",
+   "clip": 5,
+   "media_t": 7.08,
+   "lat": 43.74351887866667,
+   "lon": -79.304749,
+   "speed_kmh": 18.4,
+   "cum_dist_m": 2246.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00445.jpg",
+   "clip": 5,
+   "media_t": 8.12,
+   "lat": 43.743477544,
+   "lon": -79.304747965,
+   "speed_kmh": 16.4,
+   "cum_dist_m": 2252.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00446.jpg",
+   "clip": 5,
+   "media_t": 9.32,
+   "lat": 43.74344108666667,
+   "lon": -79.304737615,
+   "speed_kmh": 13.0,
+   "cum_dist_m": 2257.08,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00447.jpg",
+   "clip": 5,
+   "media_t": 11.52,
+   "lat": 43.743399741333334,
+   "lon": -79.30471864,
+   "speed_kmh": 5.6,
+   "cum_dist_m": 2262.04,
+   "lon_source": "interp"
+  },
+  {
+   "file": "f00448.jpg",
+   "clip": 5,
+   "media_t": 18.24,
+   "lat": 43.743320960666665,
+   "lon": -79.304626,
+   "speed_kmh": 10.1,
+   "cum_dist_m": 2267.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00449.jpg",
+   "clip": 5,
+   "media_t": 19.64,
+   "lat": 43.74329720066667,
+   "lon": -79.30453383999999,
+   "speed_kmh": 15.3,
+   "cum_dist_m": 2271.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00450.jpg",
+   "clip": 5,
+   "media_t": 20.64,
+   "lat": 43.74330989333333,
+   "lon": -79.30440328,
+   "speed_kmh": 22.6,
+   "cum_dist_m": 2277.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00451.jpg",
+   "clip": 5,
+   "media_t": 21.36,
+   "lat": 43.74333040133334,
+   "lon": -79.304359,
+   "speed_kmh": 28.6,
+   "cum_dist_m": 2282.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00452.jpg",
+   "clip": 5,
+   "media_t": 21.92,
+   "lat": 43.74334862933333,
+   "lon": -79.304359,
+   "speed_kmh": 32.7,
+   "cum_dist_m": 2287.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00453.jpg",
+   "clip": 5,
+   "media_t": 22.48,
+   "lat": 43.74336295333334,
+   "lon": -79.30430428,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 2292.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00454.jpg",
+   "clip": 5,
+   "media_t": 23.0,
+   "lat": 43.743375650000004,
+   "lon": -79.304245,
+   "speed_kmh": 33.3,
+   "cum_dist_m": 2296.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00455.jpg",
+   "clip": 5,
+   "media_t": 23.52,
+   "lat": 43.74338834666667,
+   "lon": -79.304102,
+   "speed_kmh": 36.2,
+   "cum_dist_m": 2302.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00456.jpg",
+   "clip": 5,
+   "media_t": 24.0,
+   "lat": 43.743400066666666,
+   "lon": -79.30397,
+   "speed_kmh": 38.9,
+   "cum_dist_m": 2307.03,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00457.jpg",
+   "clip": 5,
+   "media_t": 24.48,
+   "lat": 43.743415690666666,
+   "lon": -79.3039004,
+   "speed_kmh": 39.8,
+   "cum_dist_m": 2312.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00458.jpg",
+   "clip": 5,
+   "media_t": 24.92,
+   "lat": 43.74343001266666,
+   "lon": -79.3038366,
+   "speed_kmh": 40.6,
+   "cum_dist_m": 2317.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00459.jpg",
+   "clip": 5,
+   "media_t": 25.36,
+   "lat": 43.74344433466666,
+   "lon": -79.303825,
+   "speed_kmh": 41.4,
+   "cum_dist_m": 2322.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00460.jpg",
+   "clip": 5,
+   "media_t": 25.8,
+   "lat": 43.74345865666666,
+   "lon": -79.303825,
+   "speed_kmh": 42.2,
+   "cum_dist_m": 2327.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00461.jpg",
+   "clip": 5,
+   "media_t": 26.2,
+   "lat": 43.74347167666666,
+   "lon": -79.303764,
+   "speed_kmh": 43.0,
+   "cum_dist_m": 2332.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00462.jpg",
+   "clip": 5,
+   "media_t": 26.64,
+   "lat": 43.74348599866666,
+   "lon": -79.30362980000001,
+   "speed_kmh": 43.8,
+   "cum_dist_m": 2337.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00463.jpg",
+   "clip": 5,
+   "media_t": 27.04,
+   "lat": 43.74349901866666,
+   "lon": -79.30351392,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2342.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00464.jpg",
+   "clip": 5,
+   "media_t": 27.44,
+   "lat": 43.74351203866666,
+   "lon": -79.30345312,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2347.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00465.jpg",
+   "clip": 5,
+   "media_t": 27.84,
+   "lat": 43.74352505866666,
+   "lon": -79.30339232,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2352.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00466.jpg",
+   "clip": 5,
+   "media_t": 28.24,
+   "lat": 43.74353808266666,
+   "lon": -79.303368,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2357.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00467.jpg",
+   "clip": 5,
+   "media_t": 28.64,
+   "lat": 43.74355110933333,
+   "lon": -79.303368,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2362.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00468.jpg",
+   "clip": 5,
+   "media_t": 29.08,
+   "lat": 43.74356543733334,
+   "lon": -79.30334352,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2367.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00469.jpg",
+   "clip": 5,
+   "media_t": 29.48,
+   "lat": 43.743578457333335,
+   "lon": -79.30322112,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2372.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00470.jpg",
+   "clip": 5,
+   "media_t": 29.88,
+   "lat": 43.74359147733333,
+   "lon": -79.30309872,
+   "speed_kmh": 44.4,
+   "cum_dist_m": 2377.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00471.jpg",
+   "clip": 5,
+   "media_t": 30.28,
+   "lat": 43.74360677466667,
+   "lon": -79.3030172,
+   "speed_kmh": 45.0,
+   "cum_dist_m": 2382.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00472.jpg",
+   "clip": 5,
+   "media_t": 30.68,
+   "lat": 43.743623048,
+   "lon": -79.3029532,
+   "speed_kmh": 45.7,
+   "cum_dist_m": 2387.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00473.jpg",
+   "clip": 5,
+   "media_t": 31.08,
+   "lat": 43.74363867066668,
+   "lon": -79.302902,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2392.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00474.jpg",
+   "clip": 5,
+   "media_t": 31.44,
+   "lat": 43.74365038866667,
+   "lon": -79.302902,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2397.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00475.jpg",
+   "clip": 5,
+   "media_t": 31.84,
+   "lat": 43.74366340866668,
+   "lon": -79.302902,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 2402.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00476.jpg",
+   "clip": 5,
+   "media_t": 32.24,
+   "lat": 43.74367838466667,
+   "lon": -79.3028216,
+   "speed_kmh": 46.7,
+   "cum_dist_m": 2407.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00477.jpg",
+   "clip": 5,
+   "media_t": 32.6,
+   "lat": 43.74369303666668,
+   "lon": -79.302701,
+   "speed_kmh": 47.4,
+   "cum_dist_m": 2412.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00478.jpg",
+   "clip": 5,
+   "media_t": 33.0,
+   "lat": 43.743709316666674,
+   "lon": -79.302567,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2417.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00479.jpg",
+   "clip": 5,
+   "media_t": 33.36,
+   "lat": 43.74372103466668,
+   "lon": -79.30250904,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2422.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00480.jpg",
+   "clip": 5,
+   "media_t": 33.72,
+   "lat": 43.74373275266667,
+   "lon": -79.30245108,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2427.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00481.jpg",
+   "clip": 5,
+   "media_t": 34.12,
+   "lat": 43.74374674866667,
+   "lon": -79.302406,
+   "speed_kmh": 48.4,
+   "cum_dist_m": 2432.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00482.jpg",
+   "clip": 5,
+   "media_t": 34.48,
+   "lat": 43.74376139466667,
+   "lon": -79.302406,
+   "speed_kmh": 49.0,
+   "cum_dist_m": 2437.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00483.jpg",
+   "clip": 5,
+   "media_t": 34.84,
+   "lat": 43.74377604066667,
+   "lon": -79.302406,
+   "speed_kmh": 49.7,
+   "cum_dist_m": 2442.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00484.jpg",
+   "clip": 5,
+   "media_t": 35.2,
+   "lat": 43.74378906,
+   "lon": -79.30237240000001,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2447.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00485.jpg",
+   "clip": 5,
+   "media_t": 35.56,
+   "lat": 43.743800778,
+   "lon": -79.30231192000001,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2452.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00486.jpg",
+   "clip": 5,
+   "media_t": 35.92,
+   "lat": 43.743812496,
+   "lon": -79.30225144,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2457.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00487.jpg",
+   "clip": 5,
+   "media_t": 36.28,
+   "lat": 43.743824214,
+   "lon": -79.30219124,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2462.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00488.jpg",
+   "clip": 5,
+   "media_t": 36.64,
+   "lat": 43.743835931999996,
+   "lon": -79.30213112,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2467.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00489.jpg",
+   "clip": 5,
+   "media_t": 37.0,
+   "lat": 43.74384765,
+   "lon": -79.302071,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2472.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00490.jpg",
+   "clip": 5,
+   "media_t": 37.36,
+   "lat": 43.743862302,
+   "lon": -79.30200512,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2477.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00491.jpg",
+   "clip": 5,
+   "media_t": 37.72,
+   "lat": 43.743876954,
+   "lon": -79.30193924000001,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2482.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00492.jpg",
+   "clip": 5,
+   "media_t": 38.08,
+   "lat": 43.74389030333333,
+   "lon": -79.30186048,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2487.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00493.jpg",
+   "clip": 5,
+   "media_t": 38.44,
+   "lat": 43.74389909333333,
+   "lon": -79.30173664,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2492.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00494.jpg",
+   "clip": 5,
+   "media_t": 38.8,
+   "lat": 43.743907883333335,
+   "lon": -79.3016128,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2497.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00495.jpg",
+   "clip": 5,
+   "media_t": 39.16,
+   "lat": 43.743917974666665,
+   "lon": -79.301544,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2502.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00496.jpg",
+   "clip": 5,
+   "media_t": 39.52,
+   "lat": 43.74392969266667,
+   "lon": -79.301544,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2507.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00497.jpg",
+   "clip": 5,
+   "media_t": 39.88,
+   "lat": 43.743941410666665,
+   "lon": -79.301544,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2512.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00498.jpg",
+   "clip": 5,
+   "media_t": 40.24,
+   "lat": 43.74395117666667,
+   "lon": -79.30145976,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2517.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00499.jpg",
+   "clip": 5,
+   "media_t": 40.6,
+   "lat": 43.74395996666667,
+   "lon": -79.3013334,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2522.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00500.jpg",
+   "clip": 5,
+   "media_t": 40.96,
+   "lat": 43.74396875666667,
+   "lon": -79.30120704,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2527.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00501.jpg",
+   "clip": 5,
+   "media_t": 41.32,
+   "lat": 43.74398014933334,
+   "lon": -79.30113444,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2532.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00502.jpg",
+   "clip": 5,
+   "media_t": 41.68,
+   "lat": 43.743991867333335,
+   "lon": -79.30106856,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2537.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00503.jpg",
+   "clip": 5,
+   "media_t": 42.04,
+   "lat": 43.74400358533334,
+   "lon": -79.30101,
+   "speed_kmh": 50.1,
+   "cum_dist_m": 2542.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00504.jpg",
+   "clip": 5,
+   "media_t": 42.4,
+   "lat": 43.744015303333335,
+   "lon": -79.30101,
+   "speed_kmh": 50.7,
+   "cum_dist_m": 2547.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00505.jpg",
+   "clip": 5,
+   "media_t": 42.76,
+   "lat": 43.74402702133334,
+   "lon": -79.30101,
+   "speed_kmh": 51.4,
+   "cum_dist_m": 2552.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00506.jpg",
+   "clip": 5,
+   "media_t": 43.12,
+   "lat": 43.74403873933334,
+   "lon": -79.30096968000001,
+   "speed_kmh": 51.6,
+   "cum_dist_m": 2557.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00507.jpg",
+   "clip": 5,
+   "media_t": 43.44,
+   "lat": 43.744049155333336,
+   "lon": -79.30086216000001,
+   "speed_kmh": 51.0,
+   "cum_dist_m": 2562.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00508.jpg",
+   "clip": 5,
+   "media_t": 43.8,
+   "lat": 43.74406087333334,
+   "lon": -79.3007412,
+   "speed_kmh": 50.4,
+   "cum_dist_m": 2567.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00509.jpg",
+   "clip": 5,
+   "media_t": 44.16,
+   "lat": 43.744072591333335,
+   "lon": -79.300646,
+   "speed_kmh": 49.7,
+   "cum_dist_m": 2572.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00510.jpg",
+   "clip": 5,
+   "media_t": 44.52,
+   "lat": 43.74408430933334,
+   "lon": -79.300583,
+   "speed_kmh": 49.0,
+   "cum_dist_m": 2577.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00511.jpg",
+   "clip": 5,
+   "media_t": 44.92,
+   "lat": 43.744097329333336,
+   "lon": -79.300513,
+   "speed_kmh": 48.3,
+   "cum_dist_m": 2582.47,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00512.jpg",
+   "clip": 5,
+   "media_t": 45.28,
+   "lat": 43.744111329333336,
+   "lon": -79.30045196,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2587.29,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00513.jpg",
+   "clip": 5,
+   "media_t": 45.64,
+   "lat": 43.74412598133334,
+   "lon": -79.30039148,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2592.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00514.jpg",
+   "clip": 5,
+   "media_t": 46.04,
+   "lat": 43.74414193533334,
+   "lon": -79.300331,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2597.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00515.jpg",
+   "clip": 5,
+   "media_t": 46.4,
+   "lat": 43.744153653333335,
+   "lon": -79.300331,
+   "speed_kmh": 48.9,
+   "cum_dist_m": 2602.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00516.jpg",
+   "clip": 5,
+   "media_t": 46.76,
+   "lat": 43.74416537133334,
+   "lon": -79.300331,
+   "speed_kmh": 49.6,
+   "cum_dist_m": 2607.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00517.jpg",
+   "clip": 5,
+   "media_t": 47.12,
+   "lat": 43.74417806533334,
+   "lon": -79.30028888,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2612.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00518.jpg",
+   "clip": 5,
+   "media_t": 47.48,
+   "lat": 43.74419271133333,
+   "lon": -79.30016252,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2617.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00519.jpg",
+   "clip": 5,
+   "media_t": 47.84,
+   "lat": 43.74420735733333,
+   "lon": -79.30003616,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2622.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00520.jpg",
+   "clip": 5,
+   "media_t": 48.2,
+   "lat": 43.744222003333334,
+   "lon": -79.29994500000001,
+   "speed_kmh": 50.4,
+   "cum_dist_m": 2627.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00521.jpg",
+   "clip": 5,
+   "media_t": 48.56,
+   "lat": 43.74423664933334,
+   "lon": -79.29988200000001,
+   "speed_kmh": 51.0,
+   "cum_dist_m": 2632.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00522.jpg",
+   "clip": 5,
+   "media_t": 48.92,
+   "lat": 43.74425129533334,
+   "lon": -79.299819,
+   "speed_kmh": 51.7,
+   "cum_dist_m": 2637.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00523.jpg",
+   "clip": 5,
+   "media_t": 49.24,
+   "lat": 43.744264318000006,
+   "lon": -79.29976276000001,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2642.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00524.jpg",
+   "clip": 5,
+   "media_t": 49.6,
+   "lat": 43.74427897000001,
+   "lon": -79.2996994,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2647.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00525.jpg",
+   "clip": 5,
+   "media_t": 49.96,
+   "lat": 43.74429362200001,
+   "lon": -79.29963604,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2652.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00526.jpg",
+   "clip": 5,
+   "media_t": 50.28,
+   "lat": 43.74430436400001,
+   "lon": -79.29957775999999,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2657.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00527.jpg",
+   "clip": 5,
+   "media_t": 50.64,
+   "lat": 43.744316082000005,
+   "lon": -79.29951188,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2662.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00528.jpg",
+   "clip": 5,
+   "media_t": 51.0,
+   "lat": 43.7443278,
+   "lon": -79.299446,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2667.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00529.jpg",
+   "clip": 5,
+   "media_t": 51.32,
+   "lat": 43.744340818666664,
+   "lon": -79.29939,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2672.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00530.jpg",
+   "clip": 5,
+   "media_t": 51.68,
+   "lat": 43.74435546466667,
+   "lon": -79.299327,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2677.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00531.jpg",
+   "clip": 5,
+   "media_t": 52.04,
+   "lat": 43.74437011133333,
+   "lon": -79.299271,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2682.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00532.jpg",
+   "clip": 5,
+   "media_t": 52.36,
+   "lat": 43.74438313533333,
+   "lon": -79.299271,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2686.98,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00533.jpg",
+   "clip": 5,
+   "media_t": 52.72,
+   "lat": 43.744397787333334,
+   "lon": -79.299271,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2692.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00534.jpg",
+   "clip": 5,
+   "media_t": 53.08,
+   "lat": 43.744411787333334,
+   "lon": -79.29924292,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2697.36,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00535.jpg",
+   "clip": 5,
+   "media_t": 53.44,
+   "lat": 43.74442350533333,
+   "lon": -79.29911656,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2702.54,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00536.jpg",
+   "clip": 5,
+   "media_t": 53.76,
+   "lat": 43.74443392133333,
+   "lon": -79.29900424,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2707.15,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00537.jpg",
+   "clip": 5,
+   "media_t": 54.12,
+   "lat": 43.74444661533333,
+   "lon": -79.29889983999999,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2712.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00538.jpg",
+   "clip": 5,
+   "media_t": 54.48,
+   "lat": 43.744461261333335,
+   "lon": -79.29883935999999,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2717.52,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00539.jpg",
+   "clip": 5,
+   "media_t": 54.8,
+   "lat": 43.744474280000006,
+   "lon": -79.29878559999999,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2722.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00540.jpg",
+   "clip": 5,
+   "media_t": 55.16,
+   "lat": 43.74448762466667,
+   "lon": -79.298752,
+   "speed_kmh": 51.6,
+   "cum_dist_m": 2727.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00541.jpg",
+   "clip": 5,
+   "media_t": 55.52,
+   "lat": 43.74449934266667,
+   "lon": -79.298752,
+   "speed_kmh": 50.9,
+   "cum_dist_m": 2732.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00542.jpg",
+   "clip": 5,
+   "media_t": 55.88,
+   "lat": 43.74451106066667,
+   "lon": -79.298752,
+   "speed_kmh": 50.2,
+   "cum_dist_m": 2737.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00543.jpg",
+   "clip": 5,
+   "media_t": 56.24,
+   "lat": 43.74452473466667,
+   "lon": -79.29866968,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2742.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00544.jpg",
+   "clip": 5,
+   "media_t": 56.6,
+   "lat": 43.74453938666667,
+   "lon": -79.2985462,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2747.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00545.jpg",
+   "clip": 5,
+   "media_t": 56.96,
+   "lat": 43.74455403866667,
+   "lon": -79.29842272,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2752.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00546.jpg",
+   "clip": 5,
+   "media_t": 57.32,
+   "lat": 43.74456608266667,
+   "lon": -79.298409,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2757.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00547.jpg",
+   "clip": 5,
+   "media_t": 57.68,
+   "lat": 43.74457780066667,
+   "lon": -79.298409,
+   "speed_kmh": 50.0,
+   "cum_dist_m": 2762.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00548.jpg",
+   "clip": 5,
+   "media_t": 58.04,
+   "lat": 43.744589844000004,
+   "lon": -79.29840228,
+   "speed_kmh": 49.9,
+   "cum_dist_m": 2767.49,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00549.jpg",
+   "clip": 5,
+   "media_t": 58.4,
+   "lat": 43.74460449,
+   "lon": -79.2983418,
+   "speed_kmh": 49.3,
+   "cum_dist_m": 2772.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00550.jpg",
+   "clip": 5,
+   "media_t": 58.76,
+   "lat": 43.744619136,
+   "lon": -79.29828132,
+   "speed_kmh": 48.6,
+   "cum_dist_m": 2777.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00551.jpg",
+   "clip": 5,
+   "media_t": 59.12,
+   "lat": 43.744628899999995,
+   "lon": -79.298241,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2782.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00552.jpg",
+   "clip": 5,
+   "media_t": 59.48,
+   "lat": 43.744628899999995,
+   "lon": -79.298241,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2786.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00553.jpg",
+   "clip": 5,
+   "media_t": 59.88,
+   "lat": 43.744628899999995,
+   "lon": -79.298241,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 2792.34,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00554.jpg",
+   "clip": 6,
+   "media_t": 11.84,
+   "lat": 43.76592317466666,
+   "lon": -79.28106876,
+   "speed_kmh": 13.6,
+   "cum_dist_m": 2798.97,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00555.jpg",
+   "clip": 6,
+   "media_t": 13.0,
+   "lat": 43.765893549999994,
+   "lon": -79.280983,
+   "speed_kmh": 16.7,
+   "cum_dist_m": 2803.98,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00556.jpg",
+   "clip": 6,
+   "media_t": 13.88,
+   "lat": 43.76587923533334,
+   "lon": -79.280983,
+   "speed_kmh": 24.8,
+   "cum_dist_m": 2809.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00557.jpg",
+   "clip": 6,
+   "media_t": 14.56,
+   "lat": 43.765881838000006,
+   "lon": -79.28086764,
+   "speed_kmh": 27.0,
+   "cum_dist_m": 2814.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00558.jpg",
+   "clip": 6,
+   "media_t": 15.24,
+   "lat": 43.76588932466667,
+   "lon": -79.28074964,
+   "speed_kmh": 28.7,
+   "cum_dist_m": 2819.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00559.jpg",
+   "clip": 6,
+   "media_t": 15.84,
+   "lat": 43.765899094666665,
+   "lon": -79.28068124,
+   "speed_kmh": 30.9,
+   "cum_dist_m": 2824.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00560.jpg",
+   "clip": 6,
+   "media_t": 16.4,
+   "lat": 43.76591471999999,
+   "lon": -79.280663,
+   "speed_kmh": 33.0,
+   "cum_dist_m": 2829.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00561.jpg",
+   "clip": 6,
+   "media_t": 16.92,
+   "lat": 43.76593164599999,
+   "lon": -79.280663,
+   "speed_kmh": 34.9,
+   "cum_dist_m": 2834.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00562.jpg",
+   "clip": 6,
+   "media_t": 17.44,
+   "lat": 43.76594857199999,
+   "lon": -79.28053848,
+   "speed_kmh": 37.6,
+   "cum_dist_m": 2839.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00563.jpg",
+   "clip": 6,
+   "media_t": 17.88,
+   "lat": 43.76596289399999,
+   "lon": -79.28041395999999,
+   "speed_kmh": 40.1,
+   "cum_dist_m": 2844.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00564.jpg",
+   "clip": 6,
+   "media_t": 18.32,
+   "lat": 43.765977215999996,
+   "lon": -79.28033135999999,
+   "speed_kmh": 41.9,
+   "cum_dist_m": 2849.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00565.jpg",
+   "clip": 6,
+   "media_t": 18.76,
+   "lat": 43.765991537999994,
+   "lon": -79.28026448,
+   "speed_kmh": 43.6,
+   "cum_dist_m": 2854.29,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00566.jpg",
+   "clip": 6,
+   "media_t": 19.16,
+   "lat": 43.766005859333326,
+   "lon": -79.280228,
+   "speed_kmh": 45.0,
+   "cum_dist_m": 2859.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00567.jpg",
+   "clip": 6,
+   "media_t": 19.56,
+   "lat": 43.76602213266666,
+   "lon": -79.280228,
+   "speed_kmh": 46.5,
+   "cum_dist_m": 2864.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00568.jpg",
+   "clip": 6,
+   "media_t": 19.92,
+   "lat": 43.76603677866667,
+   "lon": -79.280228,
+   "speed_kmh": 47.9,
+   "cum_dist_m": 2869.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00569.jpg",
+   "clip": 6,
+   "media_t": 20.32,
+   "lat": 43.76605305733333,
+   "lon": -79.28011312,
+   "speed_kmh": 49.3,
+   "cum_dist_m": 2874.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00570.jpg",
+   "clip": 6,
+   "media_t": 20.68,
+   "lat": 43.766067709333335,
+   "lon": -79.27998388,
+   "speed_kmh": 50.7,
+   "cum_dist_m": 2879.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00571.jpg",
+   "clip": 6,
+   "media_t": 21.0,
+   "lat": 43.76608073333333,
+   "lon": -79.279869,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2883.98,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00572.jpg",
+   "clip": 6,
+   "media_t": 21.36,
+   "lat": 43.76609537933333,
+   "lon": -79.27980600000001,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2889.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00573.jpg",
+   "clip": 6,
+   "media_t": 21.72,
+   "lat": 43.76611002533333,
+   "lon": -79.27974300000001,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2894.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00574.jpg",
+   "clip": 6,
+   "media_t": 22.04,
+   "lat": 43.766123044666664,
+   "lon": -79.27968696,
+   "speed_kmh": 51.9,
+   "cum_dist_m": 2898.96,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00575.jpg",
+   "clip": 6,
+   "media_t": 22.4,
+   "lat": 43.76613769666666,
+   "lon": -79.27962360000001,
+   "speed_kmh": 52.6,
+   "cum_dist_m": 2904.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00576.jpg",
+   "clip": 6,
+   "media_t": 22.76,
+   "lat": 43.766152348666665,
+   "lon": -79.27956024,
+   "speed_kmh": 53.3,
+   "cum_dist_m": 2909.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00577.jpg",
+   "clip": 6,
+   "media_t": 23.08,
+   "lat": 43.76616537133333,
+   "lon": -79.27950215999999,
+   "speed_kmh": 53.9,
+   "cum_dist_m": 2914.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00578.jpg",
+   "clip": 6,
+   "media_t": 23.4,
+   "lat": 43.76617839,
+   "lon": -79.2794388,
+   "speed_kmh": 54.4,
+   "cum_dist_m": 2919.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00579.jpg",
+   "clip": 6,
+   "media_t": 23.76,
+   "lat": 43.766193036000004,
+   "lon": -79.27936752,
+   "speed_kmh": 55.1,
+   "cum_dist_m": 2924.53,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00580.jpg",
+   "clip": 6,
+   "media_t": 24.08,
+   "lat": 43.76620605466667,
+   "lon": -79.27930408,
+   "speed_kmh": 55.7,
+   "cum_dist_m": 2929.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00581.jpg",
+   "clip": 6,
+   "media_t": 24.4,
+   "lat": 43.76621907333333,
+   "lon": -79.2792404,
+   "speed_kmh": 56.3,
+   "cum_dist_m": 2934.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00582.jpg",
+   "clip": 6,
+   "media_t": 24.72,
+   "lat": 43.766232092,
+   "lon": -79.27917672,
+   "speed_kmh": 56.9,
+   "cum_dist_m": 2939.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00583.jpg",
+   "clip": 6,
+   "media_t": 25.04,
+   "lat": 43.76624511133333,
+   "lon": -79.27911308,
+   "speed_kmh": 57.5,
+   "cum_dist_m": 2944.55,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00584.jpg",
+   "clip": 6,
+   "media_t": 25.32,
+   "lat": 43.76625650733333,
+   "lon": -79.27905764,
+   "speed_kmh": 58.0,
+   "cum_dist_m": 2949.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00585.jpg",
+   "clip": 6,
+   "media_t": 25.64,
+   "lat": 43.766269531333336,
+   "lon": -79.27899428,
+   "speed_kmh": 58.6,
+   "cum_dist_m": 2954.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00586.jpg",
+   "clip": 6,
+   "media_t": 25.96,
+   "lat": 43.76628255533333,
+   "lon": -79.27893092000001,
+   "speed_kmh": 59.2,
+   "cum_dist_m": 2959.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00587.jpg",
+   "clip": 6,
+   "media_t": 26.24,
+   "lat": 43.76629394733333,
+   "lon": -79.27887356000001,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2964.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00588.jpg",
+   "clip": 6,
+   "media_t": 26.56,
+   "lat": 43.766306966,
+   "lon": -79.27880764,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2969.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00589.jpg",
+   "clip": 6,
+   "media_t": 26.88,
+   "lat": 43.76631998466667,
+   "lon": -79.27874172,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2974.6,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00590.jpg",
+   "clip": 6,
+   "media_t": 27.16,
+   "lat": 43.76633137866667,
+   "lon": -79.27868644,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2979.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00591.jpg",
+   "clip": 6,
+   "media_t": 27.48,
+   "lat": 43.76634440266667,
+   "lon": -79.27862532,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2984.48,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00592.jpg",
+   "clip": 6,
+   "media_t": 27.76,
+   "lat": 43.76635579866667,
+   "lon": -79.27857184,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 2989.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00593.jpg",
+   "clip": 6,
+   "media_t": 28.08,
+   "lat": 43.766368170666674,
+   "lon": -79.278526,
+   "speed_kmh": 59.1,
+   "cum_dist_m": 2994.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00594.jpg",
+   "clip": 6,
+   "media_t": 28.4,
+   "lat": 43.76637858666667,
+   "lon": -79.278526,
+   "speed_kmh": 58.5,
+   "cum_dist_m": 2999.58,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00595.jpg",
+   "clip": 6,
+   "media_t": 28.68,
+   "lat": 43.76638770066667,
+   "lon": -79.278526,
+   "speed_kmh": 58.0,
+   "cum_dist_m": 3004.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00596.jpg",
+   "clip": 6,
+   "media_t": 29.0,
+   "lat": 43.76639811666667,
+   "lon": -79.278526,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3009.24,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00597.jpg",
+   "clip": 6,
+   "media_t": 29.32,
+   "lat": 43.766411135333335,
+   "lon": -79.27839672,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3014.35,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00598.jpg",
+   "clip": 6,
+   "media_t": 29.64,
+   "lat": 43.766424154,
+   "lon": -79.27826744,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3019.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00599.jpg",
+   "clip": 6,
+   "media_t": 29.96,
+   "lat": 43.76643717266666,
+   "lon": -79.27813816,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3024.55,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00600.jpg",
+   "clip": 6,
+   "media_t": 30.24,
+   "lat": 43.766448567999994,
+   "lon": -79.27807448,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3029.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00601.jpg",
+   "clip": 6,
+   "media_t": 30.56,
+   "lat": 43.766461592,
+   "lon": -79.27801112,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3034.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00602.jpg",
+   "clip": 6,
+   "media_t": 30.88,
+   "lat": 43.766474615999996,
+   "lon": -79.27794776,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3039.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00603.jpg",
+   "clip": 6,
+   "media_t": 31.2,
+   "lat": 43.766486009999994,
+   "lon": -79.277924,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3044.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00604.jpg",
+   "clip": 6,
+   "media_t": 31.52,
+   "lat": 43.766496425999996,
+   "lon": -79.277924,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3049.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00605.jpg",
+   "clip": 6,
+   "media_t": 31.84,
+   "lat": 43.766506842,
+   "lon": -79.277924,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3054.53,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00606.jpg",
+   "clip": 6,
+   "media_t": 32.12,
+   "lat": 43.766516931999995,
+   "lon": -79.2778772,
+   "speed_kmh": 57.2,
+   "cum_dist_m": 3059.0,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00607.jpg",
+   "clip": 6,
+   "media_t": 32.44,
+   "lat": 43.766529950666666,
+   "lon": -79.2777524,
+   "speed_kmh": 56.6,
+   "cum_dist_m": 3064.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00608.jpg",
+   "clip": 6,
+   "media_t": 32.76,
+   "lat": 43.76654296933334,
+   "lon": -79.2776276,
+   "speed_kmh": 56.0,
+   "cum_dist_m": 3069.06,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00609.jpg",
+   "clip": 6,
+   "media_t": 33.08,
+   "lat": 43.766555337333344,
+   "lon": -79.27751816,
+   "speed_kmh": 55.7,
+   "cum_dist_m": 3074.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00610.jpg",
+   "clip": 6,
+   "media_t": 33.4,
+   "lat": 43.76656575333334,
+   "lon": -79.2774548,
+   "speed_kmh": 56.3,
+   "cum_dist_m": 3078.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00611.jpg",
+   "clip": 6,
+   "media_t": 33.72,
+   "lat": 43.76657616933334,
+   "lon": -79.27739144,
+   "speed_kmh": 56.9,
+   "cum_dist_m": 3084.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00612.jpg",
+   "clip": 6,
+   "media_t": 34.04,
+   "lat": 43.76658691133334,
+   "lon": -79.277336,
+   "speed_kmh": 57.3,
+   "cum_dist_m": 3089.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00613.jpg",
+   "clip": 6,
+   "media_t": 34.36,
+   "lat": 43.76659993533334,
+   "lon": -79.277336,
+   "speed_kmh": 56.7,
+   "cum_dist_m": 3094.18,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00614.jpg",
+   "clip": 6,
+   "media_t": 34.68,
+   "lat": 43.766612959333344,
+   "lon": -79.277336,
+   "speed_kmh": 56.2,
+   "cum_dist_m": 3099.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00615.jpg",
+   "clip": 6,
+   "media_t": 35.0,
+   "lat": 43.76662598333334,
+   "lon": -79.277336,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3104.16,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00616.jpg",
+   "clip": 6,
+   "media_t": 35.32,
+   "lat": 43.766639002000005,
+   "lon": -79.27721152000001,
+   "speed_kmh": 56.2,
+   "cum_dist_m": 3109.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00617.jpg",
+   "clip": 6,
+   "media_t": 35.64,
+   "lat": 43.76665202066667,
+   "lon": -79.27708704000001,
+   "speed_kmh": 56.7,
+   "cum_dist_m": 3114.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00618.jpg",
+   "clip": 6,
+   "media_t": 35.96,
+   "lat": 43.76666503933333,
+   "lon": -79.27696256,
+   "speed_kmh": 57.3,
+   "cum_dist_m": 3119.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00619.jpg",
+   "clip": 6,
+   "media_t": 36.28,
+   "lat": 43.766678058,
+   "lon": -79.27689156000001,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3124.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00620.jpg",
+   "clip": 6,
+   "media_t": 36.6,
+   "lat": 43.76669107666667,
+   "lon": -79.2768282,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3129.42,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00621.jpg",
+   "clip": 6,
+   "media_t": 36.92,
+   "lat": 43.76670409533333,
+   "lon": -79.27676484,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3134.52,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00622.jpg",
+   "clip": 6,
+   "media_t": 37.2,
+   "lat": 43.766715489999996,
+   "lon": -79.2767078,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3138.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00623.jpg",
+   "clip": 6,
+   "media_t": 37.52,
+   "lat": 43.766728514,
+   "lon": -79.27664188,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3144.09,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00624.jpg",
+   "clip": 6,
+   "media_t": 37.84,
+   "lat": 43.766741538,
+   "lon": -79.27657596,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3149.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00625.jpg",
+   "clip": 6,
+   "media_t": 38.16,
+   "lat": 43.76675586066666,
+   "lon": -79.27650876,
+   "speed_kmh": 57.7,
+   "cum_dist_m": 3154.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00626.jpg",
+   "clip": 6,
+   "media_t": 38.48,
+   "lat": 43.766771481999996,
+   "lon": -79.27644028,
+   "speed_kmh": 58.3,
+   "cum_dist_m": 3159.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00627.jpg",
+   "clip": 6,
+   "media_t": 38.76,
+   "lat": 43.766785150666664,
+   "lon": -79.27638036,
+   "speed_kmh": 58.8,
+   "cum_dist_m": 3164.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00628.jpg",
+   "clip": 6,
+   "media_t": 39.08,
+   "lat": 43.766800122666666,
+   "lon": -79.27631316,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3169.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00629.jpg",
+   "clip": 6,
+   "media_t": 39.4,
+   "lat": 43.766813146666664,
+   "lon": -79.2762498,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3174.53,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00630.jpg",
+   "clip": 6,
+   "media_t": 39.68,
+   "lat": 43.76682454266667,
+   "lon": -79.27619436,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3179.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00631.jpg",
+   "clip": 6,
+   "media_t": 40.0,
+   "lat": 43.766837566666666,
+   "lon": -79.276131,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3184.41,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00632.jpg",
+   "clip": 6,
+   "media_t": 40.28,
+   "lat": 43.766848958000004,
+   "lon": -79.276131,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3189.02,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00633.jpg",
+   "clip": 6,
+   "media_t": 40.6,
+   "lat": 43.76686197666667,
+   "lon": -79.276131,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3194.29,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00634.jpg",
+   "clip": 6,
+   "media_t": 40.92,
+   "lat": 43.76687499533334,
+   "lon": -79.276131,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3199.56,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00635.jpg",
+   "clip": 6,
+   "media_t": 41.2,
+   "lat": 43.76688639,
+   "lon": -79.27604860000001,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3204.17,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00636.jpg",
+   "clip": 6,
+   "media_t": 41.52,
+   "lat": 43.76689941400001,
+   "lon": -79.27591676,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3209.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00637.jpg",
+   "clip": 6,
+   "media_t": 41.8,
+   "lat": 43.766910810000006,
+   "lon": -79.27580139999999,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3214.04,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00638.jpg",
+   "clip": 6,
+   "media_t": 42.12,
+   "lat": 43.766923832,
+   "lon": -79.27569607999999,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3219.31,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00639.jpg",
+   "clip": 6,
+   "media_t": 42.44,
+   "lat": 43.76693685066667,
+   "lon": -79.27563495999999,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3224.58,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00640.jpg",
+   "clip": 6,
+   "media_t": 42.72,
+   "lat": 43.766948242000005,
+   "lon": -79.27558148,
+   "speed_kmh": 59.3,
+   "cum_dist_m": 3229.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00641.jpg",
+   "clip": 6,
+   "media_t": 43.04,
+   "lat": 43.766961261333336,
+   "lon": -79.27552035999999,
+   "speed_kmh": 59.1,
+   "cum_dist_m": 3234.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00642.jpg",
+   "clip": 6,
+   "media_t": 43.32,
+   "lat": 43.76697265733333,
+   "lon": -79.27546688,
+   "speed_kmh": 58.1,
+   "cum_dist_m": 3239.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00643.jpg",
+   "clip": 6,
+   "media_t": 43.64,
+   "lat": 43.76698568133334,
+   "lon": -79.27540576,
+   "speed_kmh": 56.9,
+   "cum_dist_m": 3244.12,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00644.jpg",
+   "clip": 6,
+   "media_t": 43.96,
+   "lat": 43.766998705333336,
+   "lon": -79.27534464,
+   "speed_kmh": 55.7,
+   "cum_dist_m": 3249.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00645.jpg",
+   "clip": 6,
+   "media_t": 44.28,
+   "lat": 43.767011724666666,
+   "lon": -79.27528352,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3254.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00646.jpg",
+   "clip": 6,
+   "media_t": 44.6,
+   "lat": 43.76702474333333,
+   "lon": -79.2752224,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3259.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00647.jpg",
+   "clip": 6,
+   "media_t": 44.96,
+   "lat": 43.76703938933333,
+   "lon": -79.27515364,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3264.56,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00648.jpg",
+   "clip": 6,
+   "media_t": 45.28,
+   "lat": 43.767052408,
+   "lon": -79.27509280000001,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3269.5,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00649.jpg",
+   "clip": 6,
+   "media_t": 45.6,
+   "lat": 43.76706542666666,
+   "lon": -79.27503200000001,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3274.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00650.jpg",
+   "clip": 6,
+   "media_t": 45.92,
+   "lat": 43.76707844533333,
+   "lon": -79.27497120000001,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3279.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00651.jpg",
+   "clip": 6,
+   "media_t": 46.24,
+   "lat": 43.767089512,
+   "lon": -79.274956,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3284.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00652.jpg",
+   "clip": 6,
+   "media_t": 46.56,
+   "lat": 43.767099928,
+   "lon": -79.274956,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3289.25,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00653.jpg",
+   "clip": 6,
+   "media_t": 46.88,
+   "lat": 43.767110343999995,
+   "lon": -79.274956,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3294.19,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00654.jpg",
+   "clip": 6,
+   "media_t": 47.2,
+   "lat": 43.76712076333333,
+   "lon": -79.2748812,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3299.13,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00655.jpg",
+   "clip": 6,
+   "media_t": 47.52,
+   "lat": 43.76713118466667,
+   "lon": -79.27476152,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3304.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00656.jpg",
+   "clip": 6,
+   "media_t": 47.84,
+   "lat": 43.767141606,
+   "lon": -79.27464184,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3309.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00657.jpg",
+   "clip": 6,
+   "media_t": 48.16,
+   "lat": 43.767153326000006,
+   "lon": -79.27455144,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3313.95,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00658.jpg",
+   "clip": 6,
+   "media_t": 48.52,
+   "lat": 43.767167972,
+   "lon": -79.27448267999999,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3319.5,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00659.jpg",
+   "clip": 6,
+   "media_t": 48.84,
+   "lat": 43.76718099066667,
+   "lon": -79.27442156,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3324.44,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00660.jpg",
+   "clip": 6,
+   "media_t": 49.16,
+   "lat": 43.76719400933333,
+   "lon": -79.274391,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3329.38,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00661.jpg",
+   "clip": 6,
+   "media_t": 49.48,
+   "lat": 43.767207027999994,
+   "lon": -79.274391,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3334.32,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00662.jpg",
+   "clip": 6,
+   "media_t": 49.8,
+   "lat": 43.767220046666665,
+   "lon": -79.274391,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3339.26,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00663.jpg",
+   "clip": 6,
+   "media_t": 50.12,
+   "lat": 43.76723306733333,
+   "lon": -79.27434611999999,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3344.2,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00664.jpg",
+   "clip": 6,
+   "media_t": 50.44,
+   "lat": 43.76724609133333,
+   "lon": -79.27422643999999,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3349.14,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00665.jpg",
+   "clip": 6,
+   "media_t": 50.76,
+   "lat": 43.76725911533333,
+   "lon": -79.27410676,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3354.07,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00666.jpg",
+   "clip": 6,
+   "media_t": 51.08,
+   "lat": 43.767272137999996,
+   "lon": -79.2740018,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3359.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00667.jpg",
+   "clip": 6,
+   "media_t": 51.4,
+   "lat": 43.76728515666667,
+   "lon": -79.273941,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3363.95,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00668.jpg",
+   "clip": 6,
+   "media_t": 51.76,
+   "lat": 43.76729980266667,
+   "lon": -79.2738726,
+   "speed_kmh": 55.6,
+   "cum_dist_m": 3369.51,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00669.jpg",
+   "clip": 6,
+   "media_t": 52.08,
+   "lat": 43.76731282266667,
+   "lon": -79.273827,
+   "speed_kmh": 55.7,
+   "cum_dist_m": 3374.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00670.jpg",
+   "clip": 6,
+   "media_t": 52.4,
+   "lat": 43.767325846666665,
+   "lon": -79.273827,
+   "speed_kmh": 56.3,
+   "cum_dist_m": 3379.43,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00671.jpg",
+   "clip": 6,
+   "media_t": 52.72,
+   "lat": 43.76733887066667,
+   "lon": -79.273827,
+   "speed_kmh": 56.9,
+   "cum_dist_m": 3384.46,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00672.jpg",
+   "clip": 6,
+   "media_t": 53.04,
+   "lat": 43.767351894,
+   "lon": -79.27381111999999,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3389.54,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00673.jpg",
+   "clip": 6,
+   "media_t": 53.32,
+   "lat": 43.76736328533333,
+   "lon": -79.27369996,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3394.01,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00674.jpg",
+   "clip": 6,
+   "media_t": 53.64,
+   "lat": 43.767376304,
+   "lon": -79.27357292,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3399.11,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00675.jpg",
+   "clip": 6,
+   "media_t": 53.96,
+   "lat": 43.767389322666666,
+   "lon": -79.27344588000001,
+   "speed_kmh": 57.4,
+   "cum_dist_m": 3404.21,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00676.jpg",
+   "clip": 6,
+   "media_t": 54.28,
+   "lat": 43.76740234133334,
+   "lon": -79.27337876,
+   "speed_kmh": 56.9,
+   "cum_dist_m": 3409.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00677.jpg",
+   "clip": 6,
+   "media_t": 54.6,
+   "lat": 43.76741536,
+   "lon": -79.2733202,
+   "speed_kmh": 56.3,
+   "cum_dist_m": 3414.33,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00678.jpg",
+   "clip": 6,
+   "media_t": 54.92,
+   "lat": 43.76742837866667,
+   "lon": -79.27326164,
+   "speed_kmh": 55.7,
+   "cum_dist_m": 3419.3,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00679.jpg",
+   "clip": 6,
+   "media_t": 55.24,
+   "lat": 43.76743944933334,
+   "lon": -79.27320308,
+   "speed_kmh": 55.1,
+   "cum_dist_m": 3424.23,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00680.jpg",
+   "clip": 6,
+   "media_t": 55.56,
+   "lat": 43.76744987066667,
+   "lon": -79.27314452,
+   "speed_kmh": 54.5,
+   "cum_dist_m": 3429.1,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00681.jpg",
+   "clip": 6,
+   "media_t": 55.92,
+   "lat": 43.767461594666656,
+   "lon": -79.27307864000001,
+   "speed_kmh": 53.9,
+   "cum_dist_m": 3434.52,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00682.jpg",
+   "clip": 6,
+   "media_t": 56.24,
+   "lat": 43.76747201199999,
+   "lon": -79.27302368000001,
+   "speed_kmh": 53.3,
+   "cum_dist_m": 3439.28,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00683.jpg",
+   "clip": 6,
+   "media_t": 56.56,
+   "lat": 43.767482427999994,
+   "lon": -79.27296992000001,
+   "speed_kmh": 52.7,
+   "cum_dist_m": 3443.99,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00684.jpg",
+   "clip": 6,
+   "media_t": 56.92,
+   "lat": 43.76749414599999,
+   "lon": -79.27290944,
+   "speed_kmh": 52.0,
+   "cum_dist_m": 3449.22,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00685.jpg",
+   "clip": 6,
+   "media_t": 57.28,
+   "lat": 43.76750586399999,
+   "lon": -79.27284896,
+   "speed_kmh": 50.8,
+   "cum_dist_m": 3454.37,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00686.jpg",
+   "clip": 6,
+   "media_t": 57.64,
+   "lat": 43.76751758199999,
+   "lon": -79.27278848,
+   "speed_kmh": 49.5,
+   "cum_dist_m": 3459.39,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00687.jpg",
+   "clip": 6,
+   "media_t": 58.0,
+   "lat": 43.76752929999999,
+   "lon": -79.272728,
+   "speed_kmh": 48.2,
+   "cum_dist_m": 3464.27,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00688.jpg",
+   "clip": 6,
+   "media_t": 58.36,
+   "lat": 43.767541017999996,
+   "lon": -79.2726758,
+   "speed_kmh": 47.5,
+   "cum_dist_m": 3469.05,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00689.jpg",
+   "clip": 6,
+   "media_t": 58.76,
+   "lat": 43.76755403799999,
+   "lon": -79.27261779999999,
+   "speed_kmh": 46.7,
+   "cum_dist_m": 3474.29,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00690.jpg",
+   "clip": 6,
+   "media_t": 59.16,
+   "lat": 43.76756184999999,
+   "lon": -79.272583,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 3479.45,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00691.jpg",
+   "clip": 6,
+   "media_t": 59.52,
+   "lat": 43.76756184999999,
+   "lon": -79.272583,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 3484.08,
+   "lon_source": "osd"
+  },
+  {
+   "file": "f00692.jpg",
+   "clip": 6,
+   "media_t": 59.92,
+   "lat": 43.76756184999999,
+   "lon": -79.272583,
+   "speed_kmh": 46.3,
+   "cum_dist_m": 3489.22,
+   "lon_source": "osd"
+  }
+ ]
+}
