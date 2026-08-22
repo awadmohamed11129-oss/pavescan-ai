@@ -416,11 +416,49 @@ def _build_methodology_html() -> str:
     """
 
 
+def _build_segment_table_html(segments: list[dict]) -> str:
+    """Per-segment PCI table (consultant road-needs-study style), video scans only."""
+    cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
+    rows = []
+    for s in segments:
+        text_color = "#333333" if s["pci"] >= 55 else "#FFFFFF"
+        rows.append(
+            "<tr>"
+            f'<td style="{cell}">{s["index"] + 1}</td>'
+            f'<td style="{cell}">{s["start_m"]:.0f}&ndash;{s["end_m"]:.0f} m</td>'
+            f'<td style="{cell} background-color: {s["color"]}; '
+            f'color: {text_color}; font-weight: bold;">{s["pci"]}</td>'
+            f'<td style="{cell}">{s["rating"]}</td>'
+            f'<td style="{cell}">{s["n_defects"]}</td>'
+            "</tr>"
+        )
+    return (
+        '<h3 style="margin-top: 14px;">Segment PCI</h3>'
+        '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
+        f'<tr><th style="{cell}">#</th><th style="{cell}">Chainage</th>'
+        f'<th style="{cell}">PCI</th><th style="{cell}">Rating</th>'
+        f'<th style="{cell}">Defects</th></tr>' + "".join(rows) + "</table>"
+    )
+
+
+def exclude_manhole_suspects(detections: list[dict]) -> list[dict]:
+    """Drop detections judged to be manhole/utility covers.
+
+    Flagged upstream by src/detection/manhole_filter.py — covers are
+    infrastructure, not damage, so reports must not score or list them.
+    (They stay visible on the Detection page as dashed "possible manhole"
+    boxes for review.)
+    """
+    return [d for d in detections if not d.get("manhole_suspect")]
+
+
 def generate_report_html(
     detection_results: list[dict],
     geo_results: list[dict] | None,
     project_info: dict,
     detections_override: list[dict] | None = None,
+    pci_override: tuple[int, str, str] | None = None,
+    segments: list[dict] | None = None,
 ) -> str:
     """Generate the full HTML report with safety-priority assessment.
 
@@ -432,19 +470,39 @@ def generate_report_html(
             and best_frame.
         geo_results: List of {"filename", "result", "lat", "lon"} or None.
         project_info: Dict with keys: project_name, inspector_name, notes.
+        pci_override: (score, rating, color) computed upstream (video scans use
+            the length-weighted network PCI); None -> compute from detections.
+        segments: Per-segment PCI rows from src.reporting.segments.segment_pci;
+            when given, a Segment PCI table is added to the PCI section.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
-    # Gather all detections
+    # Gather all detections (manhole suspects are infrastructure, not damage —
+    # keep them out of the summary, PCI, plan, and inventory)
     if detections_override is not None:
-        all_detections = detections_override
+        all_detections = exclude_manhole_suspects(detections_override)
     else:
-        all_detections = [
-            d for r in detection_results for d in r["result"]["detections"]
-        ]
+        all_detections = exclude_manhole_suspects(
+            [d for r in detection_results for d in r["result"]["detections"]]
+        )
     summary = summarize_detections(all_detections)
-    pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
+    if pci_override is not None:
+        pci_score, pci_rating, pci_color = pci_override
+    else:
+        pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
     by_priority = summary.get("by_priority", {})
+
+    if segments:
+        pci_subtitle = (
+            f"Network PCI &mdash; length-weighted average of {len(segments)} "
+            "road segments (ASTM D6433 deducts per segment)"
+        )
+        segment_table_html = _build_segment_table_html(segments)
+    else:
+        pci_subtitle = (
+            "Based on ASTM D6433 type-weighted deduct values with CDV correction"
+        )
+        segment_table_html = ""
 
     # Generate charts
     chart_b64 = generate_chart_base64(summary)
@@ -471,7 +529,7 @@ def generate_report_html(
                 f"{d['lon']:.6f}" if d.get("lon") is not None else "N/A",
                 d,
             )
-            for d in detections_override
+            for d in exclude_manhole_suspects(detections_override)
         ]
     else:
         flat_dets = []
@@ -487,7 +545,7 @@ def generate_report_html(
                         lon = f"{g['lon']:.6f}"
                         break
 
-            for det in item["result"]["detections"]:
+            for det in exclude_manhole_suspects(item["result"]["detections"]):
                 flat_dets.append((filename, lat, lon, det))
 
     defect_rows = []
@@ -757,7 +815,7 @@ def generate_report_html(
     <div class="pci-box">
         <div class="pci-score">{pci_score}</div>
         <div class="pci-label">{pci_rating}</div>
-        <div class="pci-subtitle">Based on ASTM D6433 type-weighted deduct values with CDV correction</div>
+        <div class="pci-subtitle">{pci_subtitle}</div>
     </div>
     <table class="pci-scale-table">
         <tr>
@@ -768,6 +826,7 @@ def generate_report_html(
             <td style="background-color: #00C853;">Good (85-100)</td>
         </tr>
     </table>
+    {segment_table_html}
 </div>
 
 <div class="section">

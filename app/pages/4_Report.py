@@ -14,8 +14,15 @@ from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.mapping.geo import assign_coordinates_to_results
 from src.reporting.generator import (
     compute_pci_score,
+    exclude_manhole_suspects,
     generate_report_html,
     html_to_pdf,
+)
+from src.reporting.segments import (
+    DEFAULT_SEGMENT_LEN_M,
+    network_pci,
+    segment_pci,
+    unplaceable_defects,
 )
 
 st.set_page_config(page_title="Report | PaveScan AI", layout="wide")
@@ -46,6 +53,18 @@ with st.sidebar:
         height=120,
     )
 
+    segment_len_m = DEFAULT_SEGMENT_LEN_M
+    if st.session_state.get("scan_defects") and st.session_state.get("scan_coords"):
+        segment_len_m = st.number_input(
+            "PCI segment length (m)",
+            min_value=25,
+            max_value=1000,
+            value=int(DEFAULT_SEGMENT_LEN_M),
+            step=25,
+            help="Video scans are scored per road segment, like a consultant "
+            "road-needs study; the headline PCI is the length-weighted average.",
+        )
+
 # --- Guard: need detection results ---
 if (
     "detection_results" not in st.session_state
@@ -75,8 +94,26 @@ if scan_defects:
     all_detections = scan_defects
 else:
     all_detections = [d for r in detection_results for d in r["result"]["detections"]]
+# Manhole suspects are utility covers, not damage — keep them out of the whole
+# report (summary, PCI, segments, PDF). They stay reviewable on the Detection
+# page as dashed "possible manhole" boxes.
+manholes_excluded = sum(1 for d in all_detections if d.get("manhole_suspect"))
+if manholes_excluded:
+    all_detections = exclude_manhole_suspects(all_detections)
+    if scan_defects:
+        scan_defects = all_detections
 summary = summarize_detections(all_detections)
-pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
+scan_coords = st.session_state.get("scan_coords")
+segments = None
+unplaceable = 0
+if scan_defects and scan_coords:
+    # Video scans: per-segment scoring — one network-wide deduct pass
+    # saturates to 0 at a few hundred defects.
+    segments = segment_pci(scan_defects, scan_coords, segment_len_m)
+    unplaceable = unplaceable_defects(scan_defects, scan_coords)
+    pci_score, pci_rating, pci_color = network_pci(segments)
+else:
+    pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
 
 # --- PCI Score preview ---
 st.markdown("---")
@@ -86,10 +123,20 @@ col_pci, col_stats = st.columns([1, 2])
 with col_pci:
     st.markdown(
         f"""
-        <div style="text-align:center; padding:20px; border-radius:10px; border:2px solid {pci_color};">
-            <div style="font-size:48px; font-weight:bold; color:{pci_color};">{pci_score}</div>
-            <div style="font-size:18px; font-weight:bold; color:{pci_color};">{pci_rating}</div>
-            <div style="font-size:12px; color:#888; margin-top:5px;">Pavement Condition Index</div>
+        <div style="text-align:center; padding:20px; border-radius:10px; border:2px solid {
+            pci_color
+        };">
+            <div style="font-size:48px; font-weight:bold; color:{pci_color};">{
+            pci_score
+        }</div>
+            <div style="font-size:18px; font-weight:bold; color:{pci_color};">{
+            pci_rating
+        }</div>
+            <div style="font-size:12px; color:#888; margin-top:5px;">{
+            f"Network PCI &middot; {len(segments)} segments of {segment_len_m:.0f} m"
+            if segments
+            else "Pavement Condition Index"
+        }</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -131,6 +178,33 @@ with col_stats:
 
     st.markdown(f"**Images Analyzed:** {len(detection_results)}")
 
+if manholes_excluded:
+    st.caption(
+        f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+        "covers — excluded from PCI and this report."
+    )
+
+if segments:
+    if unplaceable:
+        st.warning(
+            f"{unplaceable} of {len(scan_defects)} defects are excluded from the "
+            "segment scores below: their frames never got a GPS fix, so they "
+            "belong to no segment. The PCI above covers only the located route."
+        )
+    worst = sorted(segments, key=lambda s: s["pci"])[:5]
+    st.markdown("**Worst segments**")
+    st.table(
+        [
+            {
+                "Chainage": f"{s['start_m']:.0f}–{s['end_m']:.0f} m",
+                "PCI": s["pci"],
+                "Rating": s["rating"],
+                "Defects": s["n_defects"],
+            }
+            for s in worst
+        ]
+    )
+
 st.markdown("---")
 
 # --- Generate report ---
@@ -156,6 +230,8 @@ if st.button("Generate PDF Report", type="primary"):
             geo_results,
             project_info,
             detections_override=scan_defects or None,
+            pci_override=(pci_score, pci_rating, pci_color) if segments else None,
+            segments=segments,
         )
         pdf_bytes = html_to_pdf(html)
 

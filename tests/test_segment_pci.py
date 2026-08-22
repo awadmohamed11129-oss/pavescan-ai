@@ -1,0 +1,248 @@
+"""Tests for per-segment PCI (video scans) — fixes network-PCI saturation at scale."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from src.reporting.generator import compute_pci_score, generate_report_html
+from src.reporting.segments import (
+    build_chainage,
+    network_pci,
+    segment_pci,
+    unplaceable_defects,
+)
+
+# ~1 deg latitude = 111,320 m; frames every 50 m heading due north.
+_M_PER_DEG_LAT = 111320.0
+
+
+def _coords(n_frames, spacing_m=50.0):
+    return {
+        f"frame_{i:06d}.jpg": (43.0 + i * spacing_m / _M_PER_DEG_LAT, -79.0)
+        for i in range(n_frames)
+    }
+
+
+def _defect(best_frame, class_name="Pothole", severity="medium", **extra):
+    return {
+        "class_name": class_name,
+        "confidence": 0.8,
+        "bbox": [0.0, 0.0, 10.0, 10.0],
+        "severity": severity,
+        "safety_priority": "urgent",
+        "best_frame": best_frame,
+        "lat": 43.0,
+        "lon": -79.0,
+        **extra,
+    }
+
+
+def test_chainage_accumulates_along_route():
+    chainage = build_chainage(_coords(5))
+    assert chainage["frame_000000.jpg"] == 0.0
+    assert abs(chainage["frame_000002.jpg"] - 100.0) < 2.0
+    assert abs(chainage["frame_000004.jpg"] - 200.0) < 2.0
+
+
+def test_defects_land_in_their_segments_and_clean_segment_scores_100():
+    coords = _coords(7)  # 300 m route -> 3 segments of 100 m
+    defects = [
+        _defect("frame_000000.jpg"),  # ~0 m   -> segment 0
+        _defect("frame_000005.jpg"),  # ~250 m -> segment 2
+    ]
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+
+    assert len(segments) == 3
+    assert [s["n_defects"] for s in segments] == [1, 0, 1]
+    assert segments[1]["pci"] == 100
+    assert segments[0]["pci"] < 100
+    assert segments[0]["start_m"] == 0.0
+    assert abs(segments[2]["end_m"] - 300.0) < 5.0
+
+
+def test_network_pci_no_longer_saturates_to_zero():
+    # 40 medium potholes spread over a 2 km drive: the old network-wide score
+    # slams to 0; per-segment scoring keeps each 100 m segment reasonable.
+    coords = _coords(41)  # 2000 m
+    defects = [_defect(f"frame_{i:06d}.jpg") for i in range(40)]
+
+    old_score, _, _ = compute_pci_score(defects)
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+    net_score, _, _ = network_pci(segments)
+
+    assert old_score == 0
+    assert net_score >= 50
+
+
+def test_clip_gap_is_not_counted_as_road():
+    # Two clips of the same scan recorded 5 km apart: the jump between them is
+    # a recording break, not driven road — it must not create phantom
+    # perfect-PCI segments (found live: 3.5 km drive -> 25.2 km chainage).
+    clip_a = _coords(3)  # 0, 50, 100 m
+    clip_b = {
+        f"b_{i}.jpg": (43.0 + (5000.0 + i * 50.0) / _M_PER_DEG_LAT, -79.0)
+        for i in range(3)
+    }
+    coords = {**clip_a, **clip_b}
+
+    chainage = build_chainage(coords)
+    assert abs(chainage["b_2.jpg"] - 200.0) < 3.0  # 100 m + stitched break + 100 m
+
+    # b_0 stitches onto clip A's end chainage (~100 m); b_1 sits mid-segment-2.
+    defects = [_defect("frame_000000.jpg"), _defect("b_1.jpg")]
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+    assert len(segments) == 2  # not ~51
+    assert [s["n_defects"] for s in segments] == [1, 1]
+
+
+def test_network_pci_is_length_weighted():
+    segments = [
+        {"pci": 100, "length_m": 100.0},
+        {"pci": 0, "length_m": 20.0},
+    ]
+    score, rating, color = network_pci(segments)
+    assert score == 83  # 100*100/120
+    assert rating
+    assert color.startswith("#")
+
+
+def test_network_pci_empty_is_100():
+    score, rating, _ = network_pci([])
+    assert score == 100
+    assert rating == "Good"
+
+
+def test_missing_best_frame_falls_back_to_nearest_coord():
+    coords = _coords(7)  # 300 m
+    lat_150m = 43.0 + 150.0 / _M_PER_DEG_LAT
+    defects = [_defect("not_a_frame.jpg", lat=lat_150m, lon=-79.0)]
+
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+    assert [s["n_defects"] for s in segments] == [0, 1, 0]
+
+
+def test_single_frame_route_still_scores():
+    coords = _coords(1)
+    defects = [_defect("frame_000000.jpg")]
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+    assert len(segments) == 1
+    assert segments[0]["n_defects"] == 1
+    score, _, _ = network_pci(segments)
+    assert 0 <= score < 100
+
+
+# --- report wiring ---
+
+_PROJECT_INFO = {"project_name": "T", "inspector_name": "I", "notes": ""}
+
+
+def _frame_results():
+    return [
+        {
+            "filename": f"frame_{i:06d}.jpg",
+            "result": {"detections": [dict(_defect(f"frame_{i:06d}.jpg"))]},
+        }
+        for i in range(3)
+    ]
+
+
+def test_report_pci_override_and_segment_table():
+    coords = _coords(7)
+    defects = [_defect("frame_000000.jpg")]
+    segments = segment_pci(defects, coords, segment_len_m=100.0)
+    score, rating, color = network_pci(segments)
+
+    html = generate_report_html(
+        _frame_results(),
+        None,
+        _PROJECT_INFO,
+        detections_override=defects,
+        pci_override=(score, rating, color),
+        segments=segments,
+    )
+    assert f">{score}<" in html
+    assert "Segment PCI" in html
+    assert "Network PCI" in html
+
+
+def test_report_without_segments_unchanged():
+    html = generate_report_html(_frame_results(), None, _PROJECT_INFO)
+    assert "Segment PCI" not in html
+    assert "ASTM D6433 type-weighted deduct values" in html
+
+
+def test_build_chainage_omits_frames_without_longitude():
+    """Frames with no fix get NO chainage entry — they have no known position.
+
+    Located frames still measure from the last real fix (20 m apart here, so
+    the 40 m stitch stays inside DEFAULT_MAX_GAP_M).
+    """
+    coords = {
+        "frame_000000.jpg": (43.0, -79.0),
+        "frame_000001.jpg": (43.0 + 20.0 / _M_PER_DEG_LAT, None),
+        "frame_000002.jpg": (43.0 + 40.0 / _M_PER_DEG_LAT, -79.0),
+    }
+    chainage = build_chainage(coords)
+    assert "frame_000001.jpg" not in chainage
+    assert chainage["frame_000000.jpg"] == 0.0
+    assert chainage["frame_000002.jpg"] == pytest.approx(40.0, abs=1.0)
+
+
+def test_build_chainage_all_frames_without_longitude():
+    """A scan that never recovered longitude yields no chainage, not a crash."""
+    coords = {f"frame_{i:06d}.jpg": (43.0, None) for i in range(3)}
+    assert build_chainage(coords) == {}
+    assert segment_pci([], coords, 100.0) == []
+
+
+def test_unlocatable_defects_are_excluded_not_piled_into_one_segment():
+    """A defect with no fix belongs to no segment; inventing one skews the average."""
+    coords = _coords(6)  # 6 frames, 50 m apart, all located
+    coords["frame_ghost.jpg"] = (43.0, None)
+    located = [
+        {
+            "class_name": "D40",
+            "severity": "high",
+            "area_pixels": 900,
+            "best_frame": "frame_000001.jpg",
+            "lat": 43.0,
+            "lon": -79.0,
+        }
+    ]
+    ghost = [
+        {
+            "class_name": "D40",
+            "severity": "high",
+            "area_pixels": 900,
+            "best_frame": "frame_ghost.jpg",
+            "lat": None,
+            "lon": None,
+        }
+        for _ in range(40)
+    ]
+    segs = segment_pci(located + ghost, coords, 100.0)
+    assert sum(s["n_defects"] for s in segs) == 1
+    assert unplaceable_defects(located + ghost, coords) == 40
+    # the 40 ghosts must not create a wrecked segment
+    assert max(s["n_defects"] for s in segs) == 1
+
+
+def test_fully_located_scan_is_unaffected_by_the_guard():
+    coords = _coords(6)
+    defects = [
+        {
+            "class_name": "D40",
+            "severity": "low",
+            "area_pixels": 500,
+            "best_frame": f,
+            "lat": None,
+            "lon": None,
+        }
+        for f in list(coords)[:4]
+    ]
+    segs = segment_pci(defects, coords, 100.0)
+    assert sum(s["n_defects"] for s in segs) == 4
+    assert unplaceable_defects(defects, coords) == 0
