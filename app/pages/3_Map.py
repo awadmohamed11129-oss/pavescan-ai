@@ -140,6 +140,12 @@ markers = [
     and m.get("safety_priority", "routine") in priority_filter
 ]
 
+# Defects whose frame never got a full GPS fix (lon=None on OSD-OCR gaps)
+# have no place on a map. Hide them from the map and the coordinate table
+# only — they still count in the summary metrics and in the Report.
+unplaceable = sum(1 for m in markers if m.get("lat") is None or m.get("lon") is None)
+markers = [m for m in markers if m.get("lat") is not None and m.get("lon") is not None]
+
 # --- Summary metrics ---
 st.subheader("Summary")
 col1, col2, col3, col4 = st.columns(4)
@@ -160,6 +166,12 @@ col4.metric(
 st.markdown("---")
 
 # --- Build Folium map ---
+if unplaceable:
+    st.caption(
+        f"{unplaceable} defect(s) are not shown on the map: their frames had no "
+        "GPS fix. They still count in the summary above and in the Report."
+    )
+
 if markers:
     center_lat = sum(m["lat"] for m in markers) / len(markers)
     center_lon = sum(m["lon"] for m in markers) / len(markers)

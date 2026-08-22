@@ -132,3 +132,48 @@ def test_merge_radius_knob_widens_merging():
 def test_empty_input():
     assert dedup_detections([]) == []
     assert dedup_detections([_rec("f00000.jpg", [])]) == []
+
+
+# --- Frames with no usable GPS (missing longitude) -------------------------
+# Real drives lose GPS (tunnels, urban canyon, OSD-OCR misses). sampling.GpsFix
+# declares `lon: float | None`, so dedup must honour that instead of crashing.
+
+
+def _rec_nolon(file, dets):
+    rec = _rec(file, dets)
+    rec["lon"] = None
+    return rec
+
+
+def test_missing_longitude_does_not_crash():
+    records = [
+        _rec("f00000.jpg", [_det()], north_m=0.0),
+        _rec_nolon("f00001.jpg", [_det()]),
+    ]
+    defects = dedup_detections(records)
+    assert len(defects) == 2
+
+
+def test_missing_longitude_sighting_is_kept_not_dropped():
+    records = [_rec_nolon("f00000.jpg", [_det()])]
+    defects = dedup_detections(records)
+    assert len(defects) == 1
+    assert defects[0]["lon"] is None
+    assert defects[0]["best_frame"] == "f00000.jpg"
+
+
+def test_all_frames_missing_longitude_never_merge():
+    records = [_rec_nolon(f"f{i:05d}.jpg", [_det()]) for i in range(3)]
+    defects = dedup_detections(records)
+    assert len(defects) == 3
+
+
+def test_located_sightings_still_merge_when_others_lack_gps():
+    records = [
+        _rec("f00000.jpg", [_det()], north_m=0.0),
+        _rec_nolon("f00001.jpg", [_det()]),
+        _rec("f00002.jpg", [_det()], north_m=1.0),
+    ]
+    defects = dedup_detections(records)
+    # the two located sightings merge; the GPS-less one stays on its own
+    assert len(defects) == 2

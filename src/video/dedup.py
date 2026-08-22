@@ -29,8 +29,15 @@ def dedup_detections(
     uf = _UnionFind(len(sightings))
     for a in range(len(sightings)):
         _, _, lat_a, lon_a, det_a = sightings[a]
+        # A sighting with no fix cannot be distance-merged (sampling.GpsFix
+        # declares lon optional: OSD-OCR gaps, tunnels). Keep it as its own
+        # defect rather than dropping a real detection.
+        if lat_a is None or lon_a is None:
+            continue
         for b in range(a + 1, len(sightings)):
             _, _, lat_b, lon_b, det_b = sightings[b]
+            if lat_b is None or lon_b is None:
+                continue
             if det_a["class_name"] != det_b["class_name"]:
                 continue
             if haversine(lat_a, lon_a, lat_b, lon_b) <= merge_radius_m:
