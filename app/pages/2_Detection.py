@@ -14,7 +14,7 @@ sys.path.insert(0, str(project_root))
 from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
 from src.detection.hood_calibration import hood_mask_for_batch
-from src.detection.manhole_filter import MANHOLE_JUDGE_PATH
+from src.detection.manhole_filter import judge_status as _manhole_judge_status
 from src.detection.model import (
     MODEL_VERSIONS,
     MODELS_DIR,
@@ -29,27 +29,9 @@ from src.detection.model import (
 )
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
-from src.detection.shadow_filter import SHADOW_JUDGE_PATH
 from src.detection.shadow_filter import judge_status as _shadow_judge_status
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
-
-
-def _judge_state(path, which: str) -> str:
-    """'ready' | 'absent' | 'unloadable' for a TorchScript judge.
-
-    A corrupt weights file passes .exists() and then flags nothing, so a
-    presence check alone would leave the toggle enabled and silent. The judge
-    modules expose judge_status(); the manhole one is landing on another branch,
-    so fall back to a presence check until it does.
-    """
-    if which == "shadow":
-        return _shadow_judge_status()
-    try:
-        from src.detection.manhole_filter import judge_status
-    except ImportError:
-        return "ready" if path.exists() else "absent"
-    return judge_status()
 
 
 def _judge_caption(state: str, label: str, filename: str) -> None:
@@ -283,7 +265,7 @@ with st.sidebar:
     if not road_model_present:
         st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
 
-    shadow_state = _judge_state(SHADOW_JUDGE_PATH, "shadow")
+    shadow_state = _shadow_judge_status()
     flag_shadows = st.toggle(
         "Flag possible shadows",
         key="flag_shadows",
@@ -293,7 +275,7 @@ with st.sidebar:
     )
     _judge_caption(shadow_state, "Shadow", "shadow_judge.pt")
 
-    manhole_state = _judge_state(MANHOLE_JUDGE_PATH, "manhole")
+    manhole_state = _manhole_judge_status()
     flag_manholes = st.toggle(
         "Flag possible manholes",
         key="flag_manholes",
