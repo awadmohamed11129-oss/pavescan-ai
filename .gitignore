@@ -3,6 +3,7 @@ data/raw/
 data/processed/
 data/results/
 data/scans/
+data/ground_truth/
 *.tif
 *.tiff
 

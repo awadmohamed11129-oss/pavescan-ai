@@ -1,0 +1,231 @@
+"""Run the correlation test: PaveScan segment PCI vs the City's capital plan.
+
+Reads a completed scan, cuts it into per-segment PCI, labels each segment with
+what the City of Toronto was doing to that block around the drive date, and
+reports whether PaveScan ranks the road the way the capital plan does.
+
+    python scripts/correlate_scan.py path/to/scan_20260815-072223_404a
+
+Segmentation is owned by src.reporting.segments -- this script never reimplements
+it. The drive date comes from the dashcam's own clip filenames unless overridden.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.reporting.segments import build_chainage, segment_pci, unplaceable_defects
+from src.validation.ground_truth import load_projects
+from src.validation.matching import (
+    DEFAULT_BUFFER_M,
+    driven_length_m,
+    frames_to_points,
+    label_segments,
+    match_projects_to_route,
+    route_geometry,
+)
+from src.validation.stats import PROTOCOL_SEGMENT_LEN_M, correlation_report
+
+# "CH1-20260815-072223.TS" -> the dashcam's recording stamp.
+_CLIP_STAMP_RE = re.compile(r"(\d{8})-\d{6}")
+
+
+def drive_date_from_manifest(manifest_path: Path) -> dt.date | None:
+    """Recording date, read from the first clip's filename.
+
+    NOT manifest['created_at'] -- that is when the scan was processed, which on
+    the Scarborough scan is three days after the drive. Three days is enough to
+    move a block across a construction boundary and flip its label, so the only
+    trustworthy date in a scan is the one the dashcam stamped into the clip name.
+    """
+    if not manifest_path.exists():
+        return None
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for clip in manifest.get("clips", []):
+        match = _CLIP_STAMP_RE.search(str(clip.get("name", "")))
+        if match:
+            try:
+                # Basic ISO form: fromisoformat parses YYYYMMDD and rejects an
+                # impossible date, which strptime would too -- but without
+                # dragging a naive datetime through a date-only question.
+                return dt.date.fromisoformat(match.group(1))
+            except ValueError:
+                continue
+    return None
+
+
+def load_scan(results_path: Path) -> tuple[dict, list[dict]]:
+    """results.json -> (ordered {frame_file: (lat, lon)}, defects)."""
+    data = json.loads(results_path.read_text(encoding="utf-8"))
+    coords = {f["file"]: (f.get("lat"), f.get("lon")) for f in data["frames"]}
+    return coords, data.get("defects", [])
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "scan_dir",
+        nargs="?",
+        help="a scan directory (holding results.json and manifest.json)",
+    )
+    parser.add_argument(
+        "--results", help="path to results.json, if not using a scan directory"
+    )
+    parser.add_argument(
+        "--drive-date",
+        help="date the footage was recorded (YYYY-MM-DD); "
+        "defaults to the stamp in the scan's clip filenames",
+    )
+    parser.add_argument(
+        "--segment-len-m",
+        type=float,
+        default=PROTOCOL_SEGMENT_LEN_M,
+        help=f"pre-registered at {PROTOCOL_SEGMENT_LEN_M:.0f} m; "
+        "changing it after seeing the ground truth invalidates the test",
+    )
+    parser.add_argument("--buffer-m", type=float, default=DEFAULT_BUFFER_M)
+    parser.add_argument("--min-coverage", type=float, default=0.5)
+    parser.add_argument("--level", choices=["project", "segment"], default="project")
+    parser.add_argument("--out", default=None, help="write labelled segments to CSV")
+    parser.add_argument(
+        "--sensitivity",
+        action="store_true",
+        help="also sweep segment length and report how the verdict moves",
+    )
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if not args.scan_dir and not args.results:
+        parser.error("give a scan directory, or --results")
+    scan_dir = Path(args.scan_dir) if args.scan_dir else None
+    results_path = Path(args.results) if args.results else scan_dir / "results.json"
+    if not results_path.exists():
+        parser.error(f"no results.json at {results_path}")
+
+    if args.drive_date:
+        drive_date = dt.date.fromisoformat(args.drive_date)
+        date_source = "--drive-date"
+    else:
+        manifest = (scan_dir or results_path.parent) / "manifest.json"
+        drive_date = drive_date_from_manifest(manifest)
+        if drive_date is None:
+            parser.error(
+                f"could not read a recording date from {manifest}; "
+                "pass --drive-date YYYY-MM-DD"
+            )
+        date_source = "clip filename"
+
+    coords, defects = load_scan(results_path)
+    chainage = build_chainage(coords)
+    unplaceable = unplaceable_defects(defects, coords)
+
+    points = frames_to_points(coords)
+    route = route_geometry(points)
+    projects = load_projects(as_of=drive_date)
+    on_route = match_projects_to_route(projects, route, args.buffer_m)
+
+    def score_at(segment_len_m: float):
+        """Full label-and-score pass at one segment length."""
+        segments = segment_pci(defects, coords, segment_len_m=segment_len_m)
+        labelled = label_segments(
+            segments,
+            chainage,
+            coords,
+            on_route,
+            buffer_m=args.buffer_m,
+            min_coverage=args.min_coverage,
+        )
+        return segments, labelled, correlation_report(labelled, level=args.level)
+
+    segments, labelled, report = score_at(args.segment_len_m)
+
+    print("=" * 68)
+    print("PaveScan correlation test - City of Toronto capital plan")
+    print("=" * 68)
+    print(f"scan              : {results_path.parent.name}")
+    print(f"drive date        : {drive_date} (from {date_source})")
+    print(f"frames located    : {len(points)} of {len(coords)}")
+    print(
+        f"driven length     : {driven_length_m(route) / 1000:.2f} km "
+        f"({len(route.geoms)} contiguous runs)"
+    )
+    if unplaceable:
+        print(f"defects unplaced  : {unplaceable} (no fix; excluded from PCI)")
+    print(f"segments          : {len(segments)}")
+    print(f"projects on route : {len(on_route)} (buffer {args.buffer_m:.0f} m)")
+    print(f"analysis level    : {report.level}")
+    print(
+        f"segment length    : {args.segment_len_m:.0f} m"
+        + (
+            " (pre-registered)"
+            if args.segment_len_m == PROTOCOL_SEGMENT_LEN_M
+            else f"  *** OFF-PROTOCOL: pre-registered value is "
+            f"{PROTOCOL_SEGMENT_LEN_M:.0f} m ***"
+        )
+    )
+    print(f"class counts      : {report.counts}")
+    print("-" * 68)
+    primary = report.primary
+    print(f"usable pairs      : {primary.n_pairs} (RENEWED x SCHEDULED)")
+    if primary.auc is not None:
+        print(
+            f"AUC               : {primary.auc:.3f}  95% CI "
+            f"[{primary.ci[0]:.3f}, {primary.ci[1]:.3f}]"
+        )
+        print(f"Mann-Whitney p    : {primary.p_value:.4f} (one-sided)")
+        print(
+            f"Spearman rho      : {primary.spearman_rho:+.3f} "
+            f"(p {primary.spearman_p:.4f}; restates AUC on a binary label)"
+        )
+    print(
+        f"median PCI        : RENEWED {primary.median_pos}  "
+        f"SCHEDULED {primary.median_neg}"
+    )
+    print(f"positive control  : {report.positive_control_passed}")
+    print("-" * 68)
+    print(f"VERDICT: {report.verdict}")
+    print()
+    for caveat in report.caveats:
+        print(f"  caveat: {caveat}")
+
+    if args.sensitivity:
+        # PaveScan's absolute PCI moves with segment length (68 points on the
+        # demo scan). A rank statistic should be far steadier, but "should be"
+        # is not evidence -- print the sweep so a reader can see whether this
+        # particular result depends on the knob. The pre-registered row is the
+        # one that counts; the rest are a robustness check, not a menu.
+        print()
+        print("-" * 68)
+        print("SENSITIVITY - the pre-registered row is the result; others are a check")
+        print("-" * 68)
+        print(f"{'seg len':>9}  {'pairs':>6}  {'AUC':>6}  verdict")
+        for length in (25.0, 50.0, 100.0, 150.0, 200.0, 300.0):
+            _, _, alt = score_at(length)
+            mark = " <-" if length == PROTOCOL_SEGMENT_LEN_M else "   "
+            shown = f"{alt.primary.auc:.3f}" if alt.primary.auc is not None else "  -  "
+            print(
+                f"{length:>7.0f} m{mark} {alt.primary.n_pairs:>6}  {shown:>6}  "
+                f"{alt.verdict.split(' -')[0]}"
+            )
+
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        labelled.to_csv(out, index=False)
+        print(f"\nlabelled segments -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

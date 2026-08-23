@@ -28,6 +28,11 @@ Jinja2==3.1.6
 # Data Processing
 pandas==3.0.2
 numpy==2.4.4
+# Rank statistics for the correlation test (src/validation/stats.py). Already
+# present transitively via ultralytics/sahi; declared so a clean env can run the
+# validation tests. Pinned to the version those results were produced with --
+# requirements.lock.txt still says 1.17.1 and is stale.
+scipy==1.18.0
 
 # Utilities
 tqdm==4.67.3
