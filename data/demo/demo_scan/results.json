@@ -37376,7 +37376,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.8027,
-   "shadow_score": 0.995,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.995,
@@ -37384,7 +37384,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6683,
-   "manhole_score": 0.012,
+   "manhole_score": 0.02,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.012,
@@ -37979,7 +37979,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9905,
-   "shadow_score": 0.997,
+   "shadow_score": 0.998,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.997,
@@ -37987,7 +37987,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2924,
-   "manhole_score": 0.008,
+   "manhole_score": 0.009,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.008,
@@ -38045,7 +38045,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.337,
-   "manhole_score": 0.009,
+   "manhole_score": 0.025,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.009,
@@ -39242,7 +39242,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2913,
-   "manhole_score": 0.004,
+   "manhole_score": 0.116,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -39460,7 +39460,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2388,
-   "manhole_score": 0.004,
+   "manhole_score": 0.012,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -39780,7 +39780,7 @@
     "prob": 0.87,
     "darkness": 0.17
    },
-   "manhole_score": 0.002,
+   "manhole_score": 0.271,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -40426,7 +40426,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.982,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.982,
@@ -40484,7 +40484,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.895,
-   "shadow_score": 0.987,
+   "shadow_score": 0.993,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.987,
@@ -40542,7 +40542,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.7207,
-   "shadow_score": 0.992,
+   "shadow_score": 0.998,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.992,
@@ -40666,7 +40666,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4691,
-   "manhole_score": 0.05,
+   "manhole_score": 0.061,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.05,
@@ -40940,7 +40940,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.968,
+   "shadow_score": 0.987,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.968,
@@ -41312,35 +41312,37 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1755,
+   "confidence": 0.1655,
    "bbox": [
-    880.8707,
-    1066.9182,
-    967.4926,
-    1175.1042
+    891.801,
+    974.6127,
+    1046.7285,
+    1165.6284
    ],
    "mask": null,
-   "area_pixels": 9371,
+   "area_pixels": 29593,
    "models_agreeing": [
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
-   "road_overlap": 0.8889,
-   "shadow_score": 0.927,
+   "road_overlap": 0.9843,
+   "shadow_score": 0.977,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.927,
-    "darkness": 0.283
+    "prob": 0.977,
+    "darkness": 0.229
    },
-   "manhole_score": 0.004,
+   "shadow_suspect": true,
+   "confidence_raw": 0.3311,
+   "manhole_score": 0.033,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.004,
-    "elongation": 0.769
+    "prob": 0.033,
+    "elongation": 0.786
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.1385,
+   "severity_score": 0.192,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -41381,7 +41383,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.991,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.991,
@@ -41447,7 +41449,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.995,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.995,
@@ -41455,7 +41457,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2734,
-   "manhole_score": 0.003,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -41729,35 +41731,37 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.1888,
+   "confidence": 0.1262,
    "bbox": [
-    1553.504,
-    1034.9243,
-    1637.5123,
-    1092.0955
+    342.5211,
+    919.5684,
+    572.0036,
+    960.4432
    ],
    "mask": null,
-   "area_pixels": 4802,
+   "area_pixels": 9380,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.848,
+   "shadow_score": 0.957,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.848,
-    "darkness": 0.126
+    "prob": 0.957,
+    "darkness": 0.155
    },
-   "manhole_score": 0.013,
+   "shadow_suspect": true,
+   "confidence_raw": 0.2524,
+   "manhole_score": 0.183,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.013,
-    "elongation": 0.645
+    "prob": 0.183,
+    "elongation": 0.184
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.1082,
+   "severity_score": 0.1213,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -41767,7 +41771,7 @@
     "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 1,
+   "cluster_id": 0,
    "lat": 43.79254915933333,
    "lon": -79.36864987999999,
    "n_sightings": 2,
@@ -41833,46 +41837,47 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.3339,
+   "confidence": 0.2093,
    "bbox": [
-    499.1682,
-    1011.7009,
-    749.1833,
-    1060.7146
+    2245.2461,
+    958.843,
+    2560.0,
+    1081.5132
    ],
    "mask": null,
-   "area_pixels": 12254,
+   "area_pixels": 38610,
    "models_agreeing": [
-    "pavescan_rdd2022",
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
-   "road_overlap": 0.6984,
-   "shadow_score": 0.923,
+   "road_overlap": 1.0,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.923,
-    "darkness": 0.107
+    "prob": 0.965,
+    "darkness": 0.185
    },
-   "manhole_score": 0.096,
+   "shadow_suspect": true,
+   "confidence_raw": 0.4187,
+   "manhole_score": 0.231,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.096,
-    "elongation": 0.178
+    "prob": 0.002,
+    "elongation": 0.437
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.2068,
+   "severity_score": 0.3244,
    "safety_priority": "monitor",
-   "recommended_action": "Log and monitor at next scheduled inspection",
-   "original_safety_priority": "routine",
-   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
    "deterioration_risk": {
     "risk_level": "stable",
     "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.792508143333336,
    "lon": -79.3686308,
    "n_sightings": 6,
@@ -42040,7 +42045,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.944,
+   "shadow_score": 0.995,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.944,
@@ -42066,6 +42071,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.792462570000005,
    "lon": -79.3686096,
    "n_sightings": 2,
@@ -42097,7 +42103,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.995,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.995,
@@ -42105,7 +42111,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6792,
-   "manhole_score": 0.003,
+   "manhole_score": 0.009,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -42230,7 +42236,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6128,
-   "manhole_score": 0.006,
+   "manhole_score": 0.017,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.006,
@@ -42271,34 +42277,37 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.2319,
+   "confidence": 0.1949,
    "bbox": [
-    392.7434,
-    786.9609,
-    938.2517,
-    1040.9507
+    363.3608,
+    853.7731,
+    749.0712,
+    1045.6776
    ],
    "mask": null,
-   "area_pixels": 138553,
+   "area_pixels": 74019,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.9889,
-   "shadow_score": 0.0,
+   "road_overlap": 1.0,
+   "shadow_score": 0.998,
    "shadow_signals": {
-    "darkness": 0.045,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.998,
+    "darkness": 0.105
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.3897,
    "manhole_score": 0.008,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.008,
-    "elongation": 0.495
+    "prob": 0.004,
+    "elongation": 0.428
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.5751,
+   "severity_score": 0.318,
    "safety_priority": "monitor",
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
@@ -42351,7 +42360,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5006,
-   "manhole_score": 0.004,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -42392,34 +42401,38 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.1942,
+   "confidence": 0.1477,
    "bbox": [
-    650.4566,
-    916.0078,
-    952.8129,
-    979.0745
+    1632.2439,
+    1029.1016,
+    1805.886,
+    1121.0371
    ],
    "mask": null,
-   "area_pixels": 19068,
+   "area_pixels": 15963,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.995,
    "shadow_signals": {
-    "darkness": 0.044,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.995,
+    "darkness": 0.243
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.2954,
    "manhole_score": 0.019,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.019,
-    "elongation": 0.289
+    "prob": 0.015,
+    "elongation": 0.458
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.1586,
+   "severity_score": 0.1492,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -42429,7 +42442,7 @@
     "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 1,
+   "cluster_id": 3,
    "lat": 43.79232585,
    "lon": -79.368576,
    "n_sightings": 3,
@@ -43003,41 +43016,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1571,
+   "confidence": 0.1434,
    "bbox": [
-    183.2017,
-    820.172,
-    830.0332,
-    1060.7618
+    1438.598,
+    992.8019,
+    1576.5804,
+    1105.2052
    ],
    "mask": null,
-   "area_pixels": 155621,
+   "area_pixels": 15509,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.9481,
-   "shadow_score": 0.0,
+   "road_overlap": 1.0,
+   "shadow_score": 0.997,
    "shadow_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.997,
+    "darkness": 0.218
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.2868,
+   "manhole_score": 0.003,
    "manhole_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.003,
+    "elongation": 0.781
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3484,
+   "severity_score": 0.1548,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.79177343133333,
    "lon": -79.36847084,
    "n_sightings": 2,
@@ -43069,7 +43088,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.989,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.989,
@@ -43176,11 +43195,11 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.931,
-   "shadow_score": 0.0,
+   "shadow_score": 0.992,
    "shadow_signals": {
     "reason": "close-up (out of scope)"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.013,
    "manhole_signals": {
     "reason": "close-up (out of scope)"
    },
@@ -43198,6 +43217,7 @@
     "estimated_escalation": "Months \u2014 seasonal cycles will worsen damage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.79168392133334,
    "lon": -79.36845152000001,
    "n_sightings": 3,
@@ -43386,42 +43406,45 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.173,
+   "confidence": 0.1431,
    "bbox": [
-    507.7146,
-    839.2413,
-    746.5022,
-    943.2452
+    174.3905,
+    839.7395,
+    744.021,
+    1067.8186
    ],
    "mask": null,
-   "area_pixels": 24834,
+   "area_pixels": 129920,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "road_overlap": 0.9065,
+   "shadow_score": 0.997,
    "shadow_signals": {
-    "darkness": 0.047,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.997,
+    "darkness": 0.143
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.2862,
    "manhole_score": 0.004,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.004,
-    "elongation": 0.343
+    "prob": 0.003,
+    "elongation": 0.396
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.1938,
+   "severity_score": 0.3519,
    "safety_priority": "monitor",
-   "recommended_action": "Log and monitor at next scheduled inspection",
-   "original_safety_priority": "routine",
-   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
    "deterioration_risk": {
-    "risk_level": "stable",
+    "risk_level": "slow",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+    "estimated_escalation": "6-18 months \u2014 gradual progression"
    },
    "cluster_id": 0,
    "lat": 43.79159017333333,
@@ -43458,7 +43481,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.973,
+   "shadow_score": 0.991,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.973,
@@ -43517,7 +43540,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.995,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.995,
@@ -43525,7 +43548,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5182,
-   "manhole_score": 0.004,
+   "manhole_score": 0.006,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -43642,7 +43665,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6933,
-   "manhole_score": 0.003,
+   "manhole_score": 0.007,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -43700,7 +43723,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4891,
-   "manhole_score": 0.003,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -43762,7 +43785,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4973,
-   "manhole_score": 0.002,
+   "manhole_score": 0.019,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -44201,7 +44224,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9402,
-   "shadow_score": 0.995,
+   "shadow_score": 0.998,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.995,
@@ -44209,7 +44232,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4702,
-   "manhole_score": 0.003,
+   "manhole_score": 0.03,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -44321,7 +44344,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9949,
-   "shadow_score": 0.989,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.989,
@@ -44329,7 +44352,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.507,
-   "manhole_score": 0.004,
+   "manhole_score": 0.006,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -44442,7 +44465,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4769,
-   "manhole_score": 0.006,
+   "manhole_score": 0.01,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.006,
@@ -44557,7 +44580,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5468,
-   "manhole_score": 0.001,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.001,
@@ -44830,7 +44853,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.9983,
-   "shadow_score": 0.0,
+   "shadow_score": 0.978,
    "shadow_signals": {
     "darkness": 0.026,
     "reason": "not darker than surround"
@@ -44854,6 +44877,7 @@
     "estimated_escalation": "6-18 months \u2014 gradual progression"
    },
    "cluster_id": 1,
+   "shadow_suspect": true,
    "lat": 43.79067903933333,
    "lon": -79.3682178,
    "n_sightings": 3,
@@ -44942,7 +44966,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.7061,
-   "shadow_score": 0.992,
+   "shadow_score": 0.996,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.992,
@@ -44950,7 +44974,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.327,
-   "manhole_score": 0.003,
+   "manhole_score": 0.007,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -45113,7 +45137,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5706,
-   "manhole_score": 0.003,
+   "manhole_score": 0.004,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -45164,7 +45188,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.7264,
-   "shadow_score": 0.991,
+   "shadow_score": 0.992,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.991,
@@ -45285,7 +45309,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.3408,
-   "manhole_score": 0.004,
+   "manhole_score": 0.007,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -45335,7 +45359,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.975,
+   "shadow_score": 0.989,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.975,
@@ -45343,7 +45367,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2434,
-   "manhole_score": 0.005,
+   "manhole_score": 0.011,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.005,
@@ -45441,12 +45465,12 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.98,
    "shadow_signals": {
     "darkness": 0.038,
     "reason": "not darker than surround"
    },
-   "manhole_score": 0.025,
+   "manhole_score": 0.048,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.025,
@@ -45466,6 +45490,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.790306636000004,
    "lon": -79.36811956000001,
    "n_sightings": 3,
@@ -45663,7 +45688,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.645,
    "shadow_signals": {
     "darkness": 0.022,
     "reason": "not darker than surround"
@@ -46060,7 +46085,7 @@
     "prob": 0.828,
     "darkness": 0.17
    },
-   "manhole_score": 0.002,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -46110,7 +46135,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9619,
-   "shadow_score": 0.356,
+   "shadow_score": 0.929,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.356,
@@ -46153,36 +46178,37 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.4041,
+   "confidence": 0.214,
    "bbox": [
-    913.6214,
-    928.3121,
-    975.6569,
-    1006.0719
+    1324.9885,
+    1002.3888,
+    1398.9954,
+    1094.4984
    ],
    "mask": null,
-   "area_pixels": 4823,
+   "area_pixels": 6816,
    "models_agreeing": [
-    "pavescan_rdd2022",
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.245,
+   "road_overlap": 0.6999,
+   "shadow_score": 0.993,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.245,
-    "darkness": 0.149
+    "prob": 0.993,
+    "darkness": 0.164
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.4279,
    "manhole_score": 0.002,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.002,
-    "elongation": 0.776
+    "prob": 0.001,
+    "elongation": 0.78
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.253,
+   "severity_score": 0.1977,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -46192,7 +46218,7 @@
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.74362272933334,
    "lon": -79.304756,
    "n_sightings": 2,
@@ -46285,7 +46311,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6807,
-   "manhole_score": 0.0,
+   "manhole_score": 0.047,
    "manhole_signals": {
     "elongation": 0.065,
     "reason": "sliver (crack/band)"
@@ -46389,7 +46415,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.9921,
-   "shadow_score": 0.695,
+   "shadow_score": 0.932,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.695,
@@ -46917,35 +46943,38 @@
   },
   {
    "class_name": "Pothole",
-   "confidence": 0.1662,
+   "confidence": 0.0635,
    "bbox": [
-    1652.7562,
-    853.0244,
-    1745.174,
-    890.0159
+    1530.2238,
+    1038.8646,
+    1712.9823,
+    1089.745
    ],
    "mask": null,
-   "area_pixels": 3418,
+   "area_pixels": 9298,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.344,
+   "road_overlap": 0.7568,
+   "shadow_score": 0.976,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.344,
-    "darkness": 0.289
+    "prob": 0.976,
+    "darkness": 0.156
    },
-   "manhole_score": 0.775,
+   "shadow_suspect": true,
+   "confidence_raw": 0.2539,
+   "manhole_score": 0.957,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.775,
-    "elongation": 0.275
+    "prob": 0.957,
+    "elongation": 0.223
    },
+   "manhole_suspect": true,
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.184,
+   "severity_score": 0.1996,
    "safety_priority": "critical",
    "recommended_action": "Emergency repair: pothole poses immediate danger to all road users",
    "original_safety_priority": "critical",
@@ -46956,10 +46985,10 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
-   "lat": 43.74352505866666,
-   "lon": -79.30339232,
+   "lat": 43.74353808266666,
+   "lon": -79.303368,
    "n_sightings": 2,
-   "best_frame": "f00465.jpg",
+   "best_frame": "f00466.jpg",
    "members": [
     {
      "frame": "f00465.jpg",
@@ -46987,7 +47016,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.262,
+   "shadow_score": 0.316,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.262,
@@ -47043,7 +47072,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.99,
    "shadow_signals": {
     "darkness": 0.041,
     "reason": "not darker than surround"
@@ -47068,6 +47097,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.74360677466667,
    "lon": -79.3030172,
    "n_sightings": 2,
@@ -47498,34 +47528,37 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.3033,
+   "confidence": 0.3026,
    "bbox": [
-    0.0,
-    943.238,
-    1075.8156,
-    1025.3027
+    1164.3926,
+    864.0283,
+    1831.5854,
+    1080.8809
    ],
    "mask": null,
-   "area_pixels": 88286,
+   "area_pixels": 144682,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.872,
+   "road_overlap": 0.9536,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.872,
-    "darkness": 0.133
+    "prob": 0.999,
+    "darkness": 0.141
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.6052,
+   "manhole_score": 0.009,
    "manhole_signals": {
-    "elongation": 0.099,
-    "reason": "sliver (crack/band)"
+    "judge": "cnn",
+    "prob": 0.009,
+    "elongation": 0.276
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3943,
+   "severity_score": 0.4688,
    "safety_priority": "monitor",
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
@@ -47535,11 +47568,11 @@
     "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
     "estimated_escalation": "6-18 months \u2014 gradual progression"
    },
-   "cluster_id": 1,
-   "lat": 43.74374674866667,
+   "cluster_id": 0,
+   "lat": 43.74376139466667,
    "lon": -79.302406,
    "n_sightings": 3,
-   "best_frame": "f00481.jpg",
+   "best_frame": "f00482.jpg",
    "members": [
     {
      "frame": "f00481.jpg",
@@ -47831,12 +47864,12 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.897,
    "shadow_signals": {
     "darkness": 0.036,
     "reason": "not darker than surround"
    },
-   "manhole_score": 0.216,
+   "manhole_score": 0.274,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.216,
@@ -47877,34 +47910,37 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.2359,
+   "confidence": 0.2139,
    "bbox": [
-    673.9336,
-    857.7454,
-    864.0471,
-    1005.5284
+    1250.5605,
+    858.2751,
+    1503.7422,
+    1086.9823
    ],
    "mask": null,
-   "area_pixels": 28095,
+   "area_pixels": 57904,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "road_overlap": 0.9083,
+   "shadow_score": 1.0,
    "shadow_signals": {
-    "darkness": 0.033,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 1.0,
+    "darkness": 0.206
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.4279,
    "manhole_score": 0.024,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.024,
-    "elongation": 0.754
+    "prob": 0.009,
+    "elongation": 0.892
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3047,
+   "severity_score": 0.4023,
    "safety_priority": "monitor",
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
@@ -47914,7 +47950,7 @@
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.74395117666667,
    "lon": -79.30145976,
    "n_sightings": 3,
@@ -48255,7 +48291,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.915,
+   "shadow_score": 0.927,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.915,
@@ -48311,7 +48347,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.941,
+   "shadow_score": 0.99,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.941,
@@ -48337,6 +48373,7 @@
     "estimated_escalation": "6-18 months \u2014 gradual progression"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.74429362200001,
    "lon": -79.29963604,
    "n_sightings": 4,
@@ -48430,12 +48467,12 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.922,
    "shadow_signals": {
     "darkness": -0.004,
     "reason": "not darker than surround"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.139,
    "manhole_signals": {
     "elongation": 0.062,
     "reason": "sliver (crack/band)"
@@ -48489,7 +48526,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.7942,
-   "shadow_score": 0.998,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.998,
@@ -48497,7 +48534,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6409,
-   "manhole_score": 0.0,
+   "manhole_score": 0.022,
    "manhole_signals": {
     "elongation": 0.098,
     "reason": "sliver (crack/band)"
@@ -48646,35 +48683,38 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.3477,
+   "confidence": 0.2921,
    "bbox": [
-    943.6458,
-    850.9945,
-    1301.6052,
-    1015.5399
+    1184.0103,
+    823.1029,
+    1406.6519,
+    1076.1785
    ],
    "mask": null,
-   "area_pixels": 58900,
+   "area_pixels": 56345,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.929,
+   "road_overlap": 0.9471,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.929,
-    "darkness": 0.092
+    "prob": 0.999,
+    "darkness": 0.177
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.5842,
    "manhole_score": 0.033,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.033,
-    "elongation": 0.461
+    "prob": 0.01,
+    "elongation": 0.867
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.4052,
+   "severity_score": 0.3684,
    "safety_priority": "monitor",
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
@@ -48685,10 +48725,10 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
-   "lat": 43.74457780066667,
-   "lon": -79.298409,
+   "lat": 43.744589844000004,
+   "lon": -79.29840228,
    "n_sightings": 2,
-   "best_frame": "f00547.jpg",
+   "best_frame": "f00548.jpg",
    "members": [
     {
      "frame": "f00547.jpg",
@@ -48715,7 +48755,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9657,
-   "shadow_score": 0.66,
+   "shadow_score": 0.948,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.66,
@@ -49031,34 +49071,38 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.182,
+   "confidence": 0.1583,
    "bbox": [
-    481.2179,
-    836.635,
-    1052.2067,
-    874.4907
+    1641.3638,
+    911.7921,
+    1965.7375,
+    967.3576
    ],
    "mask": null,
-   "area_pixels": 21615,
+   "area_pixels": 18024,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.883,
+   "road_overlap": 0.7558,
+   "shadow_score": 0.993,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.883,
-    "darkness": 0.06
+    "prob": 0.993,
+    "darkness": 0.101
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.3167,
+   "manhole_score": 0.003,
    "manhole_signals": {
-    "elongation": 0.035,
-    "reason": "sliver (crack/band)"
+    "judge": "cnn",
+    "prob": 0.003,
+    "elongation": 0.124
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.1447,
+   "severity_score": 0.146,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -49069,10 +49113,10 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 1,
-   "lat": 43.765893549999994,
+   "lat": 43.76587923533334,
    "lon": -79.280983,
    "n_sightings": 3,
-   "best_frame": "f00555.jpg",
+   "best_frame": "f00556.jpg",
    "members": [
     {
      "frame": "f00555.jpg",
@@ -49373,7 +49417,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.8196,
-   "shadow_score": 0.999,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.999,
@@ -49381,7 +49425,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.2755,
-   "manhole_score": 0.004,
+   "manhole_score": 0.008,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.004,
@@ -49577,46 +49621,51 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.2917,
+   "confidence": 0.2319,
    "bbox": [
-    1874.5265,
-    749.2733,
-    2556.6621,
-    1070.1449
+    1443.2314,
+    849.5112,
+    1582.541,
+    966.7485
    ],
    "mask": null,
-   "area_pixels": 218877,
+   "area_pixels": 16332,
    "models_agreeing": [
-    "pavescan_rdd2022",
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
-   "road_overlap": 0.7523,
-   "shadow_score": 0.0,
+   "road_overlap": 0.7115,
+   "shadow_score": 0.998,
    "shadow_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.997,
+    "darkness": 0.193
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.4638,
+   "manhole_score": 0.008,
    "manhole_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.006,
+    "elongation": 0.767
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.5789,
+   "severity_score": 0.2354,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
-   "lat": 43.76603677866667,
+   "lat": 43.766005859333326,
    "lon": -79.280228,
    "n_sightings": 3,
-   "best_frame": "f00568.jpg",
+   "best_frame": "f00566.jpg",
    "members": [
     {
      "frame": "f00566.jpg",
@@ -49733,41 +49782,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1558,
+   "confidence": 0.1208,
    "bbox": [
-    1914.0553,
-    776.5785,
-    2556.6216,
-    1055.7058
+    1384.4113,
+    749.2001,
+    1688.0511,
+    967.6968
    ],
    "mask": null,
-   "area_pixels": 179357,
+   "area_pixels": 66344,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.8466,
-   "shadow_score": 0.0,
+   "road_overlap": 0.8415,
+   "shadow_score": 0.998,
    "shadow_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.998,
+    "darkness": 0.224
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.2417,
+   "manhole_score": 0.005,
    "manhole_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.005,
+    "elongation": 0.672
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3989,
+   "severity_score": 0.2843,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 1,
+   "cluster_id": 0,
    "lat": 43.76605305733333,
    "lon": -79.28011312,
    "n_sightings": 2,
@@ -49887,41 +49942,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.3588,
+   "confidence": 0.2235,
    "bbox": [
-    1865.6899,
-    750.3849,
-    2553.9146,
-    1045.4117
+    1318.4772,
+    659.5181,
+    1678.7545,
+    960.8531
    ],
-   "mask": null,
-   "area_pixels": 203044,
+   "area_pixels": 4919,
    "models_agreeing": [
+    "pavescan_crack_seg_v2",
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.8384,
-   "shadow_score": 0.0,
+   "road_overlap": 0.8503,
+   "shadow_score": 0.999,
    "shadow_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.999,
+    "darkness": 0.183
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.447,
+   "manhole_score": 0.004,
    "manhole_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.004,
+    "elongation": 0.857
    },
-   "width_pixels": 0.0,
-   "aspect_ratio": 1.0,
+   "width_pixels": 26.4896,
+   "aspect_ratio": 9.0794,
    "severity": "high",
-   "severity_score": 0.7607,
+   "severity_score": 0.2102,
    "safety_priority": "urgent",
-   "recommended_action": "Priority repair: significant defect requiring prompt maintenance",
-   "original_safety_priority": "urgent",
-   "original_recommended_action": "Priority repair: significant defect requiring prompt maintenance",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "moderate",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "Months \u2014 seasonal cycles will worsen damage"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 1,
+   "cluster_id": 0,
    "lat": 43.76608073333333,
    "lon": -79.279869,
    "n_sightings": 2,
@@ -50211,7 +50272,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.99,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.99,
@@ -50219,7 +50280,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.3603,
-   "manhole_score": 0.0,
+   "manhole_score": 0.003,
    "manhole_signals": {
     "elongation": 0.112,
     "reason": "sliver (crack/band)"
@@ -50255,45 +50316,48 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.3661,
+   "confidence": 0.1984,
    "bbox": [
-    2054.7612,
-    813.7927,
-    2557.3638,
-    1075.8948
+    1181.8728,
+    789.735,
+    1251.0002,
+    945.9242
    ],
    "mask": null,
-   "area_pixels": 131733,
+   "area_pixels": 10796,
    "models_agreeing": [
     "pavescan_rdd2022",
     "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 0.8183,
-   "shadow_score": 0.0,
+   "road_overlap": 0.8043,
+   "shadow_score": 0.999,
    "shadow_signals": {
-    "darkness": 0.047,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.999,
+    "darkness": 0.199
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.3968,
    "manhole_score": 0.008,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.008,
-    "elongation": 0.431
+    "prob": 0.002,
+    "elongation": 0.393
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "high",
-   "severity_score": 0.7072,
+   "severity_score": 0.1537,
    "safety_priority": "urgent",
-   "recommended_action": "Priority repair: significant defect requiring prompt maintenance",
-   "original_safety_priority": "urgent",
-   "original_recommended_action": "Priority repair: significant defect requiring prompt maintenance",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "moderate",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "Months \u2014 seasonal cycles will worsen damage"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 3,
+   "cluster_id": 2,
    "lat": 43.76616537133333,
    "lon": -79.27950215999999,
    "n_sightings": 3,
@@ -50380,11 +50444,11 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.996,
    "shadow_signals": {
     "reason": "close-up (out of scope)"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.006,
    "manhole_signals": {
     "reason": "close-up (out of scope)"
    },
@@ -50402,6 +50466,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.76617839,
    "lon": -79.2794388,
    "n_sightings": 2,
@@ -50419,44 +50484,46 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.2084,
+   "confidence": 0.1275,
    "bbox": [
-    1432.6836,
-    870.2563,
-    2501.637,
-    942.762
+    663.2438,
+    886.2478,
+    1296.1881,
+    947.4897
    ],
    "mask": null,
-   "area_pixels": 77505,
+   "area_pixels": 38762,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.9745,
-   "shadow_score": 0.849,
+   "road_overlap": 0.4278,
+   "shadow_score": 0.992,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.849,
-    "darkness": 0.07
+    "prob": 0.992,
+    "darkness": 0.215
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.2549,
    "manhole_score": 0.0,
    "manhole_signals": {
-    "elongation": 0.039,
+    "elongation": 0.053,
     "reason": "sliver (crack/band)"
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.4104,
+   "severity_score": 0.2034,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.766193036000004,
    "lon": -79.27936752,
    "n_sightings": 2,
@@ -50630,45 +50697,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1631,
+   "confidence": 0.1443,
    "bbox": [
-    245.6168,
-    661.7603,
-    762.8087,
-    911.7893
+    1606.512,
+    875.2158,
+    1739.9343,
+    969.1046
    ],
    "mask": null,
-   "area_pixels": 129313,
+   "area_pixels": 12526,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.9997,
-   "shadow_score": 0.83,
+   "road_overlap": 0.7053,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.83,
-    "darkness": 0.252
+    "prob": 0.997,
+    "darkness": 0.199
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.2886,
    "manhole_score": 0.009,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.009,
-    "elongation": 0.153
+    "prob": 0.006,
+    "elongation": 0.674
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3253,
+   "severity_score": 0.1469,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.766232092,
    "lon": -79.27917672,
    "n_sightings": 2,
@@ -50752,7 +50821,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.8195,
-   "shadow_score": 0.997,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.997,
@@ -50760,7 +50829,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6298,
-   "manhole_score": 0.005,
+   "manhole_score": 0.012,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.005,
@@ -50850,38 +50919,42 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.4331,
+   "confidence": 0.3532,
    "bbox": [
-    1308.7617,
-    679.157,
-    1406.522,
-    770.4319
+    1461.3123,
+    810.467,
+    1672.3113,
+    965.6185
    ],
    "mask": null,
-   "area_pixels": 8923,
+   "area_pixels": 32736,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "road_overlap": 0.8067,
+   "shadow_score": 1.0,
    "shadow_signals": {
-    "darkness": 0.035,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.998,
+    "darkness": 0.222
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.7064,
    "manhole_score": 0.032,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.032,
-    "elongation": 0.919
+    "prob": 0.006,
+    "elongation": 0.7
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.2967,
+   "severity_score": 0.4327,
    "safety_priority": "monitor",
-   "recommended_action": "Log and monitor at next scheduled inspection",
-   "original_safety_priority": "routine",
-   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
    "deterioration_risk": {
     "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
@@ -50986,7 +51059,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.8999,
-   "shadow_score": 0.996,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.996,
@@ -50994,7 +51067,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5823,
-   "manhole_score": 0.003,
+   "manhole_score": 0.014,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -51090,35 +51163,38 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.3746,
+   "confidence": 0.3744,
    "bbox": [
-    1312.5297,
-    774.3792,
-    1427.0858,
-    901.1555
+    1377.7485,
+    839.6364,
+    1498.103,
+    956.9672
    ],
    "mask": null,
-   "area_pixels": 14523,
+   "area_pixels": 14121,
    "models_agreeing": [
-    "pavescan_rdd2022"
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.867,
+   "road_overlap": 0.7436,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.867,
-    "darkness": 0.141
+    "prob": 0.998,
+    "darkness": 0.211
    },
-   "manhole_score": 0.002,
+   "shadow_suspect": true,
+   "confidence_raw": 0.7487,
+   "manhole_score": 0.009,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.002,
-    "elongation": 0.731
+    "prob": 0.003,
+    "elongation": 0.961
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3287,
+   "severity_score": 0.3264,
    "safety_priority": "monitor",
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
@@ -51129,10 +51205,10 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 1,
-   "lat": 43.76638770066667,
+   "lat": 43.76639811666667,
    "lon": -79.278526,
    "n_sightings": 11,
-   "best_frame": "f00595.jpg",
+   "best_frame": "f00596.jpg",
    "members": [
     {
      "frame": "f00593.jpg",
@@ -51255,7 +51331,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.7857,
-   "shadow_score": 0.998,
+   "shadow_score": 0.999,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.998,
@@ -51263,7 +51339,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4541,
-   "manhole_score": 0.002,
+   "manhole_score": 0.005,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -51409,45 +51485,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.2585,
+   "confidence": 0.2232,
    "bbox": [
-    1033.9459,
-    701.2042,
-    1076.6244,
-    788.081
+    1766.2422,
+    841.7358,
+    2084.6885,
+    991.6372
    ],
    "mask": null,
-   "area_pixels": 3707,
+   "area_pixels": 47735,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.896,
+   "road_overlap": 0.838,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
-    "prob": 0.896,
-    "darkness": 0.12
+    "prob": 1.0,
+    "darkness": 0.194
    },
-   "manhole_score": 0.01,
+   "shadow_suspect": true,
+   "confidence_raw": 0.4465,
+   "manhole_score": 0.104,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.01,
-    "elongation": 0.423
+    "prob": 0.031,
+    "elongation": 0.421
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.2002,
+   "severity_score": 0.3733,
    "safety_priority": "monitor",
-   "recommended_action": "Log and monitor at next scheduled inspection",
-   "original_safety_priority": "routine",
-   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
    "deterioration_risk": {
     "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.766461592,
    "lon": -79.27801112,
    "n_sightings": 3,
@@ -51539,7 +51617,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6351,
-   "manhole_score": 0.002,
+   "manhole_score": 0.059,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -51657,7 +51735,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5529,
-   "manhole_score": 0.001,
+   "manhole_score": 0.004,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.001,
@@ -51755,13 +51833,13 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.9,
+   "shadow_score": 0.995,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.9,
     "darkness": 0.124
    },
-   "manhole_score": 0.026,
+   "manhole_score": 0.032,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.026,
@@ -51781,6 +51859,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.766529950666666,
    "lon": -79.2777524,
    "n_sightings": 4,
@@ -51819,7 +51898,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9979,
-   "shadow_score": 0.978,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.978,
@@ -51827,7 +51906,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.307,
-   "manhole_score": 0.003,
+   "manhole_score": 0.078,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -52150,7 +52229,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.8624,
-   "shadow_score": 0.999,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.999,
@@ -52158,7 +52237,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.7265,
-   "manhole_score": 0.002,
+   "manhole_score": 0.003,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -52220,12 +52299,12 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9218,
-   "shadow_score": 0.0,
+   "shadow_score": 0.923,
    "shadow_signals": {
     "darkness": -0.039,
     "reason": "not darker than surround"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.701,
    "manhole_signals": {
     "elongation": 0.114,
     "reason": "sliver (crack/band)"
@@ -52867,7 +52946,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.996,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.996,
@@ -52875,7 +52954,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.3727,
-   "manhole_score": 0.002,
+   "manhole_score": 0.037,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -52983,11 +53062,11 @@
     "pavescan_crack_seg_v2"
    ],
    "road_overlap": 0.6171,
-   "shadow_score": 0.0,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "reason": "close-up (out of scope)"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.037,
    "manhole_signals": {
     "reason": "close-up (out of scope)"
    },
@@ -53005,6 +53084,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.766771481999996,
    "lon": -79.27644028,
    "n_sightings": 2,
@@ -53035,12 +53115,12 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "darkness": 0.035,
     "reason": "not darker than surround"
    },
-   "manhole_score": 0.003,
+   "manhole_score": 0.004,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -53060,6 +53140,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 0,
+   "shadow_suspect": true,
    "lat": 43.766771481999996,
    "lon": -79.27644028,
    "n_sightings": 2,
@@ -53361,7 +53442,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9201,
-   "shadow_score": 0.999,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.999,
@@ -53369,7 +53450,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.3778,
-   "manhole_score": 0.002,
+   "manhole_score": 0.073,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -53484,7 +53565,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.5984,
-   "manhole_score": 0.003,
+   "manhole_score": 0.03,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -53605,7 +53686,7 @@
     "pavescan_rdd2022_v2"
    ],
    "road_overlap": 0.8695,
-   "shadow_score": 0.996,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.996,
@@ -53613,7 +53694,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4139,
-   "manhole_score": 0.003,
+   "manhole_score": 0.052,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -53829,7 +53910,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.9397,
-   "shadow_score": 0.997,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.997,
@@ -53837,7 +53918,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4352,
-   "manhole_score": 0.005,
+   "manhole_score": 0.064,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.005,
@@ -54157,7 +54238,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.998,
    "shadow_signals": {
     "darkness": 0.049,
     "reason": "not darker than surround"
@@ -54182,6 +54263,7 @@
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
    "cluster_id": 1,
+   "shadow_suspect": true,
    "lat": 43.766948242000005,
    "lon": -79.27558148,
    "n_sightings": 2,
@@ -54908,7 +54990,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.8703,
-   "shadow_score": 0.998,
+   "shadow_score": 1.0,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.998,
@@ -54916,7 +54998,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6062,
-   "manhole_score": 0.002,
+   "manhole_score": 0.035,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.002,
@@ -54973,33 +55055,36 @@
   },
   {
    "class_name": "Transverse_Crack",
-   "confidence": 0.1955,
+   "confidence": 0.1444,
    "bbox": [
-    931.2191,
-    782.5319,
-    1637.4464,
-    848.3401
+    958.2166,
+    790.9935,
+    1383.1277,
+    834.2255
    ],
    "mask": null,
-   "area_pixels": 46475,
+   "area_pixels": 18369,
    "models_agreeing": [
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "shadow_score": 0.975,
    "shadow_signals": {
-    "darkness": 0.05,
-    "reason": "not darker than surround"
+    "judge": "cnn",
+    "prob": 0.975,
+    "darkness": 0.081
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.2888,
    "manhole_score": 0.0,
    "manhole_signals": {
-    "elongation": 0.062,
+    "elongation": 0.069,
     "reason": "sliver (crack/band)"
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "low",
-   "severity_score": 0.2181,
+   "severity_score": 0.147,
    "safety_priority": "routine",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -55857,7 +55942,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.6219,
-   "manhole_score": 0.003,
+   "manhole_score": 0.006,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.003,
@@ -56175,7 +56260,7 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 1.0,
-   "shadow_score": 0.614,
+   "shadow_score": 0.699,
    "shadow_signals": {
     "judge": "cnn",
     "prob": 0.614,
@@ -56240,7 +56325,7 @@
    },
    "shadow_suspect": true,
    "confidence_raw": 0.4882,
-   "manhole_score": 0.001,
+   "manhole_score": 0.007,
    "manhole_signals": {
     "judge": "cnn",
     "prob": 0.001,
@@ -56500,11 +56585,11 @@
     "pavescan_rdd2022"
    ],
    "road_overlap": 0.6765,
-   "shadow_score": 0.0,
+   "shadow_score": 0.997,
    "shadow_signals": {
     "reason": "close-up (out of scope)"
    },
-   "manhole_score": 0.0,
+   "manhole_score": 0.002,
    "manhole_signals": {
     "reason": "close-up (out of scope)"
    },
@@ -56522,6 +56607,7 @@
     "estimated_escalation": "6-18 months \u2014 gradual progression"
    },
    "cluster_id": 1,
+   "shadow_suspect": true,
    "lat": 43.76747201199999,
    "lon": -79.27302368000001,
    "n_sightings": 3,
@@ -56543,34 +56629,37 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1851,
+   "confidence": 0.1656,
    "bbox": [
-    685.9734,
-    736.8235,
-    863.6672,
-    879.6545
+    1737.9387,
+    880.1191,
+    1978.554,
+    1010.1633
    ],
    "mask": null,
-   "area_pixels": 25380,
+   "area_pixels": 31290,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 0.7912,
-   "shadow_score": 0.0,
+   "road_overlap": 0.6137,
+   "shadow_score": 0.999,
    "shadow_signals": {
-    "darkness": 0.691,
-    "reason": "crack-dark (beyond shadow dimming)"
+    "judge": "cnn",
+    "prob": 0.996,
+    "darkness": 0.239
    },
+   "shadow_suspect": true,
+   "confidence_raw": 0.3312,
    "manhole_score": 0.015,
    "manhole_signals": {
     "judge": "cnn",
-    "prob": 0.015,
-    "elongation": 0.616
+    "prob": 0.001,
+    "elongation": 0.433
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.208,
+   "severity_score": 0.226,
    "safety_priority": "monitor",
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
@@ -56580,7 +56669,7 @@
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.767482427999994,
    "lon": -79.27296992000001,
    "n_sightings": 5,
@@ -56610,41 +56699,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.1871,
+   "confidence": 0.0972,
    "bbox": [
-    1592.9729,
-    748.6597,
-    2175.0852,
-    1022.3611
+    1074.2803,
+    757.8383,
+    1135.2397,
+    936.8121
    ],
    "mask": null,
-   "area_pixels": 159324,
+   "area_pixels": 10910,
    "models_agreeing": [
-    "pavescan_rdd2022_v2"
+    "pavescan_rdd2022"
    ],
-   "road_overlap": 0.7861,
-   "shadow_score": 0.0,
+   "road_overlap": 0.8603,
+   "shadow_score": 0.999,
    "shadow_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.999,
+    "darkness": 0.18
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.1943,
+   "manhole_score": 0.001,
    "manhole_signals": {
-    "reason": "close-up (out of scope)"
+    "judge": "cnn",
+    "prob": 0.001,
+    "elongation": 0.289
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3517,
+   "severity_score": 0.1426,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
-    "risk_level": "slow",
+    "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.76750586399999,
    "lon": -79.27284896,
    "n_sightings": 2,
@@ -56874,41 +56969,47 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.4718,
+   "confidence": 0.2469,
    "bbox": [
-    722.2537,
-    666.9685,
-    899.5015,
-    776.0198
+    1082.5217,
+    828.6597,
+    1146.3381,
+    940.2397
    ],
    "mask": null,
-   "area_pixels": 19329,
+   "area_pixels": 7120,
    "models_agreeing": [
     "pavescan_rdd2022"
    ],
-   "road_overlap": 1.0,
-   "shadow_score": 0.0,
+   "road_overlap": 0.7477,
+   "shadow_score": 0.999,
    "shadow_signals": {
-    "reason": "no dark core"
+    "judge": "cnn",
+    "prob": 0.999,
+    "darkness": 0.176
    },
-   "manhole_score": 0.0,
+   "shadow_suspect": true,
+   "confidence_raw": 0.4938,
+   "manhole_score": 0.006,
    "manhole_signals": {
-    "reason": "no dark core"
+    "judge": "cnn",
+    "prob": 0.001,
+    "elongation": 0.523
    },
    "width_pixels": 0.0,
    "aspect_ratio": 1.0,
    "severity": "medium",
-   "severity_score": 0.3297,
+   "severity_score": 0.1989,
    "safety_priority": "monitor",
-   "recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "original_safety_priority": "monitor",
-   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
    "deterioration_risk": {
     "risk_level": "stable",
     "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
     "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
    },
-   "cluster_id": 0,
+   "cluster_id": 1,
    "lat": 43.76756184999999,
    "lon": -79.272583,
    "n_sightings": 4,
