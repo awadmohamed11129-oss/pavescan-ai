@@ -203,8 +203,8 @@ if active and _results_mtime(active) is not None:
     m4.metric("Frames analyzed", len(frames))
     m5.metric("Distance", f"{dist_m / 1000:.1f} km")
     st.caption(
-        "Defect positions come from the drive's GPS track. Map and Report "
-        "integration for scans lands in the next phase."
+        "Defect positions come from the drive's GPS track. Open the Map for the "
+        "route and the Report for per-segment PCI."
     )
 
     f1, f2 = st.columns(2)
