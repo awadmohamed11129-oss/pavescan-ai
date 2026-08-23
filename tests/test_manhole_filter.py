@@ -183,3 +183,49 @@ def test_report_excludes_manhole_suspects_from_pci():
     pci_real_only, _, _ = compute_pci_score([real])
     assert pci_filtered == pci_real_only
     assert pci_with_suspect < pci_real_only  # the suspect was inflating deducts
+
+
+def test_judge_actually_loads_when_weights_are_present(monkeypatch):
+    """The suite must fail if the shipped judge stops loading.
+
+    Without this, every test here passes identically whether the judge works
+    or has silently become a no-op — which is exactly how a broken weights
+    file would reach production: flagging just stops, covers go back to
+    counting as damage, and nothing raises.
+    """
+    monkeypatch.setattr(manhole_filter, "_judge_cache", [])
+    if not manhole_filter.MANHOLE_JUDGE_PATH.exists():
+        pytest.skip("judge weights not present in this checkout")
+    assert manhole_filter.judge_status() == "ready"
+
+
+def test_unloadable_judge_is_reported_not_swallowed(tmp_path, monkeypatch):
+    """Failing open is correct; failing open SILENTLY is not."""
+    corrupt = tmp_path / "manhole_judge.pt"
+    corrupt.write_bytes(b"not a torchscript archive")
+    monkeypatch.setattr(manhole_filter, "MANHOLE_JUDGE_PATH", corrupt)
+    monkeypatch.setattr(manhole_filter, "_judge_cache", [])
+
+    with pytest.warns(RuntimeWarning, match="failed to load"):
+        assert manhole_filter._load_judge() is None
+    assert manhole_filter.judge_status() == "unloadable"
+
+
+def test_absent_judge_is_distinguishable_from_a_broken_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(manhole_filter, "MANHOLE_JUDGE_PATH", tmp_path / "missing.pt")
+    monkeypatch.setattr(manhole_filter, "_judge_cache", [])
+    assert manhole_filter.judge_status() == "absent"
+
+
+def test_manhole_crop_is_wide_and_default_stays_square():
+    """The wide crop must keep its declared shape, and the INSTALLED weights
+    were trained square — the CNN accepts either, so a mismatch would fail
+    silently with plausible-looking scores."""
+    crop = manhole_filter.crop_for_manhole_judge(_asphalt(), MANHOLE_BBOX)
+    assert crop.shape == (
+        manhole_filter.MANHOLE_CROP_H,
+        manhole_filter.MANHOLE_CROP_W,
+        3,
+    )
+    assert manhole_filter.MANHOLE_CROP_W > manhole_filter.MANHOLE_CROP_H
+    assert manhole_filter.MANHOLE_JUDGE_CROP == "square"

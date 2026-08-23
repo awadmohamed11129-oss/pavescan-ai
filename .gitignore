@@ -12,6 +12,9 @@ models/*.onnx
 # Judge classifiers are tiny (~140 KB) and versioned with the code
 !models/shadow_judge.pt
 !models/manhole_judge.pt
+# Per-experiment judge weights (scripts/sweep_manhole_experiment.py). Byproducts,
+# reproducible from their seeds; models/*.pt above does not match a subdirectory.
+models/exp/
 
 # Python
 __pycache__/

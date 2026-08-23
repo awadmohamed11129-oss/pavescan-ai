@@ -14,6 +14,22 @@ from src.mission import haversine
 
 DEFAULT_MERGE_RADIUS_M = 2.5
 
+# Judge verdicts that describe the physical object, not one sighting of it.
+_SUSPECT_FLAGS = (
+    ("manhole_suspect", "manhole_score"),
+    ("shadow_suspect", "shadow_score"),
+)
+
+
+def _raw_confidence(det: dict) -> float:
+    """Detector confidence before any judge downgrade.
+
+    The shadow and manhole judges HALVE the confidence of a flagged sighting,
+    so ranking by the post-judge value systematically prefers the frame where
+    the judge stayed quiet.
+    """
+    return det.get("confidence_raw", det.get("confidence", 0.0))
+
 
 def dedup_detections(
     frame_records: list[dict], merge_radius_m: float = DEFAULT_MERGE_RADIUS_M
@@ -49,7 +65,7 @@ def dedup_detections(
 
     defects = []
     for indices in groups.values():
-        best = max(indices, key=lambda i: sightings[i][4].get("confidence", 0.0))
+        best = max(indices, key=lambda i: _raw_confidence(sightings[i][4]))
         best_file, _, best_lat, best_lon, best_det = sightings[best]
         worst_sev = max(
             (sightings[i][4].get("severity", "low") for i in indices),
@@ -59,9 +75,25 @@ def dedup_detections(
             (sightings[i][4].get("safety_priority", "routine") for i in indices),
             key=lambda p: PRIORITY_RANK.get(p, 0),
         )
+        # A utility cover (or a cast shadow) is a property of the object, not
+        # of the frame that happened to win the argmax. Aggregate the judge
+        # verdict across members exactly like severity and priority above:
+        # without this, a cover flagged in 2 of 3 sightings can surface
+        # unflagged and count toward PCI as damage.
+        judged = {}
+        for flag, score in _SUSPECT_FLAGS:
+            if any(sightings[i][4].get(flag) for i in indices):
+                judged[flag] = True
+            scores = [
+                sightings[i][4][score] for i in indices if score in sightings[i][4]
+            ]
+            if scores:
+                judged[score] = max(scores)
+
         defects.append(
             {
                 **best_det,
+                **judged,
                 "lat": best_lat,
                 "lon": best_lon,
                 "severity": worst_sev,

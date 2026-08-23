@@ -177,3 +177,52 @@ def test_located_sightings_still_merge_when_others_lack_gps():
     defects = dedup_detections(records)
     # the two located sightings merge; the GPS-less one stays on its own
     assert len(defects) == 2
+
+
+def test_manhole_flag_survives_the_confidence_downgrade():
+    """A cover flagged in some sightings must stay flagged after dedup.
+
+    The judges halve a flagged sighting's confidence, so the frame where the
+    judge stayed quiet keeps full confidence. Without aggregating the verdict
+    across members, that unflagged sighting represents the defect and the
+    cover counts toward PCI as damage.
+    """
+    quiet = _det(conf=0.6)  # judge said nothing here
+    flagged = _det(
+        conf=0.25, manhole_suspect=True, confidence_raw=0.5, manhole_score=0.86
+    )
+    also_flagged = _det(
+        conf=0.20, manhole_suspect=True, confidence_raw=0.4, manhole_score=0.83
+    )
+    records = [
+        _rec("f1.jpg", [quiet], 0.0),
+        _rec("f2.jpg", [flagged], 1.0),
+        _rec("f3.jpg", [also_flagged], 2.0),
+    ]
+
+    defects = dedup_detections(records, merge_radius_m=2.5)
+
+    assert len(defects) == 1
+    assert defects[0]["manhole_suspect"] is True
+    assert defects[0]["manhole_score"] == 0.86  # strongest evidence, not the winner's
+
+
+def test_best_frame_ranked_by_pre_downgrade_confidence():
+    """The representative sighting is the detector's most confident one.
+
+    Ranking on the halved value would systematically pick the frame where the
+    judge stayed quiet over a stronger detection that got downgraded.
+    """
+    weaker = _det(conf=0.45)
+    stronger_but_flagged = _det(
+        conf=0.30, manhole_suspect=True, confidence_raw=0.6, manhole_score=0.91
+    )
+    records = [
+        _rec("weak.jpg", [weaker], 0.0),
+        _rec("strong.jpg", [stronger_but_flagged], 1.0),
+    ]
+
+    defects = dedup_detections(records, merge_radius_m=2.5)
+
+    assert len(defects) == 1
+    assert defects[0]["best_frame"] == "strong.jpg"

@@ -28,6 +28,7 @@ high is worth a human look or a training label, and the physical pre-gates
 darkness gate.
 """
 
+import warnings
 from pathlib import Path
 
 import cv2
@@ -35,14 +36,26 @@ import numpy as np
 
 from .shadow_filter import _dark_core_mask, crop_for_judge
 
-# Trained judge flag threshold. Calibrated 2026-08-20 on the full scan sweep
-# (scripts/train_manhole_judge.py, scan_20260815-072223_404a): at 0.80, ZERO
-# of the 598 non-cover detections that are real damage flag (worst damage
-# scored 0.731; one cast-shadow FP sits at 0.775, harmless to exclude) while
-# 8 of 14 verified cover sightings flag — including the round manhole from
-# the 2026-08-20 report. Conservative on purpose: a flagged real pothole
-# would be suppressed from PCI — the one failure mode this module must not
-# have. Missed covers stay visible and reviewable.
+# Trained judge flag threshold. Calibrated 2026-08-20 and re-measured
+# 2026-08-23 (scripts/eval_manhole_judge.py, scan_20260815-072223_404a): at
+# 0.80, ZERO of the 598 non-cover detections flag — worst real damage scores
+# 0.731 — while 8 of 14 verified cover sightings flag. Conservative on
+# purpose: a flagged real pothole would be suppressed from PCI, the one
+# failure mode this module must not have. Missed covers stay visible.
+#
+# Correction (2026-08-23): the 0.775 top offender was recorded here as "one
+# cast-shadow FP". It is not — it is the same hatched cover as f00466 seen one
+# frame earlier (the box moves down-frame and doubles in width, 92 -> 183 px,
+# as the car halves the distance), i.e. an unlabelled 15th cover sighting. The
+# threshold basis is unchanged either way, but the judge was nearly-RIGHT
+# there, not nearly-wrong.
+#
+# 8/14 is the measured CEILING, not a tuning gap: 11 retrained configurations
+# x 3 seeds each, and the most covers reachable at ZERO damage false positives
+# is 8/14 for every model tried, with these weights holding the best margin.
+# Every missed sighting is a 4:1-10:1 grazing-angle cover, which is what a
+# faint transverse crack looks like at this crop size. Raising recall needs
+# more real labelled covers, not more synthetic tuning.
 MANHOLE_JUDGE_THRESHOLD = 0.80
 
 # Same location model.py uses (kept local: model.py imports this module, so
@@ -55,6 +68,51 @@ _MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
 MANHOLE_JUDGE_PATH = _MODELS_DIR / "manhole_judge.pt"
 
 _judge_cache: list = []  # [model] once loaded; [None] if load failed/absent
+
+# Judge input geometry. Covers and grates seen at dashcam grazing angles are
+# 4:1 to 10:1 wide — every one of the six sightings the 2026-08-20 judge missed
+# is in that shape family (measured 2026-08-23). The shadow judge's square
+# 64x64 resize compresses their width roughly 5x more than their height, which
+# aliases away the periodic rib/rim texture that is the only cue separating a
+# grate from a transverse crack. A 160x64 crop keeps it. The judge CNN ends in
+# AdaptiveAvgPool2d(1), so the wider input needs no architecture change.
+#
+# Deliberately NOT a change to shadow_filter.crop_for_judge: that crop spec is
+# baked into the trained shadow judge and must not move.
+MANHOLE_CROP_W = 160
+MANHOLE_CROP_H = 64
+
+# Which crop the INSTALLED models/manhole_judge.pt was trained with. The CNN
+# accepts either shape, so a mismatch fails silently with plausible-looking
+# scores — this constant and the weights file must always change together.
+MANHOLE_JUDGE_CROP = "square"
+
+
+def crop_for_manhole_judge(image_bgr: np.ndarray, bbox) -> np.ndarray | None:
+    """Manhole-judge input crop: bbox + 30% pad, resized to a wide canvas.
+
+    Same padding contract as ``shadow_filter.crop_for_judge`` so both judges
+    still see the same region of the image — only the output shape differs.
+    Shared by training (scripts/train_manhole_judge.py) and inference so the
+    two can never drift apart.
+    """
+    h, w = image_bgr.shape[:2]
+    x1, y1, x2, y2 = (round(float(v)) for v in bbox)
+    x1, y1 = max(0, x1), max(0, y1)
+    x2, y2 = min(w, x2), min(h, y2)
+    if x2 - x1 < 8 or y2 - y1 < 8:
+        return None
+    pad_x = max(12, (x2 - x1) * 3 // 10)
+    pad_y = max(12, (y2 - y1) * 3 // 10)
+    px1, py1 = max(0, x1 - pad_x), max(0, y1 - pad_y)
+    px2, py2 = min(w, x2 + pad_x), min(h, y2 + pad_y)
+    crop = image_bgr[py1:py2, px1:px2]
+    if crop.size == 0:
+        return None
+    return cv2.resize(
+        crop, (MANHOLE_CROP_W, MANHOLE_CROP_H), interpolation=cv2.INTER_AREA
+    )
+
 
 # Confidence multiplier for flagged detections (downgrade, never delete).
 MANHOLE_CONF_FACTOR = 0.5
@@ -82,7 +140,14 @@ _MIN_CONTOUR_AREA = 60
 
 
 def _load_judge():
-    """Lazy-load the TorchScript judge; None when absent or unloadable."""
+    """Lazy-load the TorchScript judge; None when absent or unloadable.
+
+    A file that exists but will not load is reported, never swallowed. Failing
+    open is the correct behaviour, but a fail-open judge that says nothing is
+    indistinguishable from a working one: flagging silently stops, covers go
+    back to counting as damage, and PCI moves with no visible cause. The
+    Detection page reads judge_status() to tell the two apart.
+    """
     if not _judge_cache:
         model = None
         if MANHOLE_JUDGE_PATH.exists():
@@ -91,17 +156,35 @@ def _load_judge():
 
                 model = torch.jit.load(str(MANHOLE_JUDGE_PATH), map_location="cpu")
                 model.eval()
-            except (RuntimeError, OSError, ValueError):
-                model = None  # unloadable file — informational scores only
+            except (RuntimeError, OSError, ValueError) as e:
+                model = None  # informational scores only, and say so
+                warnings.warn(
+                    f"manhole judge at {MANHOLE_JUDGE_PATH} exists but failed to "
+                    f"load ({e}); cover flagging is DISABLED and utility covers "
+                    f"will count toward PCI as damage.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
         _judge_cache.append(model)
     return _judge_cache[0]
+
+
+def judge_status() -> str:
+    """ "ready" | "absent" | "unloadable" — why flagging is or is not possible."""
+    if _load_judge() is not None:
+        return "ready"
+    return "absent" if not MANHOLE_JUDGE_PATH.exists() else "unloadable"
 
 
 def _judge_probability(image_bgr: np.ndarray, bbox) -> float | None:
     model = _load_judge()
     if model is None:
         return None
-    crop = crop_for_judge(image_bgr, bbox)
+    crop = (
+        crop_for_manhole_judge(image_bgr, bbox)
+        if MANHOLE_JUDGE_CROP == "wide"
+        else crop_for_judge(image_bgr, bbox)
+    )
     if crop is None:
         return None
     import torch
