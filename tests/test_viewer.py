@@ -1,12 +1,8 @@
 """Tests for the zoomable image viewer's encoding helper."""
 
 import base64
-import sys
-from pathlib import Path
 
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.viewer import encode_jpeg_b64
 

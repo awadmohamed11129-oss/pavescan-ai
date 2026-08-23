@@ -1,10 +1,5 @@
 """Tests for assign_coordinates_to_results coord_overrides (video-scan Map/Report path)."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from src.mapping.geo import assign_coordinates_to_results
 
 

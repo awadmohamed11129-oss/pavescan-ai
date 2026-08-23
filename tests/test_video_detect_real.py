@@ -6,12 +6,9 @@ can't. The full 693-frame run stays a manual gate.
 
 import json
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video import pipeline, scan_store
 

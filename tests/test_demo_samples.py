@@ -7,14 +7,10 @@ falling out of step with the defect viewer's.
 """
 
 import json
-import sys
-from pathlib import Path
 
 import cv2
 import numpy as np
 import streamlit as st
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.demo.samples import (
     DEMO_SCAN_DIR,

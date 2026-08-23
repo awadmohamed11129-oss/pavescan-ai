@@ -5,9 +5,6 @@ import os
 import subprocess
 import sys
 import time
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.scan_store import (
     STALE_AFTER_S,

@@ -1,11 +1,8 @@
 """Tests for merging OSD longitude into the LIGO GPS track."""
 
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.gps import GpsFix, build_track, merge_osd_longitude
 

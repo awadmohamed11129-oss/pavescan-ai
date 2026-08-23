@@ -1,10 +1,5 @@
 """Tests for generate_report_html detections_override (deduped video-scan defects)."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from src.reporting.generator import generate_report_html
 
 _DET = {

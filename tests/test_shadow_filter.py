@@ -5,14 +5,9 @@ Synthetic fixtures mimic the two cases the filter must separate:
 - a sharp thin dark polyline (crack) and a sharp dark blob (pothole)
 """
 
-import sys
-from pathlib import Path
-
 import cv2
 import numpy as np
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.detection import shadow_filter
 from src.detection.shadow_filter import (

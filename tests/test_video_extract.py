@@ -1,12 +1,9 @@
 """Integration tests for ffmpeg frame/OSD-strip extraction (need a sample clip)."""
 
-import sys
 from pathlib import Path
 
 import cv2
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.sampling import extract_frames, extract_osd_strips
 

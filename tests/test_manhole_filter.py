@@ -10,14 +10,9 @@ force the heuristic path and validate both the scoring order and the
 no-flagging-without-a-judge safety property.
 """
 
-import sys
-from pathlib import Path
-
 import cv2
 import numpy as np
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.detection import manhole_filter
 from src.detection.manhole_filter import flag_suspected_manholes, score_manhole

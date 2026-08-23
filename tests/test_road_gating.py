@@ -1,11 +1,6 @@
 """Tests for road-surface gating: fail-open behavior, hole-fill, keep rule."""
 
-import sys
-from pathlib import Path
-
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.detection.road_gating import (
     MIN_ROAD_OVERLAP,

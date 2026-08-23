@@ -1,11 +1,8 @@
 """Tests for LIGO GPS track extraction from DELLFY M95 .TS clips."""
 
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.gps import GpsFix, extract_ligo_track, parse_record_text
 

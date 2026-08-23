@@ -1,10 +1,5 @@
 """Tests for src/video/dedup.py — collapsing per-frame sightings into unique defects."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from src.video.dedup import dedup_detections
 
 BASE_LAT = 43.8058

@@ -1,11 +1,6 @@
 """Tests for hood auto-calibration (persistent-edge hood line detection)."""
 
-import sys
-from pathlib import Path
-
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.detection.hood_calibration import (
     MIN_FRAMES,

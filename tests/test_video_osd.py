@@ -6,14 +6,11 @@ no binarization at read time, which survives busy backgrounds (grille
 texture, dusk streaks) that defeat segmentation.
 """
 
-import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.video.osd import GLYPH_DIR, read_osd_strip, segment_bands
 

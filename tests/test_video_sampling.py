@@ -1,13 +1,8 @@
 """Tests for distance-based frame sampling from 1 Hz GPS speed."""
 
-import sys
-from pathlib import Path
+import itertools
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import itertools
 
 from src.video.gps import GpsFix
 from src.video.sampling import plan_frames
