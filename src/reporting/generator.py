@@ -8,6 +8,7 @@ recommended maintenance plan, and defect deterioration analysis.
 import base64
 import io
 from datetime import datetime
+from html import escape as esc
 
 import matplotlib
 
@@ -517,6 +518,18 @@ def generate_report_html(
     # Build maintenance plan
     maintenance_plan_html = _build_maintenance_plan_html(all_detections)
 
+    # Say out loud what was left out, so the inventory's row count is explainable.
+    manholes_excluded = int(project_info.get("manholes_excluded", 0) or 0)
+    manhole_note_html = (
+        "<div class='section'><h2>Excluded from scoring</h2><div class='notes'>"
+        f"{manholes_excluded} detection(s) were judged to be manhole or utility "
+        "covers. Covers are infrastructure, not pavement damage, so they are "
+        "excluded from the PCI and from the defect inventory below. They remain "
+        "visible for review on the Detection page.</div></div>"
+        if manholes_excluded
+        else ""
+    )
+
     # Build methodology
     methodology_html = _build_methodology_html()
 
@@ -585,10 +598,14 @@ def generate_report_html(
         )
     )
 
-    now = datetime.now().strftime("%B %d, %Y at %I:%M %p")
-    project_name = project_info.get("project_name", "Pavement Inspection")
-    inspector_name = project_info.get("inspector_name", "Inspector")
-    notes = project_info.get("notes", "")
+    now = datetime.now().astimezone().strftime("%B %d, %Y at %I:%M %p")
+    # Escaped: these three are free-text sidebar fields and the report HTML is
+    # built with f-strings, then rendered via st.components.v1.html. Without
+    # escaping, a project name of "</div><img src=x onerror=...>" executes in
+    # the preview iframe.
+    project_name = esc(str(project_info.get("project_name", "Pavement Inspection")))
+    inspector_name = esc(str(project_info.get("inspector_name", "Inspector")))
+    notes = esc(str(project_info.get("notes", "")))
 
     # Priority summary counts
     critical_count = by_priority.get("critical", 0)
@@ -625,7 +642,7 @@ def generate_report_html(
         inventory_rows = "".join(
             f"<tr>"
             f"<td>{i + 1}</td>"
-            f"<td>{r['filename']}</td>"
+            f"<td>{esc(str(r['filename']))}</td>"
             f"<td>{r['class_name']}</td>"
             f"<td><span class='severity-badge' style='background-color:{r['priority_color']};'>"
             f"{r['priority_label']}</span></td>"
@@ -879,6 +896,7 @@ def generate_report_html(
     {inventory_html}
 </div>
 
+{manhole_note_html}
 {f"<div class='section'><h2>Inspector Notes</h2><div class='notes'>{notes}</div></div>" if notes else ""}
 
 {methodology_html}

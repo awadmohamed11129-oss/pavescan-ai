@@ -111,7 +111,15 @@ if scan_defects and scan_coords:
     # saturates to 0 at a few hundred defects.
     segments = segment_pci(scan_defects, scan_coords, segment_len_m)
     unplaceable = unplaceable_defects(scan_defects, scan_coords)
-    pci_score, pci_rating, pci_color = network_pci(segments)
+    if segments:
+        pci_score, pci_rating, pci_color = network_pci(segments)
+    else:
+        # No frame in the scan ever got a GPS fix, so there is no route to cut
+        # into segments. network_pci([]) answers a confident 100 "Good" — a
+        # perfect score for a scan we could not place is worse than no score.
+        # Fall back to the network-wide number, which is also what the PDF
+        # computes when pci_override is None, so the two surfaces agree.
+        pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
 else:
     pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
 
@@ -184,13 +192,19 @@ if manholes_excluded:
         "covers — excluded from PCI and this report."
     )
 
-if segments:
-    if unplaceable:
-        st.warning(
-            f"{unplaceable} of {len(scan_defects)} defects are excluded from the "
-            "segment scores below: their frames never got a GPS fix, so they "
-            "belong to no segment. The PCI above covers only the located route."
+if unplaceable:
+    st.warning(
+        f"{unplaceable} of {len(scan_defects)} defects could not be placed on the "
+        "route: their frames never got a GPS fix. "
+        + (
+            "The PCI above covers only the located route."
+            if segments
+            else "No frame in this scan had a fix, so no segment could be scored "
+            "and the score above is network-wide, not per-segment."
         )
+    )
+
+if segments:
     worst = sorted(segments, key=lambda s: s["pci"])[:5]
     st.markdown("**Worst segments**")
     st.table(
@@ -222,6 +236,10 @@ if st.button("Generate PDF Report", type="primary"):
             "inspector_name": inspector_name or "Not specified",
             "notes": notes,
             "inspector_has_overrides": inspector_has_overrides,
+            # The page says this out loud (see the caption above); without it
+            # here, inventory rows just vanish from the PDF with no explanation
+            # for anyone comparing it against the Detection page.
+            "manholes_excluded": manholes_excluded,
         }
 
         # Generate HTML and convert to PDF
@@ -243,7 +261,7 @@ if st.button("Generate PDF Report", type="primary"):
 
 # --- Download and preview ---
 if "report_pdf" in st.session_state:
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
     filename = f"pavescan_report_{timestamp}.pdf"
 
     st.download_button(

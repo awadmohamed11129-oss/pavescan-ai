@@ -79,11 +79,15 @@ def segment_pci(
                 # Count it with unplaceable_defects(), do not invent a spot.
                 continue
             else:
+                # Search only frames that HAVE a chainage entry. coords may
+                # hold frames with a partial fix (lon=None on OSD-OCR gaps) —
+                # build_chainage skips those, so feeding them to haversine
+                # raises TypeError and takes the whole Report page down.
                 nearest = min(
-                    coords.items(),
-                    key=lambda kv: haversine(lat, lon, kv[1][0], kv[1][1]),
+                    chainage,
+                    key=lambda f: haversine(lat, lon, coords[f][0], coords[f][1]),
                 )
-                pos = chainage[nearest[0]]
+                pos = chainage[nearest]
         idx = min(int(pos // segment_len_m), n_segments - 1)
         buckets[idx].append(d)
 

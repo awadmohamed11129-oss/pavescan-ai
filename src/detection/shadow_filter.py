@@ -28,6 +28,7 @@ Signals (cheap OpenCV ops on the bbox plus a surrounding ring):
    signal gets the smallest weight.
 """
 
+import warnings
 from pathlib import Path
 
 import cv2
@@ -105,7 +106,15 @@ def crop_for_judge(image_bgr: np.ndarray, bbox) -> np.ndarray | None:
 
 
 def _load_judge():
-    """Lazy-load the TorchScript judge; None when absent or unloadable."""
+    """Lazy-load the TorchScript judge; None when absent or unloadable.
+
+    Falling open is deliberate — a judge that will not load must degrade to
+    pre-judge behaviour rather than crash a scan. But falling open SILENTLY is
+    not: a present-but-corrupt weights file used to make every detection stop
+    being flagged with nothing raised and nothing logged, and the file still
+    passes an `.exists()` check, so the UI showed an enabled toggle and no
+    warning. Announce it instead.
+    """
     if not _judge_cache:
         model = None
         if SHADOW_JUDGE_PATH.exists():
@@ -114,10 +123,27 @@ def _load_judge():
 
                 model = torch.jit.load(str(SHADOW_JUDGE_PATH), map_location="cpu")
                 model.eval()
-            except (RuntimeError, OSError, ValueError):
+            except (RuntimeError, OSError, ValueError) as exc:
                 model = None  # unloadable file — fall back to heuristics
+                warnings.warn(
+                    f"Shadow judge at {SHADOW_JUDGE_PATH} exists but could not be "
+                    f"loaded ({exc}). Shadow flagging is now a no-op; detections "
+                    "will not be tagged as possible shadows.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
         _judge_cache.append(model)
     return _judge_cache[0]
+
+
+def judge_status() -> str:
+    """'ready' | 'absent' | 'unloadable' — so callers can tell the last two apart.
+
+    `.exists()` alone cannot: a corrupt file exists and still flags nothing.
+    """
+    if not SHADOW_JUDGE_PATH.exists():
+        return "absent"
+    return "ready" if _load_judge() is not None else "unloadable"
 
 
 def _judge_probability(image_bgr: np.ndarray, bbox) -> float | None:
@@ -222,7 +248,11 @@ def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
         return {
             "score": round(prob, 3),
             "flag_threshold": SHADOW_JUDGE_THRESHOLD,
-            "signals": {"judge": "cnn", "prob": round(prob, 3), "darkness": round(darkness, 3)},
+            "signals": {
+                "judge": "cnn",
+                "prob": round(prob, 3),
+                "darkness": round(darkness, 3),
+            },
         }
 
     # --- 2. edge softness ---------------------------------------------------
@@ -393,8 +423,10 @@ def flag_suspected_shadows(
         result = score_shadow(image_bgr, det)
         det["shadow_score"] = result["score"]
         det["shadow_signals"] = result["signals"]
-        cut = threshold if threshold is not None else result.get(
-            "flag_threshold", SHADOW_SCORE_THRESHOLD
+        cut = (
+            threshold
+            if threshold is not None
+            else result.get("flag_threshold", SHADOW_SCORE_THRESHOLD)
         )
         if result["score"] >= cut:
             det["shadow_suspect"] = True

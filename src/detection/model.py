@@ -197,7 +197,10 @@ def list_available_models() -> list[dict]:
                     "num_classes": len(m.names),
                 }
             )
-        except Exception:
+        # models/ also holds non-YOLO checkpoints (the shadow and manhole
+        # judges). A file that will not load is simply not offered; one bad
+        # file must not hide every other model.
+        except Exception:  # noqa: BLE001, S112
             continue
 
     return models
@@ -492,10 +495,13 @@ def classify_severity(
 
     # --- SAFETY FLOOR: structural failures are NEVER "low" ---
     # A pothole at any size is at least medium. This is the core safety fix.
-    if class_name in STRUCTURAL_FAILURE_TYPES and confidence >= 0.20:
-        if severity_level == "low":
-            severity_level = "medium"
-            severity_score = max(severity_score, 0.30)
+    if (
+        class_name in STRUCTURAL_FAILURE_TYPES
+        and confidence >= 0.20
+        and severity_level == "low"
+    ):
+        severity_level = "medium"
+        severity_score = max(severity_score, 0.30)
 
     return (severity_level, severity_score)
 
@@ -1276,7 +1282,9 @@ def run_ensemble_inference(
     }
 
 
-def _draw_dashed_rect(image: np.ndarray, pt1: tuple, pt2: tuple, color: tuple, thickness: int) -> None:
+def _draw_dashed_rect(
+    image: np.ndarray, pt1: tuple, pt2: tuple, color: tuple, thickness: int
+) -> None:
     """Dashed rectangle — the visual marker for suspected-shadow detections."""
     x1, y1 = pt1
     x2, y2 = pt2

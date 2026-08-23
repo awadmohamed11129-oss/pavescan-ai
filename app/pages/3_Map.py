@@ -1,6 +1,7 @@
 """Map page — interactive map with priority-colored markers and heatmap overlay."""
 
 import sys
+from html import escape as esc
 from pathlib import Path
 
 import folium
@@ -201,13 +202,13 @@ for marker in markers:
 
     popup_html = f"""
     <div style="font-family: Arial, sans-serif; min-width: 200px;">
-        <b style="font-size: 14px;">{marker["class_name"]}</b><br>
+        <b style="font-size: 14px;">{esc(str(marker["class_name"]))}</b><br>
         <span style="background:{color};color:white;padding:2px 6px;border-radius:3px;font-weight:bold;font-size:0.85em;">
             {priority_label}
         </span><br><br>
         <b>Confidence:</b> {marker["confidence"]:.1%}<br>
         <b>Severity:</b> {severity.upper()} ({marker.get("severity_score", 0):.2f})<br>
-        <b>File:</b> {marker["filename"]}<br>
+        <b>File:</b> {esc(str(marker["filename"]))}<br>
         <b>Area:</b> {marker["area_pixels"]:,} px<br>
     """
     if marker.get("width_pixels", 0) > 0:
@@ -215,7 +216,7 @@ for marker in markers:
     if marker.get("n_sightings", 0) > 1:
         popup_html += f"<b>Sightings:</b> {marker['n_sightings']}<br>"
     if action:
-        popup_html += f"<br><b>Action:</b> {action}<br>"
+        popup_html += f"<br><b>Action:</b> {esc(str(action))}<br>"
     if deterioration_warning:
         popup_html += f"<b>Risk:</b> {deterioration_warning}<br>"
     popup_html += "</div>"
@@ -248,6 +249,16 @@ if show_heatmap and markers:
                 1.0: "red",
             },
         ).add_to(m)
+
+# Frame the actual data. zoom_start alone is a fixed ~3 km window, so a scan
+# spanning several clips opens with its markers off-screen entirely (the bundled
+# 3.5 km demo covers a ~12 x 7 km bounding box — 0 of 385 markers were visible).
+# A single marker has no extent to fit, so it keeps the zoom_start view.
+if len(markers) > 1:
+    lats = [mk["lat"] for mk in markers]
+    lons = [mk["lon"] for mk in markers]
+    if min(lats) != max(lats) or min(lons) != max(lons):
+        m.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]], padding=(20, 20))
 
 # Render the map
 st_folium(m, height=600, use_container_width=True, returned_objects=[])

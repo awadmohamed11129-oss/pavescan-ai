@@ -115,6 +115,9 @@ DETECTION_PRESETS = {
             "sahi_slice_size": 640,
             "use_wbf": False,
             "ensemble_version": "v4",
+            # flag_shadows belongs here too: every other preset re-asserts it, so
+            # without it this one preset silently preserves a manual shadows-off.
+            "flag_shadows": True,
             "flag_manholes": True,
         },
     },

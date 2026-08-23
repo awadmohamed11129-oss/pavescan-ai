@@ -14,6 +14,7 @@ sys.path.insert(0, str(project_root))
 from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
 from src.detection.hood_calibration import hood_mask_for_batch
+from src.detection.manhole_filter import MANHOLE_JUDGE_PATH
 from src.detection.model import (
     MODEL_VERSIONS,
     MODELS_DIR,
@@ -28,9 +29,46 @@ from src.detection.model import (
 )
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
+from src.detection.shadow_filter import SHADOW_JUDGE_PATH
+from src.detection.shadow_filter import judge_status as _shadow_judge_status
 
 st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
+
+
+def _judge_state(path, which: str) -> str:
+    """'ready' | 'absent' | 'unloadable' for a TorchScript judge.
+
+    A corrupt weights file passes .exists() and then flags nothing, so a
+    presence check alone would leave the toggle enabled and silent. The judge
+    modules expose judge_status(); the manhole one is landing on another branch,
+    so fall back to a presence check until it does.
+    """
+    if which == "shadow":
+        return _shadow_judge_status()
+    try:
+        from src.detection.manhole_filter import judge_status
+    except ImportError:
+        return "ready" if path.exists() else "absent"
+    return judge_status()
+
+
+def _judge_caption(state: str, label: str, filename: str) -> None:
+    if state == "absent":
+        st.caption(f"{label} flagging requires `{filename}` in `models/`.")
+    elif state == "unloadable":
+        st.caption(
+            f":red[`{filename}` is present but could not be loaded, so {label.lower()} "
+            "flagging is off. The file is likely corrupt — re-download the weights.]"
+        )
+
+
 st.title("AI Crack Detection")
+
+# Consumed here, at the top, not next to the Run button: several st.stop() paths
+# below (model load failure — real on the RAM-tight cloud tier) would otherwise
+# leave the flag set, and the NEXT visit to this page would auto-run a detection
+# the visitor never asked for.
+_auto_run = st.session_state.pop("run_detection_now", False)
 
 # Seed inference-knob state so the preset callback and the widgets share one
 # source of truth. setdefault re-seeds keys Streamlit cleaned up when a
@@ -245,19 +283,25 @@ with st.sidebar:
     if not road_model_present:
         st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
 
+    shadow_state = _judge_state(SHADOW_JUDGE_PATH, "shadow")
     flag_shadows = st.toggle(
         "Flag possible shadows",
         key="flag_shadows",
         on_change=_knob_touched,
+        disabled=shadow_state != "ready",
         help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
     )
+    _judge_caption(shadow_state, "Shadow", "shadow_judge.pt")
 
+    manhole_state = _judge_state(MANHOLE_JUDGE_PATH, "manhole")
     flag_manholes = st.toggle(
         "Flag possible manholes",
         key="flag_manholes",
         on_change=_knob_touched,
+        disabled=manhole_state != "ready",
         help="Tags detections that look like manhole/utility covers (round, regular outline) and downgrades their confidence. Never deletes them — flagged detections stay marked 'possible manhole' and are excluded from the Report's PCI.",
     )
+    _judge_caption(manhole_state, "Manhole", "manhole_judge.pt")
 
     # Priority filter
     st.markdown("---")
@@ -331,7 +375,6 @@ with st.spinner("Loading model(s)..."):
 # visitor sees detection run instead of hunting for the button. Pop before the
 # or-check: if the button is the true branch, the flag would otherwise survive
 # and re-fire the run on the next rerun.
-_auto_run = st.session_state.pop("run_detection_now", False)
 if st.button("Run Detection on All Images", type="primary") or _auto_run:
     progress = st.progress(0, text="Running detection...")
 
@@ -531,7 +574,11 @@ if st.button("Run Detection on All Images", type="primary") or _auto_run:
                 f"Road gating: {removed_total} off-road detection(s) removed on "
                 f"{gated_images}/{len(all_results)} image(s); the rest kept their "
                 f"detections (fail-open or all on-road)."
-                + (" Hood mask auto-calibrated from this batch." if batch_hood_mask is not None else "")
+                + (
+                    " Hood mask auto-calibrated from this batch."
+                    if batch_hood_mask is not None
+                    else ""
+                )
             )
 
 # ==========================================
@@ -671,8 +718,22 @@ if "detection_results" in st.session_state:
         SAFETY_PRIORITIES,
     )
 
-    # Summary metrics
+    # Summary metrics. Manhole suspects are utility covers, not damage, so they
+    # are kept out of the counts and the safety banners below — otherwise a
+    # flagged cover raises "CRITICAL SAFETY ALERT ... direct danger to road
+    # users" for the very thing the judge just said is infrastructure, and the
+    # Report (4_Report.py:100) already excludes it, so the two pages disagree.
+    # They stay fully visible in the annotated image and the per-image tables,
+    # which read from `results`, not from `all_dets`.
     all_dets = [d for r in results for d in r["result"]["detections"]]
+    manholes_excluded = sum(1 for d in all_dets if d.get("manhole_suspect"))
+    if manholes_excluded:
+        # Same predicate as src.reporting.generator.exclude_manhole_suspects,
+        # inlined: importing that module here would drag matplotlib and
+        # xhtml2pdf (~1.3 s) onto the page that reruns most often. The predicate
+        # belongs in src/detection/manhole_filter.py next to the flag that sets
+        # it, so both pages can import one cheap definition.
+        all_dets = [d for d in all_dets if not d.get("manhole_suspect")]
     summary = summarize_detections(all_dets)
 
     # ==========================================
@@ -691,6 +752,13 @@ if "detection_results" in st.session_state:
         st.warning(
             f"\U0001f7e0 **URGENT** — "
             f"{by_priority['urgent']} defect(s) require priority maintenance within 1-2 weeks."
+        )
+
+    if manholes_excluded:
+        st.caption(
+            f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+            "covers — excluded from the counts above. They stay boxed and labelled "
+            "below for review."
         )
 
     if summary.get("cluster_risk", False):

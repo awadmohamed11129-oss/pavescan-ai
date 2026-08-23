@@ -92,8 +92,16 @@ demo_col, sample_col = st.columns(2)
 with demo_col:
     if demo_scan_available():
         if st.button("▶ See it in action", type="primary", width="stretch"):
-            load_demo_scan()
-            st.switch_page("pages/3_Map.py")
+            # This button is the product's first impression. A truncated or
+            # hand-edited results.json would otherwise render a raw traceback
+            # here. Parsing happens before any session state is cleared, so a
+            # failed load leaves whatever the visitor already had intact.
+            try:
+                load_demo_scan()
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                st.error(f"The bundled demo could not be loaded: {exc}")
+            else:
+                st.switch_page("pages/3_Map.py")
         st.caption(
             "A real 3.5 km Toronto dashcam drive, already processed — 385 defects "
             "on the map with a full PCI report. Nothing to wait for."
@@ -107,4 +115,6 @@ with sample_col:
     )
 
 st.markdown("---")
-st.caption("PaveScan AI | Built with YOLO11, Streamlit, and Python | ASTM D6433 Compliant")
+st.caption(
+    "PaveScan AI | Built with YOLO11, Streamlit, and Python | ASTM D6433 Compliant"
+)

@@ -41,21 +41,10 @@ if uploaded_files:
     # If the upload set changed, drop any stale detection results + overrides so
     # cluster_id-based override keys don't bleed across different image batches.
     if prior_names != new_names:
-        st.session_state["priority_overrides"] = {}
-        for k in (
-            "detection_results",
-            "detection_results_v1",
-            "detection_results_v2",
-            "compare_mode",
-            "compare_active_version",
-            "compare_timing",
-            "report_html",
-            "report_pdf",
-            "scan_coords",
-            "scan_defects",
-            "active_scan",
-        ):
-            st.session_state.pop(k, None)
+        # One definition of "stale per-batch state" (src/demo/samples.py
+        # STALE_KEYS). The copy that used to live here had already drifted —
+        # it was missing compare_labels.
+        reset_for_new_images()
 
     # Preview images in a grid
     cols = st.columns(min(len(uploaded_files), 3))
