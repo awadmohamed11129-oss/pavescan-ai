@@ -9,13 +9,18 @@ onnxruntime==1.28.0
 matplotlib==3.10.8
 
 # Geospatial
-# rasterio / geopandas / pyproj were pinned here but nothing in the repo imports
-# them (verified by an unfiltered grep, and by running the full suite plus every
-# app page's import set with them made unimportable). Dropping them also drops
-# pyogrio: ~183 MB of site-packages and the GDAL/PROJ native stack, for nothing.
-# shapely stays pinned -- it is NOT a direct import either, but sahi requires it
-# unconditionally, so it gets installed regardless; the pin is what keeps that
-# version reproducible instead of whatever sahi resolves to.
+# rasterio was pinned here and nothing imports it -- dropped.
+# geopandas IS imported, at module scope, by four files: src/validation/
+# ground_truth.py, src/validation/matching.py, scripts/build_correlation_route.py
+# and tests/test_validation_matching.py. That last one has no skipif guard, so
+# without this pin a fresh install cannot even COLLECT the test suite. It reads
+# as unused only if you grep a checkout from before src/validation/ landed.
+# pyproj comes with geopandas anyway; pinned so the version is reproducible.
+geopandas==1.1.3
+pyproj==3.7.2
+# shapely is NOT a direct import, but sahi requires it unconditionally, so it
+# gets installed regardless; the pin is what keeps that version reproducible
+# instead of whatever sahi resolves to.
 shapely==2.1.2
 folium==0.20.0
 
