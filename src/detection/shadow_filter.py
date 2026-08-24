@@ -39,9 +39,13 @@ import numpy as np
 # 113-image eval set (scripts/eval_shadow_filter.py).
 SHADOW_SCORE_THRESHOLD = 0.60
 # Trained judge: at 0.95 all 6 graded real shadows flag (p >= 0.998, incl.
-# both held-outs) with 2/659 eval-set flags (0.3%, visible + reviewable,
-# never deleted). 0.997 would flag 0/659 but rides a 0.002 margin — 0.95
-# keeps headroom for unseen real-world shadows.
+# both held-outs) with 1/659 eval-set flags (0.15%, visible + reviewable,
+# never deleted). That one flag is a REAL transverse crack, not a shadow —
+# reviewed 2026-08-18 and accepted deliberately: a letter-strict 0/659 exists
+# at 0.997, but it rides a 0.001 margin over real shadows, so 0.95 trades one
+# reviewable badge for headroom against unseen real-world shadows.
+# Re-measured 2026-08-23 after the state_dict migration: 659 detections,
+# 1 flagged, same image, p=0.996 — the baseline reproduces exactly.
 SHADOW_JUDGE_THRESHOLD = 0.95
 
 # Same location model.py uses (kept local: model.py imports this module, so

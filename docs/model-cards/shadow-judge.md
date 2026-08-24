@@ -27,6 +27,10 @@ A threshold of 0.997 produced zero flags on the 659-detection evaluation cache, 
 - Shadow suspects remain in PCI by design. This avoids suppressing real damage but does not remove shadow false positives from the score. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-TC-codex-PLAN.md:102`, dated 2026-08-23.)
 - If the TorchScript judge is absent or cannot load, `_judge_probability` returns `None` and `score_shadow` continues into the heuristic scorer. The heuristic uses its 0.60 threshold through `flag_suspected_shadows`. An unloadable file also emits a runtime warning. Shadow flagging therefore degrades to heuristics rather than becoming a no-op. (Source: `src/detection/shadow_filter.py:108-160,243-258,405-434`.)
 
-## Evidence discrepancy
+## Evidence discrepancy — RESOLVED 2026-08-23
 
-`src/detection/shadow_filter.py:41-43` still says two of 659 evaluation detections flagged. The final dated ledger records one of 659 after the darkness-gate-first rerun. This card uses the later final result. (Source: `C:\Garage\civil-drone\goals\archive\shadow-fp\2026-08-17-shadow-fp-LEDGER.md:48-55`, dated 2026-08-17.)
+This card used to note that `src/detection/shadow_filter.py` said two of 659 evaluation detections flagged while the final dated ledger recorded one of 659 after the darkness-gate-first rerun. The card took the ledger's later figure; the code comment was never corrected.
+
+The ledger is right and the comment was stale. Re-measured 2026-08-23 on the merged state (`scripts/eval_shadow_filter.py --evalset`, 113 images, no limit): **659 detections, 1 flagged**, the same image at p=0.996. The comment now reads 1/659 (0.15%), and its "0.002 margin" at 0.997 was stale too — the ledger's 0.001 is correct.
+
+One thing the corrected comment now says that neither source said plainly: that single flag is a **real transverse crack, not a shadow**. It was reviewed on 2026-08-18 and accepted deliberately, because the letter-strict 0/659 at 0.997 leaves only a 0.001 margin over real shadows. So the honest statement of this judge's eval-set behaviour is "reproduces the accepted baseline exactly", not "never fires on real damage" — it fires once, by design, visibly, with confidence halved and the detection never deleted. (Sources: `goals/archive/shadow-fp/2026-08-17-shadow-fp-LEDGER.md:48-55`; re-run 2026-08-23.)
