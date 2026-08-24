@@ -241,11 +241,17 @@ def test_the_sensitivity_sweep_survives_the_dry_run_change(
 def test_asking_for_a_scorer_this_commit_lacks_is_refused(
     tmp_path, monkeypatch, capsys
 ):
-    """Silently falling back would file numbers under the wrong scorer."""
+    """Silently falling back would file numbers under the wrong scorer.
+
+    The refusal branch keys off ``PCI_METHOD_SUPPORTED``, which this commit
+    computes as True -- so the guard is forced False here rather than skipping.
+    Skipping made the test unrunnable on every commit that has both scorers,
+    i.e. from now on: it would have reported green for the rest of the repo's
+    life without ever executing the branch it exists to protect.
+    """
     import correlate_scan
 
-    if correlate_scan.PCI_METHOD_SUPPORTED:
-        pytest.skip("this commit has both scorers; nothing to refuse")
+    monkeypatch.setattr(correlate_scan, "PCI_METHOD_SUPPORTED", False)
     monkeypatch.setattr(
         sys,
         "argv",
