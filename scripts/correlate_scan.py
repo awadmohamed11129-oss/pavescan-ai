@@ -368,8 +368,23 @@ def main() -> int:
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
+        # Carry the provenance in the file, not just on the terminal. The two
+        # scorers give the same segments different PCI, so a bare pci column is
+        # not reproducible six months from now -- and a CSV outlives a scrollback.
+        labelled.insert(0, "pci_method", pci_method)
+        labelled.insert(1, "segment_len_m", args.segment_len_m)
+        labelled.insert(
+            2,
+            "ground_truth",
+            f"synthetic:{args.dry_run}" if args.dry_run else "toronto_capital_plan",
+        )
+        labelled.insert(3, "planted_auc", planted if args.dry_run else "")
         labelled.to_csv(out, index=False)
         print(f"\nlabelled segments -> {out}")
+        if args.dry_run:
+            print(
+                "  (rows carry ground_truth=synthetic:* - not evidence about any road)"
+            )
     return 0
 
 

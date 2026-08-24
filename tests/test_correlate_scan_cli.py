@@ -253,3 +253,26 @@ def test_asking_for_a_scorer_this_commit_lacks_is_refused(
     )
     with pytest.raises(SystemExit):
         correlate_scan.main()
+
+
+def test_the_csv_records_how_its_pci_column_was_produced(tmp_path, monkeypatch, capsys):
+    """A labelled-segment CSV whose scorer is unrecorded cannot be reproduced.
+
+    The two scorers give the same segments different PCI (measured on _404a:
+    medians 84.0/48.5 legacy against 91.5/78.0 density), so the column is
+    meaningless without the method beside it.
+    """
+    out = tmp_path / "labelled.csv"
+    _run(
+        monkeypatch,
+        capsys,
+        str(_scan(tmp_path)),
+        "--dry-run",
+        "agree",
+        "--out",
+        str(out),
+    )
+    header, first = out.read_text(encoding="utf-8").splitlines()[:2]
+    for column in ("pci_method", "segment_len_m", "ground_truth", "planted_auc"):
+        assert column in header, f"{column} missing from the CSV"
+    assert "synthetic:agree" in first
