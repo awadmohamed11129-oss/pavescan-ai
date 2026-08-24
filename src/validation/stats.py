@@ -51,25 +51,33 @@ INVERTED_AUC = 0.40
 
 # PRE-REGISTERED 2026-08-23, before any ground-truth pairs existed. Do not tune.
 #
-# PaveScan's network PCI is scale-dependent: on the demo scan, moving the Report
-# page's segment-length knob from 25 m to 500 m walks the same 385 defects from
-# PCI 88 "Good" to PCI 20 "Very Poor" -- 68 points, no data changed. Root cause is
-# in compute_pci_score (generator.py), which sums a per-defect deduct with no
-# density normalisation, so total deduct grows with defect COUNT, i.e. with
-# segment length. Real ASTM D6433 derives deducts from distress DENSITY over
-# fixed ~225 m^2 sample units, which is exactly what makes it scale-comparable.
+# The hazard this was written against has since SHRUNK, and the pin stays anyway.
+# That is the point of a pre-registration: you do not unwind it because the risk
+# it guarded turned out smaller, or the number it protects stops being a
+# commitment and becomes a choice made with the answer already in view.
 #
-# That does NOT invalidate a rank test the way it would invalidate an absolute
-# one: AUC is invariant to monotone rescaling and every segment in a run shares
-# the same scale, so a global shift cancels. Measured on the demo scan over the
-# same 25-500 m range, AUC moved 0.139 against network PCI's 68 points, and most
-# of that was small-sample noise (n per class fell from 80 to 4).
+# Original hazard (legacy scorer, still reachable via --pci-method legacy):
+# compute_pci_score summed a per-defect deduct with no density normalisation, so
+# total deduct grew with defect COUNT and therefore with segment length. On the
+# demo scan the same 385 defects walked from PCI 89 at 25 m to 37 at 300 m -- 52
+# points, no data changed. The density scorer (default since 2026-08-23) derives
+# deducts from distress DENSITY over fixed sample units and reads 85 "Good" at
+# every length from 25 m to 500 m: spread 0.
 #
-# 0.139 is still wide enough to cross a verdict band, so segment length is a real
-# researcher degree of freedom. It is closed by fixing it here in advance rather
-# than by arguing about it afterwards. Anything else would let the analyst pick
-# the length that produced the nicest AUC once the ground truth was visible.
-# `correlate_scan.py --sensitivity` reports the sweep so the choice stays visible.
+# So under the default scorer the absolute-PCI hazard is gone. Two reasons the
+# pin still earns its place:
+#
+#   1. Segment length still sets n. Across a 25-500 m sweep the segments per
+#      class fell from 80 to 4, and AUC moved 0.139 -- mostly small-sample noise,
+#      but 0.139 is wide enough to cross a verdict band (0.70 MODERATE vs 0.80
+#      STRONG). That degree of freedom is scorer-independent.
+#   2. --pci-method legacy is one flag away, and there the original 52-point
+#      hazard is undiminished.
+#
+# AUC is invariant to monotone rescaling, so no scorer change can move a rank
+# verdict on its own; this pin is about who chooses the knob and when, not about
+# arithmetic. `correlate_scan.py --sensitivity` prints the sweep so the choice
+# stays visible instead of buried in an argument default.
 PROTOCOL_SEGMENT_LEN_M = 100.0
 
 BOOTSTRAP_SEED = 20260822

@@ -291,7 +291,14 @@ def main() -> int:
         f"median PCI        : RENEWED {primary.median_pos}  "
         f"SCHEDULED {primary.median_neg}"
     )
-    print(f"positive control  : {report.positive_control_passed}")
+    # Spelled out, because a bare "True" beside a NO AGREEMENT verdict is a
+    # sentence someone could quote on its own. It only ever means "did RENEWED
+    # outscore SCHEDULED at all"; whether that margin is worth anything is the
+    # verdict's job, and on a coin flip this can read True at AUC 0.505.
+    print(
+        f"positive control  : {report.positive_control_passed}"
+        "  (RENEWED outscores SCHEDULED, i.e. AUC > 0.5 -- strength is the verdict)"
+    )
     print("-" * 68)
     print(f"VERDICT: {report.verdict}")
     print()
