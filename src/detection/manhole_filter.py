@@ -140,7 +140,7 @@ _MIN_CONTOUR_AREA = 60
 
 
 def _load_judge():
-    """Lazy-load the TorchScript judge; None when absent or unloadable.
+    """Lazy-load the judge; None when absent or unloadable.
 
     A file that exists but will not load is reported, never swallowed. Failing
     open is the correct behaviour, but a fail-open judge that says nothing is
@@ -152,10 +152,9 @@ def _load_judge():
         model = None
         if MANHOLE_JUDGE_PATH.exists():
             try:
-                import torch
+                from .judge_net import load_judge_weights
 
-                model = torch.jit.load(str(MANHOLE_JUDGE_PATH), map_location="cpu")
-                model.eval()
+                model = load_judge_weights(MANHOLE_JUDGE_PATH)
             except (RuntimeError, OSError, ValueError) as e:
                 model = None  # informational scores only, and say so
                 warnings.warn(

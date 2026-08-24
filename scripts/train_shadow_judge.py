@@ -35,6 +35,7 @@ from torch import nn
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
+from src.detection.judge_net import JudgeNet
 from src.detection.shadow_filter import crop_for_judge
 
 SEED = 42
@@ -44,6 +45,7 @@ HOLDOUT_REAL = {"A_37_5", "A_38_5"}  # hardest two (lowest heuristic scores)
 # ---------------------------------------------------------------------------
 # Synthetic shadow rendering
 # ---------------------------------------------------------------------------
+
 
 def render_shadow(patch: np.ndarray, rng: random.Random) -> np.ndarray:
     """Render a cast shadow onto a road patch: soft band, wire pair, or blob."""
@@ -82,7 +84,12 @@ def _boxes_overlap(box, others, margin=20):
     x1, y1, x2, y2 = box
     for o in others:
         ox1, oy1, ox2, oy2 = o
-        if x1 < ox2 + margin and ox1 < x2 + margin and y1 < oy2 + margin and oy1 < y2 + margin:
+        if (
+            x1 < ox2 + margin
+            and ox1 < x2 + margin
+            and y1 < oy2 + margin
+            and oy1 < y2 + margin
+        ):
             return True
     return False
 
@@ -91,19 +98,15 @@ def _boxes_overlap(box, others, margin=20):
 # Model
 # ---------------------------------------------------------------------------
 
-class ShadowJudge(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 16, 3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(16, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(), nn.MaxPool2d(2),
-            nn.AdaptiveAvgPool2d(1),
-        )
-        self.head = nn.Sequential(nn.Flatten(), nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1))
 
-    def forward(self, x):
-        return self.head(self.features(x))
+class ShadowJudge(JudgeNet):
+    """The shared judge CNN. Architecture lives in src/detection/judge_net.py.
+
+    It used to be defined here, verbatim in both trainers. Now that the app
+    loads a state_dict instead of a TorchScript archive, the keys this script
+    saves must match what the app rebuilds — so there is exactly one
+    definition and this is an alias for the name the script already used.
+    """
 
 
 def _to_tensor(crops):
@@ -117,7 +120,11 @@ def _augment(crop, rng):
     if rng.random() < 0.5:
         crop = crop[::-1, :]
     if rng.random() < 0.7:
-        crop = (crop.astype(np.float32) * rng.uniform(0.8, 1.2)).clip(0, 255).astype(np.uint8)
+        crop = (
+            (crop.astype(np.float32) * rng.uniform(0.8, 1.2))
+            .clip(0, 255)
+            .astype(np.uint8)
+        )
     return np.ascontiguousarray(crop)
 
 
@@ -209,7 +216,9 @@ def main():
     ap.add_argument("--train-cache", required=True)
     ap.add_argument("--eval-cache", required=True)
     ap.add_argument("--gt-dir", type=Path, required=True)
-    ap.add_argument("--out", type=Path, default=project_root / "models" / "shadow_judge.pt")
+    ap.add_argument(
+        "--out", type=Path, default=project_root / "models" / "shadow_judge.pt"
+    )
     ap.add_argument("--epochs", type=int, default=12)
     args = ap.parse_args()
 
@@ -288,8 +297,10 @@ def main():
     for thr in (0.5, 0.6, 0.7, 0.8, 0.9):
         print(f"  p>={thr:.1f}: {int((probs >= thr).sum())} flagged")
 
-    scripted = torch.jit.script(model)
-    scripted.save(str(args.out))
+    # state_dict, not torch.jit.script: TorchScript is deprecated in torch
+    # 2.11 and warns "may break" on Python 3.14+. src/detection/judge_net.py
+    # holds the architecture the app rebuilds these weights into.
+    torch.save(model.state_dict(), str(args.out))
     print(f"\nsaved {args.out}")
 
 

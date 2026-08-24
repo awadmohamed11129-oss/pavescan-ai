@@ -106,7 +106,7 @@ def crop_for_judge(image_bgr: np.ndarray, bbox) -> np.ndarray | None:
 
 
 def _load_judge():
-    """Lazy-load the TorchScript judge; None when absent or unloadable.
+    """Lazy-load the judge; None when absent or unloadable.
 
     Falling open is deliberate — a judge that will not load must degrade to
     pre-judge behaviour rather than crash a scan. But falling open SILENTLY is
@@ -119,10 +119,9 @@ def _load_judge():
         model = None
         if SHADOW_JUDGE_PATH.exists():
             try:
-                import torch
+                from .judge_net import load_judge_weights
 
-                model = torch.jit.load(str(SHADOW_JUDGE_PATH), map_location="cpu")
-                model.eval()
+                model = load_judge_weights(SHADOW_JUDGE_PATH)
             except (RuntimeError, OSError, ValueError) as exc:
                 model = None  # unloadable file — fall back to heuristics
                 warnings.warn(

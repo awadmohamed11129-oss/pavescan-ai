@@ -43,6 +43,7 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
 from src.detection import manhole_filter
+from src.detection.judge_net import JudgeNet
 from src.detection.manhole_filter import score_manhole
 from src.detection.shadow_filter import crop_for_judge
 
@@ -332,30 +333,14 @@ def _boxes_overlap(box, others, margin=20):
 # ---------------------------------------------------------------------------
 
 
-class ManholeJudge(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 16, 3, padding=1),
-            nn.BatchNorm2d(16),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(16, 32, 3, padding=1),
-            nn.BatchNorm2d(32),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, 3, padding=1),
-            nn.BatchNorm2d(64),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.AdaptiveAvgPool2d(1),
-        )
-        self.head = nn.Sequential(
-            nn.Flatten(), nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1)
-        )
+class ManholeJudge(JudgeNet):
+    """The shared judge CNN. Architecture lives in src/detection/judge_net.py.
 
-    def forward(self, x):
-        return self.head(self.features(x))
+    It used to be defined here, verbatim in both trainers. Now that the app
+    loads a state_dict instead of a TorchScript archive, the keys this script
+    saves must match what the app rebuilds — so there is exactly one
+    definition and this is an alias for the name the script already used.
+    """
 
 
 def _to_tensor(crops):
@@ -611,8 +596,10 @@ def main():
         acc = float(((pv >= 0.5) == (yv >= 0.5)).mean())
         print(f"epoch {epoch + 1}: loss={np.mean(losses):.4f} val_acc={acc:.3f}")
 
-    scripted = torch.jit.script(model)
-    scripted.save(str(args.out))
+    # state_dict, not torch.jit.script: TorchScript is deprecated in torch
+    # 2.11 and warns "may break" on Python 3.14+. src/detection/judge_net.py
+    # holds the architecture the app rebuilds these weights into.
+    torch.save(model.state_dict(), str(args.out))
     print(f"\nsaved {args.out}")
 
     # --- validation THROUGH THE DEPLOYED PATH (score_manhole: physical gates
