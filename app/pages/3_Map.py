@@ -13,18 +13,30 @@ from streamlit_folium import st_folium
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.nav import sidebar_nav
+from app.ui import (
+    LABEL,
+    PRIORITY_INK,
+    SEVERITY_INK,
+    apply_theme,
+    ink_on,
+    page_header,
+)
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.geo import (
     DEMO_CENTER,
-    PRIORITY_COLORS,
-    SEVERITY_COLORS,
     assign_coordinates_to_results,
     build_marker_data,
     compute_heatmap_data,
 )
 
-st.set_page_config(page_title="Map | PaveScan AI", layout="wide")
-st.title("Inspection Map")
+st.set_page_config(page_title="Map | PaveScan AI", page_icon="🛣️", layout="wide")
+sidebar_nav()
+apply_theme()
+page_header(
+    "Inspection Map",
+    "Every located defect, sized by safety priority.",
+)
 
 # --- Sidebar controls ---
 with st.sidebar:
@@ -62,7 +74,7 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### Priority Legend")
     for key in ["critical", "urgent", "monitor", "routine"]:
-        color = PRIORITY_COLORS[key]
+        color = PRIORITY_INK[key]
         label = SAFETY_PRIORITIES[key]["label"]
         timeline = SAFETY_PRIORITIES[key]["timeline"]
         st.markdown(
@@ -74,15 +86,15 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### Severity Legend")
     st.markdown(
-        f'<span style="color:{SEVERITY_COLORS["high"]}">&#9679;</span> High Severity',
+        f'<span style="color:{SEVERITY_INK["high"]}">&#9679;</span> High Severity',
         unsafe_allow_html=True,
     )
     st.markdown(
-        f'<span style="color:{SEVERITY_COLORS["medium"]}">&#9679;</span> Medium Severity',
+        f'<span style="color:{SEVERITY_INK["medium"]}">&#9679;</span> Medium Severity',
         unsafe_allow_html=True,
     )
     st.markdown(
-        f'<span style="color:{SEVERITY_COLORS["low"]}">&#9679;</span> Low Severity',
+        f'<span style="color:{SEVERITY_INK["low"]}">&#9679;</span> Low Severity',
         unsafe_allow_html=True,
     )
 
@@ -192,7 +204,7 @@ PRIORITY_RADIUS = {"critical": 14, "urgent": 10, "monitor": 6, "routine": 4}
 # Add priority-colored circle markers with enriched popups
 for marker in markers:
     priority_key = marker.get("safety_priority", "routine")
-    color = PRIORITY_COLORS.get(priority_key, "#888888")
+    color = PRIORITY_INK.get(priority_key, LABEL)
     radius = PRIORITY_RADIUS.get(priority_key, 6)
     priority_label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
     severity = marker.get("severity", "low")
@@ -201,9 +213,9 @@ for marker in markers:
     deterioration_warning = deterioration.get("warning", "")
 
     popup_html = f"""
-    <div style="font-family: Arial, sans-serif; min-width: 200px;">
+    <div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; min-width: 200px;">
         <b style="font-size: 14px;">{esc(str(marker["class_name"]))}</b><br>
-        <span style="background:{color};color:white;padding:2px 6px;border-radius:3px;font-weight:bold;font-size:0.85em;">
+        <span style="background:{color};color:{ink_on(color)};padding:2px 7px;border-radius:2px;font-weight:700;font-size:0.8em;letter-spacing:0.04em;">
             {priority_label}
         </span><br><br>
         <b>Confidence:</b> {marker["confidence"]:.1%}<br>

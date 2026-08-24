@@ -21,52 +21,52 @@ _JPEG_QUALITY = 92
 
 _TEMPLATE = """
 <style>
-  html, body { margin: 0; background: transparent; font-family: "Source Sans Pro", sans-serif;
-               color: #fafafa; }
+  html, body { margin: 0; background: transparent; font-family: "IBM Plex Sans", system-ui, sans-serif;
+               color: #EDEAE4; }
   #root { position: relative; width: 100%; height: __HEIGHT__px; display: flex;
           flex-direction: column; }
-  #root:fullscreen { background: #0e1117; }
+  #root:fullscreen { background: #1A1917; }
   #row { flex: 1; display: flex; gap: 10px; min-height: 0; }
   #root:fullscreen #row { padding: 10px; }
   .pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .plabel { font-weight: 600; font-size: 15px; padding: 0 2px 6px 2px; white-space: nowrap;
             overflow: hidden; text-overflow: ellipsis; }
   .canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: zoom-in;
-            background: #0e1117; border: 1px solid #31333f; border-radius: 8px; }
-  #root.picking .canvas { cursor: pointer; outline: 2px dashed #ff4b4b; outline-offset: -2px; }
+            background: #0E0D0C; border: 1px solid #3A3730; border-radius: 2px; }
+  #root.picking .canvas { cursor: pointer; outline: 2px dashed #F2C200; outline-offset: -2px; }
   #root.active .canvas { cursor: grab; }
   #root.active.grabbing .canvas { cursor: grabbing; }
   .canvas img { position: absolute; top: 0; left: 0; transform-origin: 0 0;
                 user-select: none; -webkit-user-drag: none; }
-  .pcap { color: #808495; font-size: 13px; padding: 5px 2px 0 2px; white-space: nowrap;
+  .pcap { color: #75705F; font-size: 13px; padding: 5px 2px 0 2px; white-space: nowrap;
           overflow: hidden; text-overflow: ellipsis; }
   .badge { display: none; position: absolute; top: 8px; left: 8px; z-index: 5; width: 30px;
-           height: 30px; border-radius: 50%; background: #ff4b4b; color: #fff; font-weight: 700;
+           height: 30px; border-radius: 50%; background: #F2C200; color: #1A1917; font-weight: 700;
            font-size: 16px; text-align: center; line-height: 30px; }
-  .chint { position: absolute; right: 8px; bottom: 6px; z-index: 5; color: #fafafa;
-           font-size: 12px; background: rgba(14, 17, 23, 0.75); padding: 2px 8px;
-           border-radius: 6px; pointer-events: none; }
+  .chint { position: absolute; right: 8px; bottom: 6px; z-index: 5; color: #EDEAE4;
+           font-size: 12px; background: rgba(14, 13, 12, 0.82); padding: 2px 8px;
+           border-radius: 2px; pointer-events: none; }
   #root.active .chint, #root.picking .chint { display: none; }
-  #cmpBtn { position: absolute; top: -2px; right: 0; z-index: 6; border: 1px solid #31333f;
-            border-radius: 6px; cursor: pointer; background: #262730; color: #fafafa;
+  #cmpBtn { position: absolute; top: -2px; right: 0; z-index: 6; border: 1px solid #3A3730;
+            border-radius: 2px; cursor: pointer; background: #242220; color: #EDEAE4;
             font-size: 12.5px; padding: 4px 10px; }
-  #cmpBtn:hover { background: #464855; }
+  #cmpBtn:hover { background: #3A3730; }
   #root.active #cmpBtn, #root.picking #cmpBtn { display: none; }
   #syncBtn { display: none; position: absolute; top: 22px; right: 74px; z-index: 9;
              border: none; border-radius: 17px; cursor: pointer; height: 34px;
-             background: rgba(38, 39, 48, 0.92); color: #fafafa; font-size: 13px;
+             background: rgba(36, 34, 32, 0.94); color: #EDEAE4; font-size: 13px;
              padding: 0 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-  #syncBtn:hover { background: rgba(70, 72, 85, 0.95); }
+  #syncBtn:hover { background: rgba(58, 55, 48, 0.97); }
   #root.active.compare #syncBtn { display: block; }
   #closeBtn { display: none; position: absolute; top: 14px; right: 14px; z-index: 9;
               width: 46px; height: 46px; border: none; border-radius: 50%; cursor: pointer;
-              background: rgba(240, 242, 246, 0.92); color: #0e1117; font-size: 22px;
+              background: rgba(237, 234, 228, 0.94); color: #1A1917; font-size: 22px;
               font-weight: 700; line-height: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-  #closeBtn:hover { background: #ffffff; }
+  #closeBtn:hover { background: #F2C200; }
   #root.active #closeBtn { display: block; }
   #hint { display: none; position: absolute; left: 50%; transform: translateX(-50%);
-          bottom: 10px; z-index: 8; color: #d6d9e0; font-size: 13px;
-          background: rgba(14, 17, 23, 0.8); padding: 4px 12px; border-radius: 6px;
+          bottom: 10px; z-index: 8; color: #C9C6BC; font-size: 13px;
+          background: rgba(14, 13, 12, 0.85); padding: 4px 12px; border-radius: 2px;
           pointer-events: none; white-space: nowrap; }
   #root.active #hint, #root.picking #hint { display: block; }
 </style>

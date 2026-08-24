@@ -27,17 +27,18 @@ A unified civil engineering platform that ingests pavement imagery (phone, dashc
 
 ## Module 1 — pavement inspection (built)
 
-**Four pages, plus a legacy flight-planning module in the codebase:**
+**Five pages, plus an archived flight-planning module in the codebase:**
 
-1. **Upload:** drag-and-drop images (JPG/PNG/TIF, 200 MB cap), session-scoped storage.
+1. **Upload:** drag-and-drop images (JPG/PNG/TIF), plus four bundled road photos so you can try it without going to find one. `maxUploadSize = 2000` raises Streamlit's 200 MB default to 2 GB, because a multi-clip dashcam batch runs ~800 MB.
 2. **Detection:** ensemble inference with three orthogonal accuracy levers:
    - **SAHI** tiled inference for high-resolution photos
    - **TTA** (test-time augmentation) for harder cases
    - **WBF** (Weighted Box Fusion) for ensemble fusion: averages overlapping cross-model boxes weighted by confidence rather than dropping the loser
    - Inference resolution slider (640 / 960 / 1280 / 1600)
 3. **Map:** Folium interactive map with priority-sized markers, severity heatmap, multi-style basemaps. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
-4. **Report:** WeasyPrint PDF with safety assessment, ASTM D6433 PCI score, defect inventory, maintenance plan grouped by urgency, methodology section.
-5. **Flight planning module** _(hidden from sidebar; preserved in repo at `src/mission/` and `app/pages/_5_Mission.py`)_: built during the original drone-hardware iteration of this project. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot.
+4. **Report:** xhtml2pdf PDF with safety assessment, per-segment PCI over 100 m segments, defect inventory, maintenance plan grouped by urgency, methodology section. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
+5. **Scans:** upload dashcam `.TS` clips and a detached background worker pulls GPS from the dashcam's own telemetry, OCRs the burned-in on-screen display for longitude, samples a frame every 5 m, runs detection headless, and merges repeat sightings of one defect into a single record. Crash-resumable and it survives a browser refresh. A finished 3.5 km Toronto drive ships with the app.
+6. **Flight planning module** _(archived at `app/_archive/_5_Mission.py`; logic in `src/mission/`)_: built during the original drone-hardware iteration. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot. It sat in `app/pages/` until 2026-08-23 on the mistaken assumption that an underscore prefix hides a page from Streamlit's navigation — it does not, and the page had been showing in the sidebar the whole time.
 
 ### Multi-factor severity (ASTM D6433-informed)
 
@@ -117,21 +118,42 @@ This is the only way to make accuracy claims that survive scrutiny: the val set 
 pavescan-ai/
 ├── app/
 │   ├── dashboard.py              # Streamlit entry point — ALWAYS launch from here
+│   ├── nav.py                    # Sidebar navigation (the built-in pages/ nav is off)
+│   ├── viewer.py                 # Zoom / pan / fullscreen / side-by-side image compare
+│   ├── _archive/
+│   │   └── _5_Mission.py         # Flight planning, archived after the drone pivot
 │   └── pages/
 │       ├── 1_Upload.py
-│       ├── 2_Detection.py        # Ensemble + SAHI + TTA + WBF toggles
+│       ├── 2_Detection.py        # Simple/Expert controls; ensemble + SAHI + TTA + WBF
 │       ├── 3_Map.py              # Folium with priority-sized markers
 │       ├── 4_Report.py           # PDF generation
-│       └── _5_Mission.py         # Flight planning (hidden from sidebar after drone pivot — see Module 1)
+│       └── 5_Scans.py            # Dashcam pipeline: upload, worker, library, gallery
 ├── src/
-│   ├── detection/
+│   ├── detection/                # 9 modules
 │   │   ├── model.py              # Multi-factor severity, safety priority, ensemble fusion
-│   │   └── clustering.py         # Defect-cluster grouping for the inspector view
+│   │   ├── clustering.py         # Defect-cluster grouping for the inspector view
+│   │   ├── road_gating.py        # SegFormer-B2 ONNX road-surface mask (fail-open)
+│   │   ├── manhole_filter.py     # Trained judge: utility covers, excluded from PCI
+│   │   ├── shadow_filter.py      # Trained judge: shadows cast on the road
+│   │   ├── hood_calibration.py   # Auto-detects the car hood across a dashcam batch
+│   │   ├── calibration.py        # Confidence calibration
+│   │   └── presets.py            # Named bundles of the inference knobs
+│   ├── video/                    # 8 modules — the dashcam pipeline
+│   │   ├── pipeline.py           # Headless per-frame ensemble, crash-resumable
+│   │   ├── gps.py                # LIGOGPSINFO telemetry decrypt from the .TS container
+│   │   ├── osd.py                # Template-matched OCR of the burned-in display
+│   │   ├── sampling.py           # Distance-based frame planning (one frame per N m)
+│   │   ├── dedup.py              # Union-find merge of repeat sightings into defects
+│   │   ├── scan_store.py         # On-disk scan layout, atomic writes, status
+│   │   └── jobs.py               # Upload, launch detached worker, rehydrate results
+│   ├── demo/
+│   │   └── samples.py            # Bundled sample photos + the precomputed demo scan
+│   ├── validation/               # Ground-truth matching and correlation statistics
 │   ├── mapping/
 │   │   └── geo.py                # EXIF GPS extraction, demo fallback
 │   ├── reporting/
-│   │   ├── generator.py          # PCI calc, ASTM D6433 deduct values, CDV
-│   │   └── templates/            # WeasyPrint Jinja2 templates
+│   │   ├── generator.py          # PCI calc, D6433-informed deducts, CDV, xhtml2pdf
+│   │   └── segments.py           # Per-segment PCI over 100 m + network average
 │   └── mission/
 │       └── planner.py            # Haversine, FOV geometry, battery check, .waypoints export
 ├── notebooks/
@@ -141,8 +163,11 @@ pavescan-ai/
 │   ├── smoke_test_safety.py      # End-to-end pipeline regression test
 │   ├── smoke_test_report.py      # PDF generation regression test
 │   └── smoke_test_clustering.py  # Cluster-grouping regression test
-├── models/                       # .pt files (gitignored) + metrics_v*.json (committed)
-├── data/sample/                  # Sample pavement images
+├── tests/                        # 25 files, 208 tests
+├── models/                       # .pt/.onnx (gitignored) + metrics_v*.json (committed)
+├── data/
+│   ├── demo/                     # Bundled photos + the precomputed 385-defect scan
+│   └── sample/                   # Sample pavement images
 ├── packages.txt                  # apt packages for Streamlit Cloud build
 ├── requirements.txt              # Pinned (==) for cloud reproducibility
 └── requirements.lock.txt         # Full transitive snapshot (human reference)
@@ -171,7 +196,7 @@ source .venv/Scripts/activate    # Windows Git Bash
 pip install -r requirements.txt
 
 # First launch of dashboard.py downloads model weights from the GitHub release
-# (~66 MB, sha256-verified). Or fetch them upfront:
+# (232.5 MB across five files, sha256-verified). Or fetch them upfront:
 python scripts/fetch_weights.py    # idempotent; safe to skip if running dashboard.py directly
 
 # Launch dashboard — ALWAYS from dashboard.py, never individual pages
@@ -218,7 +243,7 @@ The repo is wired for Streamlit Community Cloud. Every push to `master` triggers
 
 - `requirements.txt`: pinned (`==`) for cloud reproducibility. The local `requirements.lock.txt` captures the full transitive snapshot for human reference.
 - `packages.txt`: apt packages Streamlit Cloud installs at build time (`libgl1`, `libglib2.0-0t64`, `libcairo2-dev`, `pkg-config`).
-- `scripts/fetch_weights.py`: downloads the three model weights from the `weights-v1.0` GitHub release on first start; sha256-verified against pinned hashes.
+- `scripts/fetch_weights.py`: downloads the five model weights (232.5 MB) from the `weights-v1.0` GitHub release on first start; sha256-verified against pinned hashes.
 
 See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/releases/tag/weights-v1.0 if you want to verify hashes or grab the weights directly.
 
@@ -237,10 +262,10 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 ## Known limitations
 
 - **Width estimation is in pixels, not millimeters.** A 25-pixel-wide crack scored at one mounting height vs another is the same defect at very different real-world widths. The current severity score is calibrated for phone-from-windshield or dashcam mounting height (~1.5 m, wide-angle FoV); deploy at radically different capture geometries and severity will drift. Roadmap: add a manual reference-length calibration UI (click two endpoints on a known-length object once per session, mm/px persists in session state).
-- **No real-world capture data yet.** All sample images are from public RDD2022 and Crack-Seg datasets. The next milestone is real dashcam footage from a Toronto street loop, scored against a manual PCI walk-through for ground truth.
+- **No ground-truth validation yet.** A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, network PCI 68 'Fair' over 36 segments of 100 m. What is still missing is the part that would make it *verified* — a manual PCI walk-through of the same route to score against. Until that exists, treat the PCI as a repeatable machine measurement, not a validated one.
 - **Custom drone build shelved.** The original roadmap included a custom F450 build for aerial capture; the project pivoted to dashcam and phone capture, which is cheaper, faster to iterate, and matches the cost-of-survey problem better than dedicated drone time per kilometre. The flight-planning module is preserved in `src/mission/` as a record of the pivot.
 - **Module 2 (site mapping & surveying) is planned, not built.** OpenDroneMap orthomosaic viewer, click-to-measure tools, before/after comparison, and survey-PDF generation are tracked as the next major chunk of work.
-- **No formal test suite yet.** Smoke tests cover the integration path; unit tests are TODO.
+- **Network PCI is sensitive to segment length.** At the shipped 100 m default this route scores 68. The same defects over 25 m segments score 89, and over 300 m score 37 — the deduct sum saturates differently at each length. The number only means something next to the segment length it was computed at, which is why the UI always prints both.
 
 ---
 
@@ -260,10 +285,10 @@ A second platform module for **site mapping and surveying** is on the roadmap. I
 
 ## Tech stack
 
-- **Python** 3.14, **Streamlit** 1.56+, **Ultralytics** 8.3+, **PyTorch**, **OpenCV**
+- **Python** 3.14, **Streamlit** 1.56.0, **Ultralytics** 8.4.36, **PyTorch** 2.11.0, **OpenCV** 4.11.0.86 — all hard-pinned (`==`), not floors
 - **SAHI** for tiled inference, **ensemble-boxes** for WBF
 - **Folium** + **streamlit-folium** for maps
-- **WeasyPrint** + **xhtml2pdf** for PDF reports
+- **xhtml2pdf** for PDF reports
 - **Plotly** for charts
 - **Streamlit Community Cloud** for hosting + auto-redeploy
 - **OpenDroneMap** / **WebODM** (Module 2, planned)

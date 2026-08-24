@@ -1,0 +1,224 @@
+"""Shared chrome for the Asphalt visual identity.
+
+Nearly all of the identity lives in ``.streamlit/config.toml`` as native theme
+tokens. This module holds the three things tokens cannot express, and the two
+components that were previously copy-pasted between pages.
+
+Import once per page, right after ``set_page_config``, next to ``sidebar_nav()``.
+"""
+
+from __future__ import annotations
+
+import streamlit as st
+
+# The Asphalt ramp. Road-paint white -> high-vis yellow -> warning red is the
+# colour language already painted on the road being surveyed.
+INK = "#EDEAE4"  # road-paint white
+INK_DIM = "#C9C6BC"
+LABEL = "#8A857A"
+NOTE = "#75705F"
+RULE = "#3A3730"
+PANEL = "#242220"
+GROUND = "#1A1917"
+ACCENT = "#F2C200"  # high-vis yellow
+
+# Priority ink for on-screen surfaces. Deliberately NOT src.mapping.geo's
+# PRIORITY_COLORS: that set is the stock traffic-light palette (#FF1744 neon red
+# through #00C853 neon green), which is correct on the printed PDF and wrong on
+# a mineral-dark screen. src/ is untouched, so the PDF keeps its own set.
+PRIORITY_INK = {
+    "critical": "#CE3B2B",
+    "urgent": "#E07B1E",
+    "monitor": "#F2C200",
+    "routine": "#C9C6BC",
+}
+
+# The five D6433 condition ratings, on the Asphalt ramp: road-paint white
+# through high-vis yellow to warning red. src/reporting/generator.py's
+# PCI_RATINGS carries its own traffic-light set for the printed PDF; this is the
+# screen's.
+CONDITION_INK = {
+    "Good": "#C9C6BC",
+    "Satisfactory": "#A8A697",
+    "Fair": "#F2C200",
+    "Poor": "#E07B1E",
+    "Very Poor": "#CE3B2B",
+}
+
+SEVERITY_INK = {
+    "high": "#CE3B2B",
+    "medium": "#F2C200",
+    "low": "#C9C6BC",
+}
+
+_HEADING = '"Barlow Condensed", "Arial Narrow", sans-serif'
+_MONO = '"IBM Plex Mono", ui-monospace, monospace'
+
+# Everything below is here because no theme token reaches it. Each rule carries
+# the reason it could not be a token.
+_CSS = f"""
+<style>
+/* Streamlit paints the primary button's label white whatever the accent's
+   luminance is. On #F2C200 that measures 1.68:1 — a hard WCAG failure. The
+   mockup's button is dark ink on the accent, which measures 11.4:1. There is no
+   token for the button's label colour. */
+[data-testid="stBaseButton-primary"] {{
+    color: {GROUND};
+    font-family: {_HEADING};
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}}
+
+/* Instrument labels: uppercase and tracked, the way a gauge is lettered. No
+   token controls metric label case, tracking or colour. */
+[data-testid="stMetricLabel"] p {{
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: {LABEL};
+}}
+
+/* Data reads in the mono face while prose stays sans: this is the "IBM Plex
+   Mono for data" half of the direction. No token sets the metric value family
+   (only its size and weight), so it has to be a rule. */
+[data-testid="stMetricValue"] {{
+    font-family: {_MONO};
+    font-variant-numeric: tabular-nums;
+}}
+
+/* The page name is highway signage. headingFont sets the family but nothing
+   sets case or tracking. Scoped to h1 so body headings stay sentence case. */
+h1 {{
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}}
+</style>
+"""
+
+
+def apply_theme() -> None:
+    """Inject the small CSS block. Call once per page, after set_page_config."""
+    st.markdown(_CSS, unsafe_allow_html=True)
+
+
+def page_header(title: str, caption: str | None = None) -> None:
+    """One header shape for every page.
+
+    Before this, ``dashboard.py`` used ``st.subheader`` under its title,
+    ``1_Upload.py`` and ``5_Scans.py`` used a plain markdown paragraph, and
+    ``2_Detection.py`` / ``3_Map.py`` / ``4_Report.py`` used nothing at all.
+    """
+    st.title(title)
+    if caption:
+        st.caption(caption)
+
+
+def priority_tiles(counts: dict[str, int]) -> None:
+    """The four safety-priority counts, as one implementation.
+
+    Replaces two divergent hardcoded copies (``2_Detection.py`` at 8 px padding
+    and 2em numerals, ``4_Report.py`` at 6 px and 1.5em), both of which
+    re-hardcoded the neon priority hexes.
+
+    Asphalt renders these as dark panels with a coloured edge rather than filled
+    saturated blocks: a wall of neon fill fights the mineral ground, and the
+    accent is supposed to be spent once, on the primary action.
+    """
+    for col, key in zip(
+        st.columns(4), ("critical", "urgent", "monitor", "routine"), strict=False
+    ):
+        col.markdown(
+            f"""<div style="background:{PANEL}; border-left:3px solid {PRIORITY_INK[key]};
+                 padding:10px 12px;">
+              <div style="font-size:0.68rem; letter-spacing:0.12em; color:{LABEL};
+                   text-transform:uppercase;">{key}</div>
+              <div style="font-family:{_HEADING}; font-size:1.9rem; font-weight:600;
+                   line-height:1.1; color:{PRIORITY_INK[key]};">{counts.get(key, 0)}</div>
+            </div>""",
+            unsafe_allow_html=True,
+        )
+
+
+def pci_card(score: int, rating: str, sub: str) -> None:
+    """The headline condition score.
+
+    ``sub`` must state the segment length: the same route scores 89 / 68 / 37 at
+    25 / 100 / 300 m segments, so a bare PCI is close to meaningless.
+    """
+    ink = CONDITION_INK.get(rating, INK)
+    st.markdown(
+        f"""<div style="border:1px solid {RULE}; border-top:3px solid {ink};
+             background:{PANEL}; padding:18px 20px;">
+          <div style="font-size:0.68rem; letter-spacing:0.12em; color:{LABEL};
+               text-transform:uppercase;">Network PCI</div>
+          <div style="font-family:{_HEADING}; font-size:3.4rem; line-height:1;
+               font-weight:600; color:{ink}; margin:6px 0 2px;">{score}</div>
+          <div style="font-family:{_HEADING}; font-size:1.15rem; letter-spacing:0.04em;
+               text-transform:uppercase; color:{ink};">{rating}</div>
+          <div style="font-size:0.78rem; color:{NOTE}; margin-top:8px;">{sub}</div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+
+
+def style_chart(fig):
+    """Sit a Plotly figure on the mineral ground instead of its white default.
+
+    Plotly renders in its own canvas, so Streamlit's theme tokens do not reach
+    it and every figure would otherwise punch a white hole in the page.
+    """
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": INK_DIM, "family": "IBM Plex Sans, sans-serif", "size": 12},
+        title_font={"color": INK, "family": "Barlow Condensed, sans-serif", "size": 18},
+        legend={"font": {"color": INK_DIM}},
+        margin={"t": 46, "b": 20, "l": 20, "r": 20},
+    )
+    fig.update_xaxes(gridcolor=RULE, zerolinecolor=RULE, linecolor=RULE)
+    fig.update_yaxes(gridcolor=RULE, zerolinecolor=RULE, linecolor=RULE)
+    return fig
+
+
+def ink_on(background: str) -> str:
+    """Dark or light label for a coloured chip, picked by relative luminance.
+
+    The priority ramp spans #C9C6BC to #CE3B2B, so a single hardcoded label
+    colour fails WCAG at one end or the other -- white on the yellow monitor
+    chip measures 1.9:1.
+    """
+    r, g, b = (int(background[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    lin = [
+        c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)
+    ]
+    luminance = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    return GROUND if luminance > 0.32 else INK
+
+
+# Scan lifecycle on the same ramp the defects use, so one colour language covers
+# the whole app: in-progress yellow, finished road-paint white, trouble red.
+STATUS_INK = {
+    "running": "#F2C200",
+    "done": "#C9C6BC",
+    "error": "#CE3B2B",
+    "stalled": "#E07B1E",
+    "new": "#75705F",
+}
+
+
+def status_chip(state: str, label: str) -> str:
+    """A scan's state as a marker and a tracked label. Returns HTML, not a widget.
+
+    Replaces the emoji set the Scans page used, which read as clip-art against
+    the mineral ground and carried no colour meaning.
+    """
+    ink = STATUS_INK.get(state, LABEL)
+    return (
+        f'<span style="display:inline-flex; align-items:center; gap:7px;">'
+        f'<span style="width:8px; height:8px; background:{ink}; flex:none;"></span>'
+        f'<span style="font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;'
+        f' color:{ink};">{label}</span></span>'
+    )

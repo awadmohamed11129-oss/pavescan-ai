@@ -11,6 +11,20 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.nav import sidebar_nav
+from app.ui import (
+    ACCENT,
+    INK,
+    LABEL,
+    NOTE,
+    PANEL,
+    PRIORITY_INK,
+    apply_theme,
+    ink_on,
+    page_header,
+    priority_tiles,
+    style_chart,
+)
 from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
 from src.detection.hood_calibration import hood_mask_for_batch
@@ -31,7 +45,22 @@ from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESE
 from src.detection.road_gating import ROAD_MODEL_FILE
 from src.detection.shadow_filter import judge_status as _shadow_judge_status
 
-st.set_page_config(page_title="Detection | PaveScan AI", layout="wide")
+st.set_page_config(page_title="Detection | PaveScan AI", page_icon="🛣️", layout="wide")
+sidebar_nav()
+apply_theme()
+
+
+# src/ must stay streamlit-free (headless workers import it too), so the caching
+# lives here at the call site. Without it, every rerun of this page — every
+# slider nudge — reloaded all YOLO weights from disk.
+@st.cache_resource(show_spinner=False)
+def _cached_ensemble(version: str):
+    return load_ensemble_models(version=version)
+
+
+@st.cache_resource(show_spinner=False)
+def _cached_model(path: str):
+    return load_model(str(path))
 
 
 def _judge_caption(state: str, label: str, filename: str) -> None:
@@ -44,7 +73,10 @@ def _judge_caption(state: str, label: str, filename: str) -> None:
         )
 
 
-st.title("AI Crack Detection")
+page_header(
+    "AI Crack Detection",
+    "Ensemble inference with road-surface gating. Severity is D6433-informed.",
+)
 
 # Consumed here, at the top, not next to the Run button: several st.stop() paths
 # below (model load failure — real on the RAM-tight cloud tier) would otherwise
@@ -78,21 +110,49 @@ def _knob_touched():
     st.session_state["detection_preset"] = CUSTOM_PRESET
 
 
+# Set inside the sidebar, raised in the main body — st.stop() called from
+# within `with st.sidebar:` renders a blank main area with the only explanation
+# hidden in the sidebar.
+_startup_error: str | None = None
+
 # Sidebar controls
 with st.sidebar:
     st.header("Detection Settings")
 
-    # Model mode selector
+    # This page had 16 controls, 13 of them visible by default, and it is the
+    # second page a visitor sees. Everything an expert knob does is still
+    # reachable — it just keeps its preset value instead of competing for
+    # attention on first contact.
+    expert = st.toggle(
+        "Expert controls",
+        value=False,
+        key="expert_controls",
+        help=(
+            "Off: preset, confidence and the display filters. "
+            "On: model selection, resolution, TTA, SAHI, WBF, road gating and "
+            "the shadow/manhole judges. Hidden knobs keep their preset values."
+        ),
+    )
+
     v2_seg_present = (MODELS_DIR / MODEL_VERSIONS["v2"]["seg"]).exists()
     new_det_present = (MODELS_DIR / MODEL_VERSIONS["v3"]["det"]).exists()
-    mode_options = ["Ensemble (Both Models)", "Compare Versions", "Single Model"]
-    mode = st.radio(
-        "Detection Mode",
-        options=mode_options,
-        index=0,
-        key="detection_mode",
-        help="Ensemble merges seg + det for best coverage. Compare runs two model versions side-by-side. Single uses one model.",
-    )
+
+    if expert:
+        mode_options = ["Ensemble (Both Models)", "Compare Versions", "Single Model"]
+        mode = st.radio(
+            "Detection Mode",
+            options=mode_options,
+            index=0,
+            key="detection_mode",
+            help=(
+                "Ensemble merges seg + det for best coverage. Compare runs two "
+                "model versions side-by-side and loads 4-5 models at once "
+                "(~1.5-2 GB peak — it can exhaust a free-tier container). "
+                "Single uses one model."
+            ),
+        )
+    else:
+        mode = "Ensemble (Both Models)"
 
     _prev_detection_mode = st.session_state.get("_prev_detection_mode")
     if (
@@ -111,12 +171,13 @@ with st.sidebar:
             st.session_state.pop(_stale_key, None)
     st.session_state["_prev_detection_mode"] = mode
 
-    if mode == "Compare Versions":
-        if not v2_seg_present:
-            st.error(
-                f"V2 model not found. Drop `{MODEL_VERSIONS['v2']['seg']}` into `models/` and reload."
-            )
-            st.stop()
+    if mode == "Compare Versions" and not v2_seg_present:
+        _startup_error = (
+            f"V2 model not found. Drop `{MODEL_VERSIONS['v2']['seg']}` into "
+            "`models/` and reload."
+        )
+
+    if mode == "Compare Versions" and v2_seg_present:
         pair_options = ["V1 vs V2"]
         if new_det_present:
             pair_options.append("V2 vs V3 (new detector)")
@@ -150,7 +211,7 @@ with st.sidebar:
         )
         st.caption("⚠️ Compare loads 4-5 models (~1.5-2 GB RAM peak).")
 
-    if mode == "Ensemble (Both Models)":
+    if expert and mode == "Ensemble (Both Models)":
         version_labels = {
             "auto": "Auto (app default)",
             "v1": "V1 — original seg + detector",
@@ -171,10 +232,10 @@ with st.sidebar:
                 "V3/V4 require `pavescan_rdd2022_v2.pt` in `models/` — not installed yet. Auto runs as V2 until then."
             )
 
-    available_models = list_available_models()
+    selected_model_path = None
+    available_models = list_available_models() if expert else []
     model_names = [m["name"] for m in available_models]
 
-    selected_model_path = None
     if mode == "Single Model" and model_names:
         selected_name = st.selectbox(
             "Select Model",
@@ -213,79 +274,101 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.header("Advanced Settings")
+    road_model_present = (MODELS_DIR / ROAD_MODEL_FILE).exists()
+    shadow_state = _shadow_judge_status()
+    manhole_state = _manhole_judge_status()
 
-    imgsz = st.select_slider(
-        "Inference Resolution",
-        options=[640, 960, 1280, 1600],
-        key="imgsz",
-        on_change=_knob_touched,
-        help="Higher resolution = more detail = better detection of small cracks. Uses more memory and is slower.",
-    )
-
-    use_tta = st.toggle(
-        "Test-Time Augmentation (TTA)",
-        key="use_tta",
-        on_change=_knob_touched,
-        help="Runs inference multiple times with flips/scales and averages results. ~3-4x slower but ~1-3% more accurate.",
-    )
-
-    use_sahi = st.toggle(
-        "SAHI Tiled Inference",
-        key="use_sahi",
-        on_change=_knob_touched,
-        help="Slices large images into overlapping tiles for detection. Critical for finding small cracks in high-resolution photos. Much slower.",
-    )
-
-    sahi_slice_size = st.session_state.get("sahi_slice_size", 640)
-    if use_sahi:
-        sahi_slice_size = st.select_slider(
-            "SAHI Tile Size",
-            options=[320, 480, 640, 800, 1024],
-            key="sahi_slice_size",
-            on_change=_knob_touched,
-            help="Size of each tile. Smaller = more tiles = catches smaller cracks but slower.",
+    if not expert:
+        # Hidden, not disabled: every knob keeps whatever the active preset set.
+        # The two judges additionally hard-off if their weights are unusable, so
+        # Simple mode can never ask for a judge that is not there.
+        imgsz = st.session_state["imgsz"]
+        use_tta = st.session_state["use_tta"]
+        use_sahi = st.session_state["use_sahi"]
+        sahi_slice_size = st.session_state.get("sahi_slice_size", 640)
+        use_wbf = st.session_state["use_wbf"]
+        use_road_gating = st.session_state["use_road_gating"] and road_model_present
+        flag_shadows = st.session_state["flag_shadows"] and shadow_state == "ready"
+        flag_manholes = st.session_state["flag_manholes"] and manhole_state == "ready"
+        st.caption(
+            f"Running the **{st.session_state['detection_preset']}** preset at "
+            f"{imgsz} px. Turn on Expert controls to change how it runs."
         )
 
-    use_wbf = st.toggle(
-        "Weighted Box Fusion (WBF)",
-        key="use_wbf",
-        on_change=_knob_touched,
-        help="Ensemble-only. Averages overlapping boxes from both models weighted by confidence instead of dropping the loser. Typically +1-3 mAP at minimal extra cost.",
-    )
+if expert:
+    with st.sidebar:
+        st.header("Advanced Settings")
 
-    road_model_present = (MODELS_DIR / ROAD_MODEL_FILE).exists()
-    use_road_gating = st.toggle(
-        "Road-Surface Gating",
-        key="use_road_gating",
-        on_change=_knob_touched,
-        disabled=not road_model_present,
-        help="Keeps only detections on the road surface — removes false positives on vehicles, sidewalks, curbs, and the car's own hood (dashcam footage). Fail-open: images without clear road context are left untouched.",
-    )
-    if not road_model_present:
-        st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
+        imgsz = st.select_slider(
+            "Inference Resolution",
+            options=[640, 960, 1280, 1600],
+            key="imgsz",
+            on_change=_knob_touched,
+            help="Higher resolution = more detail = better detection of small cracks. Uses more memory and is slower.",
+        )
 
-    shadow_state = _shadow_judge_status()
-    flag_shadows = st.toggle(
-        "Flag possible shadows",
-        key="flag_shadows",
-        on_change=_knob_touched,
-        disabled=shadow_state != "ready",
-        help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
-    )
-    _judge_caption(shadow_state, "Shadow", "shadow_judge.pt")
+        use_tta = st.toggle(
+            "Test-Time Augmentation (TTA)",
+            key="use_tta",
+            on_change=_knob_touched,
+            help="Runs inference multiple times with flips/scales and averages results. ~3-4x slower but ~1-3% more accurate.",
+        )
 
-    manhole_state = _manhole_judge_status()
-    flag_manholes = st.toggle(
-        "Flag possible manholes",
-        key="flag_manholes",
-        on_change=_knob_touched,
-        disabled=manhole_state != "ready",
-        help="Tags detections that look like manhole/utility covers (round, regular outline) and downgrades their confidence. Never deletes them — flagged detections stay marked 'possible manhole' and are excluded from the Report's PCI.",
-    )
-    _judge_caption(manhole_state, "Manhole", "manhole_judge.pt")
+        use_sahi = st.toggle(
+            "SAHI Tiled Inference",
+            key="use_sahi",
+            on_change=_knob_touched,
+            help="Slices large images into overlapping tiles for detection. Critical for finding small cracks in high-resolution photos. Much slower.",
+        )
 
-    # Priority filter
+        sahi_slice_size = st.session_state.get("sahi_slice_size", 640)
+        if use_sahi:
+            sahi_slice_size = st.select_slider(
+                "SAHI Tile Size",
+                options=[320, 480, 640, 800, 1024],
+                key="sahi_slice_size",
+                on_change=_knob_touched,
+                help="Size of each tile. Smaller = more tiles = catches smaller cracks but slower.",
+            )
+
+        use_wbf = st.toggle(
+            "Weighted Box Fusion (WBF)",
+            key="use_wbf",
+            on_change=_knob_touched,
+            help="Ensemble-only. Averages overlapping boxes from both models weighted by confidence instead of dropping the loser. Typically +1-3 mAP at minimal extra cost.",
+        )
+
+        use_road_gating = st.toggle(
+            "Road-Surface Gating",
+            key="use_road_gating",
+            on_change=_knob_touched,
+            disabled=not road_model_present,
+            help="Keeps only detections on the road surface — removes false positives on vehicles, sidewalks, curbs, and the car's own hood (dashcam footage). Fail-open: images without clear road context are left untouched.",
+        )
+        if not road_model_present:
+            st.caption(f"Road gating requires `{ROAD_MODEL_FILE}` in `models/`.")
+
+        flag_shadows = st.toggle(
+            "Flag possible shadows",
+            key="flag_shadows",
+            on_change=_knob_touched,
+            disabled=shadow_state != "ready",
+            help="Tags detections that look like shadows cast on the road (poles, cars, wires) and downgrades their confidence. Never deletes them — flagged detections stay in results marked 'possible shadow — review'.",
+        )
+        _judge_caption(shadow_state, "Shadow", "shadow_judge.pt")
+
+        flag_manholes = st.toggle(
+            "Flag possible manholes",
+            key="flag_manholes",
+            on_change=_knob_touched,
+            disabled=manhole_state != "ready",
+            help="Tags detections that look like manhole/utility covers (round, regular outline) and downgrades their confidence. Never deletes them — flagged detections stay marked 'possible manhole' and are excluded from the Report's PCI.",
+        )
+        _judge_caption(manhole_state, "Manhole", "manhole_judge.pt")
+
+with st.sidebar:
+    # Display filters stay visible in both modes — they change what you are
+    # looking at, not how detection runs.
     st.markdown("---")
     st.header("Display Filters")
     display_style = st.radio(
@@ -312,6 +395,11 @@ with st.sidebar:
             for m in ensemble_models:
                 st.caption(f"- {m['name']} ({m['task']}, {m['num_classes']} classes)")
 
+# A sidebar-only failure would otherwise render a completely blank page.
+if _startup_error:
+    st.error(_startup_error)
+    st.stop()
+
 # Check for uploaded images
 uploaded_files = st.session_state.get("uploaded_files", [])
 
@@ -320,6 +408,44 @@ if "priority_overrides" not in st.session_state:
     st.session_state["priority_overrides"] = {}
 
 if not uploaded_files:
+    # An open scan — the bundled demo, or a finished dashcam run — keeps its
+    # results in scan_defects and deliberately clears uploaded_files, because a
+    # scan and a photo batch must never coexist. Detection is a per-photo page,
+    # so there is genuinely nothing to run here; but telling someone holding 385
+    # finished defects that they have "no images uploaded" is simply wrong.
+    _scan_defects = st.session_state.get("scan_defects") or []
+    if _scan_defects:
+        st.info(
+            f"A finished scan is open — **{len(_scan_defects)} defects**, already "
+            "detected. Detection runs on individual photos, so there is nothing "
+            "to run on this page. Your results are waiting on the other three."
+        )
+        _c1, _c2, _c3 = st.columns(3)
+        with _c1:
+            st.page_link(
+                "pages/3_Map.py", label="See them on the map", icon=":material/map:"
+            )
+        with _c2:
+            st.page_link(
+                "pages/4_Report.py",
+                label="Open the PCI report",
+                icon=":material/description:",
+            )
+        with _c3:
+            st.page_link(
+                "pages/5_Scans.py",
+                label="Browse the defect gallery",
+                icon=":material/videocam:",
+            )
+        st.divider()
+        st.caption("Want to watch detection actually run? Upload a photo instead.")
+        st.page_link(
+            "pages/1_Upload.py",
+            label="Upload photos",
+            icon=":material/add_photo_alternate:",
+        )
+        st.stop()
+
     st.warning("No images uploaded. Go to the **Upload** page first.")
     st.page_link("pages/1_Upload.py", label="Go to Upload", icon="\U0001f4e4")
     st.stop()
@@ -328,8 +454,8 @@ if not uploaded_files:
 with st.spinner("Loading model(s)..."):
     if mode == "Ensemble (Both Models)":
         try:
-            ensemble, ensemble_paths = load_ensemble_models(
-                version=st.session_state["ensemble_version"]
+            ensemble, ensemble_paths = _cached_ensemble(
+                st.session_state["ensemble_version"]
             )
         except FileNotFoundError as e:
             st.error(str(e))
@@ -340,8 +466,8 @@ with st.spinner("Loading model(s)..."):
         st.success(f"Ensemble loaded: {', '.join(ensemble.keys())}")
     elif mode == "Compare Versions":
         try:
-            ensemble_v1, paths_v1 = load_ensemble_models(version=left_version)
-            ensemble_v2, paths_v2 = load_ensemble_models(version=right_version)
+            ensemble_v1, paths_v1 = _cached_ensemble(left_version)
+            ensemble_v2, paths_v2 = _cached_ensemble(right_version)
         except FileNotFoundError as e:
             st.error(str(e))
             st.stop()
@@ -350,7 +476,7 @@ with st.spinner("Loading model(s)..."):
             f"{right_label}: {', '.join(ensemble_v2.keys())}"
         )
     else:
-        model = load_model(selected_model_path)
+        model = _cached_model(selected_model_path)
         st.success("Model loaded")
 
 # Run detection button. Sample photos arrive with run_detection_now set so the
@@ -764,33 +890,7 @@ if "detection_results" in st.session_state:
     # PRIORITY METRICS ROW
     # ==========================================
     st.subheader("Safety Priority")
-    pcol1, pcol2, pcol3, pcol4 = st.columns(4)
-
-    critical_count = by_priority.get("critical", 0)
-    urgent_count = by_priority.get("urgent", 0)
-    monitor_count = by_priority.get("monitor", 0)
-    routine_count = by_priority.get("routine", 0)
-
-    pcol1.markdown(
-        f"<div style='text-align:center;padding:8px;background:#FF1744;color:white;border-radius:8px;'>"
-        f"<b>CRITICAL</b><br><span style='font-size:2em;'>{critical_count}</span></div>",
-        unsafe_allow_html=True,
-    )
-    pcol2.markdown(
-        f"<div style='text-align:center;padding:8px;background:#FF9100;color:white;border-radius:8px;'>"
-        f"<b>URGENT</b><br><span style='font-size:2em;'>{urgent_count}</span></div>",
-        unsafe_allow_html=True,
-    )
-    pcol3.markdown(
-        f"<div style='text-align:center;padding:8px;background:#FFC400;color:#333;border-radius:8px;'>"
-        f"<b>MONITOR</b><br><span style='font-size:2em;'>{monitor_count}</span></div>",
-        unsafe_allow_html=True,
-    )
-    pcol4.markdown(
-        f"<div style='text-align:center;padding:8px;background:#00C853;color:white;border-radius:8px;'>"
-        f"<b>ROUTINE</b><br><span style='font-size:2em;'>{routine_count}</span></div>",
-        unsafe_allow_html=True,
-    )
+    priority_tiles(by_priority)
 
     st.markdown("---")
 
@@ -806,18 +906,23 @@ if "detection_results" in st.session_state:
                     go.Pie(
                         labels=["Critical", "Urgent", "Monitor", "Routine"],
                         values=[
-                            critical_count,
-                            urgent_count,
-                            monitor_count,
-                            routine_count,
+                            by_priority.get("critical", 0),
+                            by_priority.get("urgent", 0),
+                            by_priority.get("monitor", 0),
+                            by_priority.get("routine", 0),
                         ],
-                        marker_colors=["#FF1744", "#FF9100", "#FFC400", "#00C853"],
+                        marker_colors=[
+                            PRIORITY_INK["critical"],
+                            PRIORITY_INK["urgent"],
+                            PRIORITY_INK["monitor"],
+                            PRIORITY_INK["routine"],
+                        ],
                         hole=0.4,
                     )
                 ]
             )
             fig.update_layout(title="Safety Priority Distribution")
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(style_chart(fig), width="stretch")
 
         with col_class:
             if summary["by_class"]:
@@ -826,12 +931,12 @@ if "detection_results" in st.session_state:
                         go.Bar(
                             x=list(summary["by_class"].keys()),
                             y=list(summary["by_class"].values()),
-                            marker_color="#FF4B4B",
+                            marker_color=ACCENT,
                         )
                     ]
                 )
                 fig2.update_layout(title="Detections by Class")
-                st.plotly_chart(fig2, width="stretch")
+                st.plotly_chart(style_chart(fig2), width="stretch")
 
     st.markdown("---")
 
@@ -979,23 +1084,28 @@ if "detection_results" in st.session_state:
                 models_str = ", ".join(cluster.get("models_agreeing", [])) or "—"
                 mask_pct = cluster.get("mask_coverage_pct", 0.0)
 
-                chip_color = eff_info["color_hex"]
-                chip_text_color = "#333" if effective == "monitor" else "white"
+                # The screen ramp, not eff_info["color_hex"]: that is the
+                # traffic-light set the printed PDF uses.
+                chip_color = PRIORITY_INK.get(effective, LABEL)
+                chip_text_color = ink_on(chip_color)
                 chip_label = eff_info["label"]
                 if is_overridden:
                     chip_label += " (inspector)"
 
                 st.markdown(
-                    f"<div style='border-left:4px solid {chip_color};padding:10px 14px;"
-                    f"margin:8px 0;background:#fafafa;border-radius:6px;'>"
+                    f"<div style='border-left:3px solid {chip_color};padding:10px 14px;"
+                    # Asphalt's panel, so the card no longer has to fight the
+                    # theme: it used to paint itself #fafafa and then re-declare
+                    # its own text colour to stay legible on top of that.
+                    f"margin:8px 0;background:{PANEL};color:{INK};'>"
                     f"<div style='display:flex;align-items:center;gap:10px;flex-wrap:wrap;'>"
                     f"<span style='font-size:1.05em;font-weight:600;'>"
                     f"Region {cid + 1} &middot; {n_signals} signals &middot; {n_models}-model agreement</span>"
                     f"<span style='background:{chip_color};color:{chip_text_color};"
-                    f"padding:3px 10px;border-radius:12px;font-weight:700;font-size:0.78em;'>"
+                    f"padding:3px 10px;font-weight:700;font-size:0.78em;letter-spacing:0.04em;'>"
                     f"{chip_label}</span>"
                     f"</div>"
-                    f"<div style='color:#888;font-size:0.85em;margin-top:4px;'>"
+                    f"<div style='color:{NOTE};font-size:0.85em;margin-top:4px;'>"
                     f"AI suggests: <b>{suggested.upper()}</b> &middot; "
                     f"Models: {models_str} &middot; Mask coverage: {mask_pct:.0f}%"
                     f"</div>"

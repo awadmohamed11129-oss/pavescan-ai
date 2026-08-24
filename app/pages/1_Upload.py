@@ -11,15 +11,21 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.nav import sidebar_nav
+from app.ui import apply_theme, page_header
 from src.demo.samples import (
     list_samples,
     load_sample_as_upload,
     reset_for_new_images,
 )
 
-st.set_page_config(page_title="Upload | PaveScan AI", layout="wide")
-st.title("Upload Images")
-st.markdown("Upload pavement photos from a phone, dashcam, or any camera.")
+st.set_page_config(page_title="Upload | PaveScan AI", page_icon="🛣️", layout="wide")
+sidebar_nav()
+apply_theme()
+page_header(
+    "Upload Images",
+    "Pavement photos from a phone, a dashcam, or any camera.",
+)
 
 # File uploader
 uploaded_files = st.file_uploader(
@@ -46,9 +52,16 @@ if uploaded_files:
         # it was missing compare_labels.
         reset_for_new_images()
 
-    # Preview images in a grid
-    cols = st.columns(min(len(uploaded_files), 3))
-    for i, file in enumerate(uploaded_files):
+# Preview whatever is actually live in session state, not the uploader's return
+# value. st.file_uploader returns [] on any rerun where the visitor did not
+# re-drop files, and the built-in sample buttons write straight to session
+# state — so reading the widget made this page announce "No images yet" while a
+# sample was loaded and ready to run.
+active_files = st.session_state.get("uploaded_files", [])
+
+if active_files:
+    cols = st.columns(min(len(active_files), 3))
+    for i, file in enumerate(active_files):
         col = cols[i % 3]
         with col:
             # Read image bytes and decode
@@ -82,7 +95,9 @@ if samples:
     st.markdown("### Or start from a built-in sample")
     st.caption(
         "Real road photos bundled with the app. Pick one and detection runs "
-        "straight away — nothing to download."
+        "live — three detection models plus a road-surface pass, about two "
+        "seconds a photo on a laptop and noticeably slower on the hosted "
+        "demo's shared CPU. Nothing to download."
     )
     cols = st.columns(len(samples))
     for col, sample in zip(cols, samples):

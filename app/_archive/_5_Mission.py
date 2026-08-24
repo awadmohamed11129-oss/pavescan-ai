@@ -41,19 +41,28 @@ with st.sidebar:
 
     altitude = st.slider(
         "Altitude (m)",
-        min_value=15, max_value=50, value=25, step=1,
+        min_value=15,
+        max_value=50,
+        value=25,
+        step=1,
         help="Flight altitude above ground. Lower = more detail, higher = more coverage.",
     )
 
     speed = st.slider(
         "Speed (m/s)",
-        min_value=2.0, max_value=8.0, value=4.0, step=0.5,
+        min_value=2.0,
+        max_value=8.0,
+        value=4.0,
+        step=0.5,
         help="Drone ground speed. Slower = sharper photos.",
     )
 
     overlap = st.slider(
         "Photo Overlap (%)",
-        min_value=60, max_value=90, value=75, step=5,
+        min_value=60,
+        max_value=90,
+        value=75,
+        step=5,
         help="Overlap between consecutive photos. Higher = better stitching, more photos.",
     )
 
@@ -132,12 +141,13 @@ if waypoints:
         folium.Marker(
             location=[lat, lon],
             popup=f"WP {i + 1}: ({lat:.6f}, {lon:.6f})",
-            tooltip=f"Waypoint {i + 1}" + (" (Start)" if is_first else " (End)" if is_last else ""),
+            tooltip=f"Waypoint {i + 1}"
+            + (" (Start)" if is_first else " (End)" if is_last else ""),
             icon=folium.DivIcon(
                 html=f'<div style="background:{icon_color};color:white;border-radius:50%;'
-                     f'width:24px;height:24px;text-align:center;line-height:24px;'
-                     f'font-size:12px;font-weight:bold;border:2px solid white;'
-                     f'box-shadow:0 1px 3px rgba(0,0,0,0.3);">{prefix}</div>',
+                f"width:24px;height:24px;text-align:center;line-height:24px;"
+                f"font-size:12px;font-weight:bold;border:2px solid white;"
+                f'box-shadow:0 1px 3px rgba(0,0,0,0.3);">{prefix}</div>',
                 icon_size=(24, 24),
                 icon_anchor=(12, 12),
             ),
@@ -230,9 +240,8 @@ if len(waypoints) >= 2:
             "to fly the route autonomously with ArduPilot."
         )
 
-    with col_preview:
-        with st.expander("Preview .waypoints file"):
-            st.code(wp_content, language="text")
+    with col_preview, st.expander("Preview .waypoints file"):
+        st.code(wp_content, language="text")
 
 elif len(waypoints) == 1:
     st.info("Add at least one more waypoint to see the mission summary.")
@@ -247,7 +256,13 @@ if waypoints:
     st.markdown("---")
     with st.expander(f"Waypoint Coordinates ({len(waypoints)} points)"):
         for i, (lat, lon) in enumerate(waypoints):
-            label = "Start" if i == 0 else "End" if i == len(waypoints) - 1 else f"WP {i + 1}"
+            label = (
+                "Start"
+                if i == 0
+                else "End"
+                if i == len(waypoints) - 1
+                else f"WP {i + 1}"
+            )
             st.text(f"{label}: {lat:.6f}, {lon:.6f}")
 
 # ---------------------------------------------------------------------------

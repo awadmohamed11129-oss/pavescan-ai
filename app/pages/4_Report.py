@@ -9,6 +9,8 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.nav import sidebar_nav
+from app.ui import apply_theme, page_header, pci_card, priority_tiles
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.mapping.geo import assign_coordinates_to_results
@@ -25,8 +27,13 @@ from src.reporting.segments import (
     unplaceable_defects,
 )
 
-st.set_page_config(page_title="Report | PaveScan AI", layout="wide")
-st.title("Inspection Report")
+st.set_page_config(page_title="Report | PaveScan AI", page_icon="🛣️", layout="wide")
+sidebar_nav()
+apply_theme()
+page_header(
+    "Inspection Report",
+    "Per-segment PCI, a defect inventory and a maintenance plan.",
+)
 
 # --- Sidebar: report settings ---
 with st.sidebar:
@@ -131,32 +138,17 @@ st.markdown("---")
 col_pci, col_stats = st.columns([1, 2])
 
 with col_pci:
-    st.markdown(
-        f"""
-        <div style="text-align:center; padding:20px; border-radius:10px; border:2px solid {
-            pci_color
-        };">
-            <div style="font-size:48px; font-weight:bold; color:{pci_color};">{
-            pci_score
-        }</div>
-            <div style="font-size:18px; font-weight:bold; color:{pci_color};">{
-            pci_rating
-        }</div>
-            <div style="font-size:12px; color:#888; margin-top:5px;">{
-            (
-                "Network PCI &middot; distress density over a fixed "
-                f"sample-unit grid &middot; shown across {len(segments)} "
-                f"segments of {segment_len_m:.0f} m"
-                if any(s.get("method") == "density" for s in segments)
-                else f"Network PCI &middot; {len(segments)} segments of "
-                f"{segment_len_m:.0f} m"
-            )
-            if segments
-            else "Pavement Condition Index"
-        }</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    pci_card(
+        pci_score,
+        pci_rating,
+        (
+            "Distress density over a fixed sample-unit grid &middot; shown "
+            f"across {len(segments)} segments of {segment_len_m:.0f} m"
+            if any(s.get("method") == "density" for s in segments)
+            else f"{len(segments)} segments of {segment_len_m:.0f} m"
+        )
+        if segments
+        else "Pavement Condition Index",
     )
 
 with col_stats:
@@ -168,27 +160,7 @@ with col_stats:
 
     # Safety priority metrics
     by_priority = summary.get("by_priority", {})
-    p1, p2, p3, p4 = st.columns(4)
-    p1.markdown(
-        f"<div style='text-align:center;padding:6px;background:#FF1744;color:white;border-radius:6px;'>"
-        f"<b style='font-size:0.75em;'>CRITICAL</b><br><span style='font-size:1.5em;'>{by_priority.get('critical', 0)}</span></div>",
-        unsafe_allow_html=True,
-    )
-    p2.markdown(
-        f"<div style='text-align:center;padding:6px;background:#FF9100;color:white;border-radius:6px;'>"
-        f"<b style='font-size:0.75em;'>URGENT</b><br><span style='font-size:1.5em;'>{by_priority.get('urgent', 0)}</span></div>",
-        unsafe_allow_html=True,
-    )
-    p3.markdown(
-        f"<div style='text-align:center;padding:6px;background:#FFC400;color:#333;border-radius:6px;'>"
-        f"<b style='font-size:0.75em;'>MONITOR</b><br><span style='font-size:1.5em;'>{by_priority.get('monitor', 0)}</span></div>",
-        unsafe_allow_html=True,
-    )
-    p4.markdown(
-        f"<div style='text-align:center;padding:6px;background:#00C853;color:white;border-radius:6px;'>"
-        f"<b style='font-size:0.75em;'>ROUTINE</b><br><span style='font-size:1.5em;'>{by_priority.get('routine', 0)}</span></div>",
-        unsafe_allow_html=True,
-    )
+    priority_tiles(by_priority)
 
     if summary["total_detections"] > 0:
         st.markdown(f"**Average Confidence:** {summary['avg_confidence']:.1%}")

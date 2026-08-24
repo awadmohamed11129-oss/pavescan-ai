@@ -14,10 +14,17 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+from app.nav import sidebar_nav
+from app.ui import NOTE, apply_theme, page_header, status_chip
 from src.video import jobs, scan_store
 
-st.set_page_config(page_title="Scans | PaveScan AI", layout="wide")
-st.title("Video Scans")
+st.set_page_config(page_title="Scans | PaveScan AI", page_icon="🛣️", layout="wide")
+sidebar_nav()
+apply_theme()
+page_header(
+    "Dashcam Scans",
+    "Drop in clips and a background worker scans the whole route.",
+)
 st.markdown(
     "Upload dashcam clips of one drive. PaveScan pulls a frame every few meters "
     "along the GPS track, runs damage detection on each, and merges repeat "
@@ -28,11 +35,11 @@ st.markdown(
 PRIORITY_ORDER = {"critical": 0, "urgent": 1, "monitor": 2, "routine": 3}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 CHIP = {
-    "running": "🔄 Running",
-    "done": "✅ Done",
-    "error": "❌ Failed",
-    "stalled": "⚠️ Stalled",
-    "new": "▫️ Empty",
+    "running": "Running",
+    "done": "Done",
+    "error": "Failed",
+    "stalled": "Stalled",
+    "new": "Empty",
 }
 CARDS_PER_PAGE = 12
 
@@ -142,7 +149,17 @@ else:
 # --- Library ---
 st.subheader("Scan library")
 if not rows:
-    st.caption("No scans yet — upload clips above to create the first one.")
+    # data/scans/ is gitignored, so a fresh clone or the cloud deploy has an
+    # empty library even while the bundled demo scan is open in the viewer
+    # below. A flat "No scans yet" above 385 rendered defects reads as a bug.
+    _active = st.session_state.get("active_scan")
+    if _active and Path(_active).name == "demo_scan":
+        st.caption(
+            "No scans of your own yet — this library lists scans you run here. "
+            "The bundled Toronto drive open below ships pre-processed with the app."
+        )
+    else:
+        st.caption("No scans yet — upload clips above to create the first one.")
 for row in rows:
     derived = row["derived"]
     pr = row["progress"]
@@ -150,8 +167,14 @@ for row in rows:
         c_id, c_status, c_action = st.columns([4, 4, 2])
         c_id.markdown(f"**{row['scan_id']}**")
         c_status.markdown(
-            f"{CHIP.get(derived, derived)}"
-            + (f" — {pr.get('message', '')}" if derived == "done" else "")
+            status_chip(derived, CHIP.get(derived, derived))
+            + (
+                f"<span style='color:{NOTE}; font-size:0.8rem;'> — "
+                f"{pr.get('message', '')}</span>"
+                if derived == "done"
+                else ""
+            ),
+            unsafe_allow_html=True,
         )
         if derived == "done":
             if c_action.button("Open", key=f"open_{row['scan_id']}"):
@@ -229,6 +252,17 @@ if active and _results_mtime(active) is not None:
             -d.get("confidence", 0.0),
         )
     )
+
+    # The bundled demo ships annotated frames for the top-priority defects only,
+    # to keep the repo small. Cards without one still render (text-only), which
+    # degraded silently and read as missing data.
+    if Path(active).name == "demo_scan":
+        st.caption(
+            "Annotated frames ship for the 20 highest-priority defects (19 images "
+            "— two of them share a frame), so the repo stays small. Every other "
+            "defect still lists its type, severity, confidence and GPS fix, just "
+            "without a picture. Run your own scan and every defect gets one."
+        )
 
     n_pages = max(1, -(-len(shown) // CARDS_PER_PAGE))
     if st.session_state.get("scan_page", 1) > n_pages:

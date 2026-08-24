@@ -1,9 +1,74 @@
+# Direction B — "Asphalt". The interface is made of the thing it inspects:
+# warm mineral grey, road-paint white, one high-vis accent. Every value below is
+# a native Streamlit theme token on purpose — the only injected CSS in this app
+# is the short block in app/ui.py for the few things tokens cannot reach.
+
 [theme]
-primaryColor = "#FF4B4B"
-backgroundColor = "#0E1117"
-secondaryBackgroundColor = "#262730"
-textColor = "#FAFAFA"
-font = "sans serif"
+base = "dark"
+
+# Ground and ink. Warm mineral (#1A1917), never blue-black — the whole point of
+# this direction is that it reads as asphalt rather than as a neon dashboard.
+backgroundColor = "#1A1917"
+secondaryBackgroundColor = "#242220"
+textColor = "#EDEAE4"
+
+# The one accent. High-vis yellow is the colour already painted on the road being
+# surveyed, and it is spent on the primary action.
+primaryColor = "#F2C200"
+
+borderColor = "#3A3730"
+showWidgetBorder = true
+showSidebarBorder = true
+
+# Links stay road-paint white and earn their affordance from the underline, so
+# the yellow is not diluted and the cue does not depend on colour alone.
+linkColor = "#EDEAE4"
+linkUnderline = true
+
+# Barlow Condensed carries highway-sign lineage; IBM Plex Mono is the data voice.
+# NOTE: the URL form cannot carry a CSS fallback list — theme_util._parse_font_config
+# splits on the FIRST colon and treats the whole remainder as the href, so a trailing
+# ", monospace" would be baked into the <link> and break the load. One font per line.
+# codeFont is the bare family name: the face is already fetched by `font` above.
+# Body is IBM Plex Sans, NOT Mono, and that is measured rather than taste: with
+# Mono as the body face this page ran 36-41 characters per line at 390 px, which
+# is below the ~45 that prose needs to stay readable, and the honesty/help text
+# here is real paragraphs. Plex Sans and Plex Mono are one superfamily, so the
+# pairing stays exact and the instrument voice survives where it belongs -- on
+# the data, via the stMetricValue rule in app/ui.py.
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+headingFont = "Barlow Condensed:https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+headingFontWeights = 700
+
+# The mockup's stat readout: 34px, semibold, tabular.
+metricValueFontSize = "2.125rem"
+metricValueFontWeight = 600
+
+# Instrument, not app store. Sharp corners.
+baseRadius = "2px"
+buttonRadius = "2px"
+
+# The condition ramp — road-paint white to high-vis yellow to warning red. These
+# feed st.badge and coloured markdown so the ramp is one system everywhere.
+yellowColor = "#F2C200"
+orangeColor = "#E07B1E"
+redColor = "#CE3B2B"
+grayColor = "#9A958A"
+
+dataframeHeaderBackgroundColor = "#242220"
+dataframeBorderColor = "#3A3730"
+
+# The nav is chrome: it sits below the page it frames rather than beside it.
+[theme.sidebar]
+backgroundColor = "#151413"
+borderColor = "#3A3730"
+
+[client]
+# The built-in pages/ nav labels every entry from its filename, which
+# rendered the entry point as a lowercase "dashboard" and could not hide
+# archived pages. app/nav.py defines the navigation instead.
+showSidebarNavigation = false
 
 [server]
 headless = true

@@ -8,17 +8,49 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
+# set_page_config must be the first Streamlit call, and it is the only place the
+# browser tab title and favicon get set for this page. It runs before the weight
+# check below so a first-run download spinner can never precede it.
+st.set_page_config(
+    page_title="PaveScan AI",
+    page_icon="🛣️",
+    layout="wide",
+    # "auto", not "expanded": Streamlit keeps the sidebar open on a desktop but
+    # collapses it under ~768 px. Forcing it expanded meant the app opened on a
+    # phone with the nav covering the entire page.
+    initial_sidebar_state="auto",
+)
+
+from app.nav import sidebar_nav
+from app.ui import apply_theme, page_header
 from scripts.fetch_weights import ensure_weights_present, list_missing_or_invalid
 from src.demo.samples import demo_scan_available, load_demo_scan
 
-if list_missing_or_invalid():
-    with st.spinner(
-        "First-time setup: downloading model weights (~120 MB). "
-        "This takes about a minute on a fast connection..."
-    ):
-        ensure_weights_present()
 
-_MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+@st.cache_resource(show_spinner=False)
+def _weights_ready() -> bool:
+    """Verify the model weights once per server process.
+
+    list_missing_or_invalid() sha256s every weight file (232.5 MB across five
+    files). At module scope that ran on every rerun; cache_resource makes it run
+    once per process, which matters most on a cold cloud disk. The check itself
+    stays in scripts/fetch_weights.py — one source of truth for first-run
+    download detection.
+    """
+    if list_missing_or_invalid():
+        with st.spinner(
+            "First-time setup: downloading model weights (232.5 MB). "
+            "This takes about a minute on a fast connection..."
+        ):
+            ensure_weights_present()
+    return True
+
+
+_weights_ready()
+sidebar_nav()
+apply_theme()
+
+_MODELS_DIR = project_root / "models"
 _AVAILABLE_VERSIONS = []
 if (_MODELS_DIR / "pavescan_crack_seg.pt").exists():
     _AVAILABLE_VERSIONS.append("V1")
@@ -26,95 +58,104 @@ if (_MODELS_DIR / "pavescan_crack_seg_v2.pt").exists():
     _AVAILABLE_VERSIONS.append("V2")
 _VERSIONS_LABEL = "+".join(_AVAILABLE_VERSIONS) if _AVAILABLE_VERSIONS else "none"
 
-st.set_page_config(
-    page_title="PaveScan AI",
-    page_icon="🛣️",
-    layout="wide",
-    initial_sidebar_state="expanded",
+page_header(
+    "PaveScan AI",
+    "Automated pavement inspection from phone or dashcam footage",
 )
-
-st.title("PaveScan AI")
-st.subheader("Automated pavement inspection from phone or dashcam footage")
 
 st.markdown("---")
 
-# Overview cards
+# The proof band. Every figure here is measured from the drive that ships with
+# the app — see data/demo/demo_scan/results.json — not an illustrative number.
+st.markdown("##### A real Toronto drive, already scored")
+
 col1, col2, col3, col4 = st.columns(4)
-
 with col1:
-    st.metric("Pipeline", "Upload → Detect")
-    st.caption("Drop in pavement photos")
-
+    st.metric("Route surveyed", "3.5 km")
+    st.caption("7 dashcam clips, one continuous drive")
 with col2:
-    st.metric("AI Model", f"YOLO11-seg ({_VERSIONS_LABEL})")
-    st.caption("Crack detection & segmentation")
-
+    st.metric("Frames analysed", "693")
+    st.caption("GPS-sampled every 5 m")
 with col3:
-    st.metric("Standard", "ASTM D6433")
-    st.caption("Pavement Condition Index")
-
+    st.metric("Unique defects", "385")
+    st.caption("613 raw sightings, deduplicated")
 with col4:
-    st.metric("Output", "PDF Report")
-    st.caption("Professional inspection report")
+    # Value and rating are split so the number survives a narrow column: at
+    # 390 px "68 · Fair" truncated to "68 · ...". The segment length stays beside
+    # the score because a bare PCI is close to meaningless -- the same route
+    # scores 89 / 68 / 37 at 25 / 100 / 300 m segments.
+    st.metric("Network PCI", "68")
+    st.caption("Fair · 36 segments of 100 m")
+
+if demo_scan_available():
+    if st.button("▶ Open the finished drive", type="primary", width="stretch"):
+        # This button is the product's first impression. A truncated or
+        # hand-edited results.json would otherwise render a raw traceback here.
+        # Parsing happens before any session state is cleared, so a failed load
+        # leaves whatever the visitor already had intact.
+        try:
+            load_demo_scan()
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            st.error(f"The bundled demo could not be loaded: {exc}")
+        else:
+            st.switch_page("pages/3_Map.py")
+    st.caption(
+        "Already processed — the map, the per-segment PCI report and the defect "
+        "gallery all load from bundled results. No upload, no detection run."
+    )
+
+st.markdown("---")
+
+st.markdown("### Two ways in")
+
+photo_col, video_col = st.columns(2)
+
+with photo_col:
+    st.markdown("**Photos** — a handful of images from a phone or any camera.")
+    st.markdown(
+        "Upload → the ensemble runs → review and correct the severity calls → "
+        "export a PDF. Detection runs live here, so this one costs you a wait."
+    )
+    if st.button("🖼 Try a bundled sample photo", width="stretch"):
+        st.switch_page("pages/1_Upload.py")
+    st.caption("Four road photos ship with the app, including a clean one.")
+
+with video_col:
+    st.markdown("**Dashcam video** — a whole street, hands-off.")
+    st.markdown(
+        "Drop in `.TS` clips and a background worker pulls GPS from the "
+        "dashcam's own telemetry, OCRs the burned-in on-screen display for "
+        "longitude, samples a frame every 5 m, runs detection headless, and "
+        "merges repeat sightings of one defect into a single record."
+    )
+    st.page_link(
+        "pages/5_Scans.py",
+        label="Dashcam scans",
+        icon=":material/videocam:",
+        width="stretch",
+    )
+    st.caption("Resumable and crash-safe — it survives a browser refresh.")
 
 st.markdown("---")
 
 st.markdown("""
-### How It Works
+### How it works
 
-1. **Upload** — Drop in pavement photos from a phone, dashcam, or any camera
-2. **Detect** — AI identifies cracks, potholes, and surface defects
-3. **Map** — View detections on an interactive map with severity heatmap
-4. **Report** — Generate a professional PDF inspection report with PCI scores
-
-### Get Started
-
-Use the **sidebar** to navigate between pages, or click below:
+1. **Capture** — pavement photos, or dashcam clips of a whole route
+2. **Detect** — an ensemble of segmentation and detection models finds cracks,
+   potholes and surface defects, with road-surface gating so anything that is
+   not pavement is ignored
+3. **Judge** — trained filters flag likely shadows and utility covers so they do
+   not inflate the score; on the bundled drive that excludes 8 covers, leaving
+   377 of 385 defects scored
+4. **Review** — you can override any severity call, and the report records which
+   calls were AI-suggested and which a human reviewed
+5. **Report** — a PDF with per-segment PCI over 100 m segments, a defect
+   inventory and a maintenance plan grouped by urgency
 """)
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.page_link("pages/1_Upload.py", label="Upload Images", icon="📤")
-with col2:
-    st.page_link("pages/2_Detection.py", label="Run Detection", icon="🔍")
-with col3:
-    st.page_link("pages/3_Map.py", label="View Map", icon="🗺️")
-with col4:
-    st.page_link("pages/4_Report.py", label="Generate Report", icon="📄")
-
-# Two no-setup entry points. st.page_link above is pure navigation and can't run
-# a callback, so these have to be buttons: the demo needs to load the bundled
-# scan into session state before it switches page.
-st.markdown("##### No photos of your own?")
-demo_col, sample_col = st.columns(2)
-
-with demo_col:
-    if demo_scan_available():
-        if st.button("▶ See it in action", type="primary", width="stretch"):
-            # This button is the product's first impression. A truncated or
-            # hand-edited results.json would otherwise render a raw traceback
-            # here. Parsing happens before any session state is cleared, so a
-            # failed load leaves whatever the visitor already had intact.
-            try:
-                load_demo_scan()
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                st.error(f"The bundled demo could not be loaded: {exc}")
-            else:
-                st.switch_page("pages/3_Map.py")
-        st.caption(
-            "A real 3.5 km Toronto dashcam drive, already processed — 385 defects "
-            "on the map with a full PCI report. Nothing to wait for."
-        )
-
-with sample_col:
-    if st.button("🖼 Try a sample photo", width="stretch"):
-        st.switch_page("pages/1_Upload.py")
-    st.caption(
-        "Pick a bundled road photo and watch the AI run on it live. Or upload your own."
-    )
 
 st.markdown("---")
 st.caption(
-    "PaveScan AI | Built with YOLO11, Streamlit, and Python | ASTM D6433 Compliant"
+    f"PaveScan AI | YOLO11 ({_VERSIONS_LABEL}) + SegFormer road gating | "
+    "Streamlit | Severity and PCI are ASTM D6433-informed"
 )
