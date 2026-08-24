@@ -354,6 +354,12 @@ def render(deduct, cdv) -> str:
         '    "published in section C-3 of the same manual"',
         ")",
         "",
+        # These are traced data tables, four points to a line. ruff format would
+        # put one tuple per line and take the file from ~350 lines to ~1060,
+        # which makes a lookup table markedly harder to read and diff for no
+        # benefit. Markers are emitted here, not hand-added, so regenerating
+        # this file does not silently drop them.
+        "# fmt: off",
         "DEDUCT_CURVES: dict[tuple[str, str], tuple[tuple[float, float], ...]] = {",
     ]
     for key in sorted(deduct):
@@ -373,7 +379,7 @@ def render(deduct, cdv) -> str:
                 "        " + ", ".join(f"({d}, {v})" for d, v in pts[i : i + 4]) + ","
             )
         head.append("    ),")
-    head += ["}", ""]
+    head += ["}", "# fmt: on", ""]
     return "\n".join(head)
 
 

@@ -48,6 +48,7 @@ CURVE_SOURCE = (
     "published in section C-3 of the same manual"
 )
 
+# fmt: off
 DEDUCT_CURVES: dict[tuple[str, str], tuple[tuple[float, float], ...]] = {
     ('alligator', 'high'): (
         (-0.9675, 12.48), (-0.9174, 12.7), (-0.8674, 12.93), (-0.8173, 13.32),
@@ -346,3 +347,4 @@ CDV_CURVES: dict[int, tuple[tuple[float, float], ...]] = {
         (101.0, 48.24), (102.0, 48.24),
     ),
 }
+# fmt: on
