@@ -200,11 +200,12 @@ def main() -> int:
         print(f"  caveat: {caveat}")
 
     if args.sensitivity:
-        # PaveScan's absolute PCI moves with segment length (68 points on the
-        # demo scan). A rank statistic should be far steadier, but "should be"
-        # is not evidence -- print the sweep so a reader can see whether this
-        # particular result depends on the knob. The pre-registered row is the
-        # one that counts; the rest are a robustness check, not a menu.
+        # The legacy scorer's absolute PCI moved with segment length (52 points
+        # over 25-300 m on the demo scan). The density scorer, now the default,
+        # takes that to 0 -- but "should be steady" is not evidence, so print
+        # the sweep anyway and let a reader see whether this particular result
+        # depends on the knob. The pre-registered row is the one that counts;
+        # the rest are a robustness check, not a menu.
         print()
         print("-" * 68)
         print("SENSITIVITY - the pre-registered row is the result; others are a check")

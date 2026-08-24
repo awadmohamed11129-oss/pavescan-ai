@@ -6,11 +6,15 @@ PaveScan has no validated correlation against ground-truth segment PCI. The matc
 
 The planned drive covers 50 selected blocks and remains undriven. Until it is captured and compared, the central claim that PaveScan ranks pavement condition usefully is open. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:238-242`, dated 2026-08-23.)
 
-## PCI changes with segment scale
+## PCI depends on an estimated distress extent
 
-The current scorer sums unnormalised per-defect deducts. It does not normalise distress by sample-unit area. The same demo detections produced PCI 88 at 25 m, PCI 66 at 100 m, and PCI 20 at 500 m. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:176-183`, dated 2026-08-23.)
+This limitation replaced an earlier one. Until 2026-08-23 the scorer summed unnormalised per-defect deducts, so the score moved with the reporting segment length: the same demo detections read 89 at 25 m, 68 at 100 m and 37 at 300 m -- a 52-point swing from a display control. The density scorer, now the default, scores a fixed sample-unit grid and reads 85 "Good" at every length from 25 m to 500 m, spread 0. (Source: measured 2026-08-23 against the current demo assets.)
 
-See [Methodology](methodology.md) for the exact departure from ASTM D6433. A density-based replacement is in progress, but no result is claimed here. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-TC-codex-PLAN.md:64-69`, dated 2026-08-23.)
+What remains is a real and smaller dependency. Distress extent per detection is estimated from detection geometry rather than measured on the ground. Varying that assumption between half and double moves network PCI from 90 to 78, a 12-point range. Sample-unit length across the whole ASTM band moves it 1 point; assumed lane width from 3.0 to 4.0 m moves it 3. That assumption is stated rather than hidden, which the segment-length control was not.
+
+The extents were not calibrated to reproduce the previous number, so the level shift from 68 to 85 is a real change of method and not a tuning result. Older reports, screenshots and any figure recorded before 2026-08-23 came from the legacy scorer, which is still reachable as `method="legacy"`.
+
+See [Methodology](methodology.md) for the exact departure from ASTM D6433. This is D6433-informed, not a certified D6433 survey.
 
 ## Width is not a physical measurement
 

@@ -4,6 +4,12 @@ The network-wide compute_pci_score saturates to 0 once a scan holds a few
 hundred defects (deducts sum far past 100). Consultant road-needs studies
 score fixed-length segments instead and report a length-weighted network
 average — this module does the same over the scan's driven route.
+
+Segmenting alone did not finish the job: scoring each segment with the same
+unnormalised deduct sum just moved the dependence onto the segment length, so
+the reference scan read 89 at 25 m and 37 at 300 m on identical detections.
+The density method (the default) scores a fixed sample-unit grid derived from
+route length alone, which takes that spread to 0.
 """
 
 from __future__ import annotations
@@ -18,6 +24,7 @@ from src.reporting.pci import (
     PCI_RATINGS_D6433,
     TARGET_SAMPLE_UNIT_M,
     compute_pci_score,
+    effective_route_len,
     rating_for,
     sample_unit_pci,
 )
@@ -118,7 +125,7 @@ def score_sample_units(
     chainage = build_chainage(coords)
     if not chainage:
         return []
-    route_len = max(chainage.values())
+    route_len = effective_route_len(max(chainage.values()), frame_spacing_m)
     units = build_sample_units(route_len, target_m=target_m, lane_width_m=lane_width_m)
     if not units:
         return []
@@ -170,12 +177,14 @@ def segment_pci(
     the nearest frame by lat/lon). coords: ordered {frame_file: (lat, lon)}
     in route order (the session's scan_coords).
 
-    method="legacy" (the default, and what the app ships) scores each segment
-    directly with compute_pci_score, and so inherits its dependence on the
-    segment length: on the reference scan the network score runs from 89 at
-    25 m to 37 at 300 m, a 52-point spread on identical data.
+    method="legacy" scores each segment directly with compute_pci_score, and so
+    inherits its dependence on the segment length: on the reference scan the
+    network score runs from 89 at 25 m to 37 at 300 m, a 52-point spread on
+    identical data. Kept available and unchanged, but it is no longer the
+    default -- that is exactly the defect it demonstrates.
 
-    method="density" scores a fixed grid of ~64 m sample units instead and
+    method="density" (the default since 2026-08-23, and what the app ships)
+    scores a fixed grid of ~64 m sample units instead and
     reports each segment as the overlap-weighted mean of the units it covers.
     Because the grid depends only on route length, the multiset of unit scores
     is the same whatever the segment length, and the length-weighted network
@@ -193,6 +202,12 @@ def segment_pci(
     n_segments = max(1, math.ceil(route_len / segment_len_m))
 
     if method == "density":
+        # A one-frame route measures zero length, but a frame images a patch of
+        # road, not a point. Legacy emits one segment for it; density would divide
+        # by a zero area and return nothing, which 4_Report.py reads as "no GPS fix
+        # at all" and answers with the legacy network-wide score instead. Give the
+        # degenerate case one frame's worth of road so both methods agree.
+        route_len = effective_route_len(route_len, frame_spacing_m)
         units = score_sample_units(
             defects,
             coords,

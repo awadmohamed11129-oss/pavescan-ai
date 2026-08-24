@@ -202,7 +202,26 @@ ASTM_SAMPLE_UNIT_BAND_M2 = (139.0, 325.0)
 DEFAULT_FRAME_SPACING_M = 5.0
 
 PCI_METHODS = ("legacy", "density")
-DEFAULT_PCI_METHOD = "legacy"
+DEFAULT_PCI_METHOD = "density"
+
+
+def effective_route_len(route_len_m: float, frame_spacing_m: float) -> float:
+    """Route length for area-based scoring, floored at one frame of road.
+
+    A scan with a single located frame measures a route length of zero, and so
+    does one where only a single frame ever got a full GPS fix. Density scoring
+    divides distress by area, so a zero-length route has no area and no score.
+
+    A frame is not a point: it images the stretch of road between it and the
+    next sample, which is what ``frame_spacing_m`` measures. Treating the
+    degenerate case as one frame's worth of road keeps the density path
+    answering for exactly the scans the legacy path answers for -- and legacy
+    does emit one segment here, so without this the two methods disagree about
+    whether a one-frame scan is scoreable at all.
+
+    Real routes are hundreds of metres long and never reach this floor.
+    """
+    return route_len_m if route_len_m > 0 else frame_spacing_m
 
 
 def nominal_extent(

@@ -1,5 +1,7 @@
 """Tests for src/reporting/pci.py — the extracted, dependency-free scorer."""
 
+import itertools
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -372,19 +374,61 @@ def test_flatness_does_not_depend_on_the_assumed_extents():
 def test_legacy_still_shows_the_defect():
     # Regression sentinel. If someone "fixes" the legacy scorer in place, the
     # golden values above move and the before/after story stops being true.
+    # Asks for legacy explicitly: this guards the legacy scorer, so it must not
+    # depend on legacy happening to be the default. It used to, and the default
+    # flip failed it for a reason that had nothing to do with what it guards.
     defects, coords = _load_scan(SCAN_RESULTS)
     scores = [
-        network_pci(segment_pci(defects, coords, length))[0] for length in (25.0, 300.0)
+        network_pci(segment_pci(defects, coords, length, method="legacy"))[0]
+        for length in (25.0, 300.0)
     ]
     assert max(scores) - min(scores) > 40, scores
 
 
-def test_density_is_the_opt_in_and_legacy_is_what_callers_get():
-    assert DEFAULT_PCI_METHOD == "legacy"
+def test_density_is_the_default_and_legacy_is_still_reachable():
+    assert DEFAULT_PCI_METHOD == "density"
     defects, coords = _load_scan(DEMO_RESULTS)
+
     default_rows = segment_pci(defects, coords, 100.0)
-    assert all("method" not in row for row in default_rows)
-    assert network_pci(default_rows)[0] == 68  # the number the app ships today
+    assert all(row["method"] == "density" for row in default_rows)
+    assert network_pci(default_rows)[0] == 85  # what the app shows now
+
+    legacy_rows = segment_pci(defects, coords, 100.0, method="legacy")
+    assert all("method" not in row for row in legacy_rows)
+    assert network_pci(legacy_rows)[0] == 68  # what it showed before the flip
+
+
+def test_the_segment_length_control_no_longer_moves_the_headline():
+    # The whole point of the flip. Same defects, the reporting knob swept over
+    # its full useful range, one number out.
+    defects, coords = _load_scan(DEMO_RESULTS)
+    scores = [
+        network_pci(segment_pci(defects, coords, length))[0]
+        for length in (25.0, 50.0, 100.0, 150.0, 200.0, 300.0)
+    ]
+    assert max(scores) - min(scores) == 0, scores
+
+
+def test_a_one_frame_route_scores_under_both_methods():
+    # Legacy emits one segment for a zero-length route. Density used to return
+    # nothing, which 4_Report.py reads as "no GPS fix at all" and answers with
+    # the network-wide legacy score -- a silent method switch on a real input.
+    coords = {"f000.jpg": (43.0, -79.0)}
+    defects = [
+        {
+            "class_name": "Pothole",
+            "confidence": 0.8,
+            "bbox": [0.0, 0.0, 10.0, 10.0],
+            "severity": "high",
+            "best_frame": "f000.jpg",
+            "lat": 43.0,
+            "lon": -79.0,
+        }
+    ]
+    for method in ("legacy", "density"):
+        rows = segment_pci(defects, coords, 100.0, method=method)
+        assert len(rows) == 1, (method, rows)
+        assert rows[0]["n_defects"] == 1, (method, rows)
 
 
 def test_unknown_method_is_rejected():
@@ -416,3 +460,40 @@ def test_unmapped_class_is_ignored_not_guessed():
     unit = sample_unit_pci([{"class_name": "Rutting", "severity": "high"}], 224.0)
     assert unit["densities"] == {}
     assert unit["pci"] == 100.0
+
+
+# --- the PDF legend has to describe the scale the rating came from ----------
+
+
+def _render(defects, coords, method):
+    from src.reporting.generator import generate_report_html
+
+    segs = segment_pci(defects, coords, 100.0, method=method)
+    score, rating, color = network_pci(segs)
+    frames = [{"filename": f, "result": {"detections": []}} for f in list(coords)[:2]]
+    html = generate_report_html(
+        frames,
+        None,
+        {"project_name": "T", "inspector_name": "I", "notes": ""},
+        detections_override=defects,
+        pci_override=(score, rating, color),
+        segments=segs,
+    )
+    bands = re.findall(r">([A-Za-z ]+) \((\d+)-(\d+)\)</td>", html)
+    return rating, bands
+
+
+def test_report_legend_matches_the_scale_the_rating_came_from():
+    # The legend was five hard-coded bands. Density rates on the seven-band
+    # D6433 table, so a report could print "Serious" or "Failed" above a legend
+    # containing neither, and "Very Poor (0-39)" was wrong under D6433 (25-39).
+    defects, coords = _load_scan(DEMO_RESULTS)
+
+    for method, expected_bands in (("density", 7), ("legacy", 5)):
+        rating, bands = _render(defects, coords, method)
+        assert len(bands) == expected_bands, (method, bands)
+        assert rating in [b[0] for b in bands], (method, rating, bands)
+        # bands must tile 0-100 with no gap and no overlap
+        assert bands[0][2] == "100" and bands[-1][1] == "0", (method, bands)
+        for hi, lo in itertools.pairwise(bands):
+            assert int(hi[1]) - int(lo[2]) == 1, (method, hi, lo)

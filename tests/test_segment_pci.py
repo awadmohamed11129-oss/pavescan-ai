@@ -1,4 +1,13 @@
-"""Tests for per-segment PCI (video scans) — fixes network-PCI saturation at scale."""
+"""Tests for per-segment PCI (video scans) — fixes network-PCI saturation at scale.
+
+These call ``segment_pci`` without ``method=``, so they grade whichever scorer
+is the default -- density since the flip. That is deliberate: they assert
+segmentation mechanics (segment counts, defect placement, chainage, start/end
+metres) which hold for both scorers, and riding the default keeps them testing
+the path the app actually takes. Pinning them to legacy would leave the shipped
+path untested. Tests that grade one specific scorer pass ``method=`` explicitly
+and live in ``test_pci_density.py``.
+"""
 
 import pytest
 

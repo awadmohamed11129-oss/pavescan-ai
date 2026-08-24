@@ -20,13 +20,25 @@ For video, union-find deduplication collapses nearby same-class sightings into u
 
 ## Current PCI calculation
 
-`compute_pci_score` maps each class and severity to a fixed deduct. It sorts those deducts and applies a simple diminishing factor. The factor starts at full value and declines by 0.08 per additional defect, with a floor of 0.20. PCI is then `100 - total_deduct`, clipped to its valid range. (Source: `src/reporting/generator.py:33-60,76-121`.)
+Since 2026-08-23 the default scorer is density-based. `segment_pci(..., method="density")` tiles the driven route into fixed sample units of roughly 224 m2, computes distress density per unit, converts density to deduct values and a Corrected Deduct Value using curves digitised from the ASTM D6433 / TM 5-623 chain, and reports each reporting segment as the overlap-weighted mean of the units it covers. (Source: `src/reporting/pci.py`, `src/reporting/segments.py:108-233`.)
 
-This resembles the language of deduct values and corrected deduct values, but it departs from ASTM D6433 in a load-bearing way. It does not compute distress quantity or density over a fixed sample-unit area. It sums a per-defect penalty. More detections in a longer segment therefore create more deduct, even when the underlying road data is unchanged. (Source: `src/validation/stats.py:43-51`.)
+Because the sample-unit grid is derived from route length alone, it does not depend on the reporting segment length. Measured on the demo scan, network PCI reads 85 "Good" at every segment length from 25 m to 500 m: a spread of 0 points. (Source: measured 2026-08-23 against the current demo assets.)
 
-The effect has been measured on the demo scan. A 25 m segment setting produced PCI 88, rated Good. A 100 m setting produced PCI 66, rated Fair. A 500 m setting produced PCI 20, rated Very Poor. That is a 68-point swing on identical detections. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:176-183`, dated 2026-08-23.)
+### The previous scorer, and why it was replaced
 
-A density-based scorer is in progress in a separate workstream. This document describes the scorer currently present in `generator.py`. It makes no claim about the replacement's result. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-TC-codex-PLAN.md:64-69`, dated 2026-08-23.)
+`compute_pci_score` maps each class and severity to a fixed deduct, sorts those deducts and applies a diminishing factor that starts at full value and declines by 0.08 per additional defect with a floor of 0.20. PCI is then `100 - total_deduct`, clipped to its valid range. (Source: `src/reporting/pci.py:77-118`.)
+
+This resembles the language of deduct values and corrected deduct values, but it departs from ASTM D6433 in a load-bearing way. It does not compute distress quantity or density over a fixed sample-unit area; it sums a per-defect penalty. More detections in a longer segment therefore create more deduct, even when the underlying road data is unchanged. (Source: `src/validation/stats.py:43-51`.)
+
+The effect was measured on the demo scan: 89 "Good" at 25 m, 68 "Fair" at 100 m, 37 "Very Poor" at 300 m, 22 at 500 m. That is a 52-point swing across 25-300 m and 67 across 25-500 m, on identical detections. An earlier version of this file quoted 88 / 66 / 20; those figures predated the demo rescan and were already stale when written. (Source: measured 2026-08-23 against the current demo assets.)
+
+The legacy scorer is still present and unchanged, reachable as `method="legacy"`. It is what the numbers in older reports and screenshots came from.
+
+### What the new number costs
+
+Density trades a 52-point arbitrary control for a disclosed assumption. Distress extent per detection is estimated from detection geometry, not measured on the ground; varying that assumption between half and double moves network PCI from 90 to 78, a 12-point range. Sample-unit length across the whole ASTM band moves it 1 point, and assumed lane width from 3.0 to 4.0 m moves it 3.
+
+The extents were deliberately **not** calibrated to reproduce the old 68. That number is not a measurement -- the same scorer returns 89 at 25 m and 37 at 300 m -- so tuning the new scorer to match it would anchor it to noise and would look like tuning to a target.
 
 ## Route segmentation
 
@@ -46,4 +58,4 @@ That pre-registration closes a researcher degree of freedom. The Report knob can
 
 ## Interpretation
 
-Current PCI values can rank sections only under a fixed configuration. They should not be treated as ASTM D6433-equivalent condition measurements. No validated correlation against a consultant or municipal segment PCI exists yet. See [Limitations](limitations.md) and [Data provenance](data-provenance.md). (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:133-163`, dated 2026-08-23.)
+PCI values no longer depend on the reporting configuration, but they do depend on the extent assumption described above. They should not be treated as ASTM D6433-equivalent condition measurements: distress quantities are estimated from imagery, not measured by a walking survey. No validated correlation against a consultant or municipal segment PCI exists yet. See [Limitations](limitations.md) and [Data provenance](data-provenance.md). (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:133-163`, dated 2026-08-23.)

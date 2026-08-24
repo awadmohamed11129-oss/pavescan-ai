@@ -210,5 +210,8 @@ def test_report_carries_the_spearman_caveat():
 def test_protocol_segment_length_is_pinned():
     # Pre-registered 2026-08-23, before any ground-truth pair existed. Changing
     # this after seeing real data would let the segment length be fitted to the
-    # answer -- PCI on the demo scan spans 68 points across the plausible range.
+    # answer. Under the legacy scorer that was worth 52 points across 25-300 m
+    # on the demo scan; the density default removes the spread, but the pin
+    # stays -- pre-registration is not something you unwind once the hazard it
+    # guarded against looks smaller.
     assert PROTOCOL_SEGMENT_LEN_M == 100.0

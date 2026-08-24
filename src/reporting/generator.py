@@ -23,6 +23,7 @@ from src.reporting.pci import (  # noqa: F401  (deliberate re-exports)
     DEFAULT_DEDUCTS,
     PCI_DEDUCT_VALUES,
     PCI_RATINGS,
+    PCI_RATINGS_D6433,
     compute_pci_score,
     exclude_manhole_suspects,
     rating_for,
@@ -293,9 +294,31 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
     )
 
 
-def _build_methodology_html() -> str:
-    """Build the methodology section for professional credibility."""
-    return """
+def _build_methodology_html(density: bool = False) -> str:
+    """Build the methodology section for professional credibility.
+
+    ``density`` selects the wording for the scorer that actually produced this
+    report's number. The two are genuinely different methods, not two phrasings
+    of one, so a single fixed paragraph would misdescribe one of them.
+    """
+    if density:
+        pci_para = (
+            "<b>PCI Scoring:</b> Distress density per sample unit, converted to "
+            "deduct values and a Corrected Deduct Value using curves digitised "
+            "from the ASTM D6433 / TM 5-623 chain. The route is tiled into "
+            "fixed sample units of about 224 m&sup2;, so the score does not "
+            "change with the reporting segment length. Distress extent is "
+            "estimated from detection geometry rather than measured on the "
+            "ground, which is the main assumption in this number."
+        )
+    else:
+        pci_para = (
+            "<b>PCI Scoring:</b> Type-weighted deduct values with Corrected "
+            "Deduct Value (CDV) diminishing returns, following the ASTM D6433 "
+            "framework. Deducts are calibrated by defect type and severity "
+            "level."
+        )
+    return f"""
     <div class="section" style="page-break-inside:avoid;">
         <h2>Methodology</h2>
         <div style="font-size:10px; color:#444; line-height:1.6;">
@@ -323,9 +346,7 @@ def _build_methodology_html() -> str:
                 direct hazard to road users.
             </p>
             <p>
-                <b>PCI Scoring:</b> Type-weighted deduct values with Corrected Deduct Value (CDV)
-                diminishing returns, following the ASTM D6433 framework. Deducts are calibrated by defect type
-                and severity level.
+                {pci_para}
             </p>
             <p style="color:#888; font-style:italic;">
                 Note: This automated assessment supplements but does not replace professional engineering judgment.
@@ -334,6 +355,29 @@ def _build_methodology_html() -> str:
         </div>
     </div>
     """
+
+
+def _build_pci_scale_html(ratings: list[tuple[int, str, str]]) -> str:
+    """Render the PCI scale legend from the rating table actually in use.
+
+    This used to be five hard-coded bands. The density scorer rates on the
+    seven-band D6433 table, which adds Serious and Failed and starts Very Poor
+    at 25 rather than 0 -- so a report could print a rating word that did not
+    appear in the legend beneath it, and the "Very Poor (0-39)" label was wrong
+    whenever D6433 was the scale. Deriving the legend from the table removes
+    both failure modes by construction.
+    """
+    cells = []
+    upper = 100
+    for threshold, label, color in ratings:
+        # Yellow needs dark text to stay readable in print.
+        text = " color: #333333;" if color.upper() == "#FFD600" else ""
+        cells.append(
+            f'<td style="background-color: {color};{text}">'
+            f"{label} ({threshold}-{upper})</td>"
+        )
+        upper = threshold - 1
+    return "".join(cells)
 
 
 def _build_segment_table_html(segments: list[dict]) -> str:
@@ -401,17 +445,28 @@ def generate_report_html(
         pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
     by_priority = summary.get("by_priority", {})
 
+    # The legend has to describe the scale the printed rating came from.
+    pci_ratings = PCI_RATINGS
     if segments:
-        pci_subtitle = (
-            f"Network PCI &mdash; length-weighted average of {len(segments)} "
-            "road segments (ASTM D6433 deducts per segment)"
-        )
+        if any(s.get("method") == "density" for s in segments):
+            pci_ratings = PCI_RATINGS_D6433
+            pci_subtitle = (
+                f"Network PCI &mdash; length-weighted average of {len(segments)} "
+                "road segments, each scored from distress density over a fixed "
+                "sample-unit grid (D6433-informed, not a certified survey)"
+            )
+        else:
+            pci_subtitle = (
+                f"Network PCI &mdash; length-weighted average of {len(segments)} "
+                "road segments (type-weighted deducts per segment)"
+            )
         segment_table_html = _build_segment_table_html(segments)
     else:
         pci_subtitle = (
             "Based on ASTM D6433 type-weighted deduct values with CDV correction"
         )
         segment_table_html = ""
+    pci_scale_html = _build_pci_scale_html(pci_ratings)
 
     # Generate charts
     chart_b64 = generate_chart_base64(summary)
@@ -439,7 +494,9 @@ def generate_report_html(
     )
 
     # Build methodology
-    methodology_html = _build_methodology_html()
+    methodology_html = _build_methodology_html(
+        density=bool(segments) and any(s.get("method") == "density" for s in segments)
+    )
 
     # Build defect rows: (filename, lat, lon, det) per row
     if detections_override is not None:
@@ -580,7 +637,9 @@ def generate_report_html(
             "<tr><th>#</th><th>File</th><th>Defect Type</th><th>Priority</th>"
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
-            "<th>Deterioration Risk</th></tr>" + inventory_rows + "</table>"
+            "<th>Deterioration Risk</th></tr>"
+            + inventory_rows
+            + "</table>"
             + shown_note
         )
     else:
@@ -754,13 +813,7 @@ def generate_report_html(
         <div class="pci-subtitle">{pci_subtitle}</div>
     </div>
     <table class="pci-scale-table">
-        <tr>
-            <td style="background-color: #FF1744;">Very Poor (0-39)</td>
-            <td style="background-color: #FF9100;">Poor (40-54)</td>
-            <td style="background-color: #FFD600; color: #333333;">Fair (55-69)</td>
-            <td style="background-color: #66BB6A;">Satisfactory (70-84)</td>
-            <td style="background-color: #00C853;">Good (85-100)</td>
-        </tr>
+        <tr>{pci_scale_html}</tr>
     </table>
     {segment_table_html}
 </div>

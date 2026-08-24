@@ -56,13 +56,15 @@ with st.sidebar:
     segment_len_m = DEFAULT_SEGMENT_LEN_M
     if st.session_state.get("scan_defects") and st.session_state.get("scan_coords"):
         segment_len_m = st.number_input(
-            "PCI segment length (m)",
+            "Reporting segment length (m)",
             min_value=25,
             max_value=1000,
             value=int(DEFAULT_SEGMENT_LEN_M),
             step=25,
-            help="Video scans are scored per road segment, like a consultant "
-            "road-needs study; the headline PCI is the length-weighted average.",
+            help="How finely the route is cut up in the segment table below. "
+            "This is a display control: the headline PCI is scored on a fixed "
+            "sample-unit grid and does not change when you move this. It used "
+            "to move the score by more than 50 points, which was a bug.",
         )
 
 # --- Guard: need detection results ---
@@ -141,7 +143,14 @@ with col_pci:
             pci_rating
         }</div>
             <div style="font-size:12px; color:#888; margin-top:5px;">{
-            f"Network PCI &middot; {len(segments)} segments of {segment_len_m:.0f} m"
+            (
+                "Network PCI &middot; distress density over a fixed "
+                f"sample-unit grid &middot; shown across {len(segments)} "
+                f"segments of {segment_len_m:.0f} m"
+                if any(s.get("method") == "density" for s in segments)
+                else f"Network PCI &middot; {len(segments)} segments of "
+                f"{segment_len_m:.0f} m"
+            )
             if segments
             else "Pavement Condition Index"
         }</div>

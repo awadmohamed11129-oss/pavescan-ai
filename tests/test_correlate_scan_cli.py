@@ -86,9 +86,10 @@ def test_a_missing_manifest_is_not_an_error(tmp_path):
 
 
 def test_segment_length_default_is_the_pre_registered_protocol_value():
-    # The knob this pins is a real researcher degree of freedom: PaveScan's
-    # network PCI moves 68 points across 25-500 m on the demo scan. Fixing the
-    # length in advance is what stops the length being chosen after the ground
+    # The knob this pins was a real researcher degree of freedom: under the
+    # legacy scorer PaveScan's network PCI moved 52 points across 25-300 m on
+    # the demo scan. The density default flattens that to 0, but fixing the
+    # length in advance is still what stops it being chosen after the ground
     # truth is visible. If this ever fails, someone changed the protocol -- that
     # needs a deliberate decision and a note in the ledger, not a green test.
     default = build_parser().get_default("segment_len_m")

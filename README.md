@@ -65,7 +65,11 @@ PDF reports group recommended fixes by these urgency timelines.
 
 ### PCI calculation
 
-Implements the ASTM D6433 framework with **type-weighted deduct values** and **corrected deduct values** (`CDV = max(1.0 − 0.08·i, 0.20)` for the i-th highest deduct). Pothole high = 25 deduct, alligator high = 20, longitudinal high = 12, transverse high = 10.
+Video scans are scored on **distress density over a fixed sample-unit grid** (~224 m² units), the D6433 chain of density → deduct → corrected deduct value → PCI, with the curves digitised from TM 5-623. Because the grid is derived from route length alone, the headline PCI does not move when you change the reporting segment length: on the demo drive it reads **85 "Good" at every length from 25 m to 500 m**.
+
+The previous scorer summed **type-weighted deduct values** with corrected deduct values (`CDV = max(1.0 − 0.08·i, 0.20)` for the i-th highest deduct; pothole high = 25, alligator high = 20, longitudinal high = 12, transverse high = 10). It is still available as `method="legacy"` and is what produced every PCI figure recorded before 2026-08-23 — including the 68 "Fair" in older screenshots. It was replaced because the same drive read 89 at 25 m and 37 at 300 m: a 52-point swing from a display control.
+
+This is **D6433-informed, not a certified D6433 survey**. Distress extent per detection is estimated from detection geometry rather than measured on the ground; halving or doubling that assumption moves the score from 90 to 78.
 
 ---
 
@@ -226,7 +230,7 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 - **Ensemble fusion:** Two strategies. **IoU-dedup** (default) keeps the highest-confidence box and merges metadata. **WBF** averages overlapping boxes weighted by confidence. WBF pre-harmonizes generic "crack" labels to specific classes (Pothole/Alligator/etc.) so the fusion can merge across-model agreements rather than producing duplicates.
 - **Severity:** multi-factor scoring described above, calibrated to the ASTM D6433 distress identification manual.
 - **Safety priority:** orthogonal axis to severity — encodes "what must be fixed first" so a small pothole doesn't get triaged as routine despite its low area ratio.
-- **PCI:** 100 − sum of deduct values, with corrected deduct values applied to handle multiple defects on the same section.
+- **PCI:** distress density per fixed sample unit, run through the D6433 density → deduct → corrected-deduct-value chain. The older `100 − sum of deduct values` scorer is still reachable as `method="legacy"`.
 
 ---
 
