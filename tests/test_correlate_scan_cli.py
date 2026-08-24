@@ -282,3 +282,50 @@ def test_the_csv_records_how_its_pci_column_was_produced(tmp_path, monkeypatch, 
     for column in ("pci_method", "segment_len_m", "ground_truth", "planted_auc"):
         assert column in header, f"{column} missing from the CSV"
     assert "synthetic:agree" in first
+
+
+def test_the_refusal_names_the_flag_the_user_actually_passed(
+    tmp_path, monkeypatch, capsys
+):
+    """SystemExit alone would pass if main() died for any unrelated reason.
+
+    argparse.error exits 2 and writes to stderr, so both are pinned: the exit
+    has to be the refusal, not a crash that happens to look like one.
+    """
+    import correlate_scan
+
+    monkeypatch.setattr(correlate_scan, "PCI_METHOD_SUPPORTED", False)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["correlate_scan.py", str(_scan(tmp_path)), "--pci-method", "density"],
+    )
+    with pytest.raises(SystemExit) as exit_info:
+        correlate_scan.main()
+    assert exit_info.value.code == 2
+    assert "--pci-method" in capsys.readouterr().err
+
+
+def test_a_checkout_without_density_reports_legacy_and_says_so(
+    tmp_path, monkeypatch, capsys
+):
+    """The other half of the same guard, and the half provenance depends on.
+
+    Refusing an impossible --pci-method is only useful if the run that is NOT
+    refused also tells the truth. On a checkout predating the density scorer the
+    output must say `legacy`, must not inherit the newer default, and must say
+    why -- otherwise a CSV from an old checkout gets filed under a scorer that
+    machine could not run.
+
+    Both module constants are forced, because on a genuinely old checkout both
+    would be: the flag False and the default 'legacy'. Patching only the flag
+    would simulate a state that never exists.
+    """
+    import correlate_scan
+
+    monkeypatch.setattr(correlate_scan, "PCI_METHOD_SUPPORTED", False)
+    monkeypatch.setattr(correlate_scan, "APP_DEFAULT_PCI_METHOD", "legacy")
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "agree")
+    assert "pci method        : legacy" in out
+    assert "this commit has no other scorer" in out
+    assert "density" not in out
