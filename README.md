@@ -1,10 +1,16 @@
 # PaveScan AI
 
-**Automated pavement-defect inspection from phone or dashcam footage. YOLO11 ensemble plus ASTM D6433 PCI scoring plus printable PDF reports.**
+**Automated pavement-defect inspection from phone or dashcam footage. YOLO11 ensemble, ASTM D6433-informed PCI scoring, printable PDF reports.**
 
 **[Live demo →](https://pavescan-ai-kctjew6jj8tccs79an5dcd.streamlit.app/)** · [Source on GitHub](https://github.com/awadmohamed11129-oss/pavescan-ai)
 
 _Live demo runs on Streamlit Community Cloud's free tier. Recruiters: one-time Google or GitHub sign-in is the platform's anti-abuse gate, not a paywall._
+
+![Three clicks from a cold start to a scored engineering report](assets/readme/three-clicks.gif)
+
+**Three clicks, 1.3 seconds, no upload.** A finished 3.5 km Toronto dashcam drive ships with the
+app: open it, see 377 scored defects on the map, read the PCI report. Nothing to install, nothing
+to wait for.
 
 A unified civil engineering platform that ingests pavement imagery (phone, dashcam, or drone), runs an ensemble of YOLO11 models for crack and pothole detection, scores severity via a multi-factor system informed by ASTM D6433, and produces interactive maps and engineering-grade PDF reports.
 
@@ -12,16 +18,30 @@ A unified civil engineering platform that ingests pavement imagery (phone, dashc
 
 ## At a glance
 
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#242220','primaryTextColor':'#EDEAE4','primaryBorderColor':'#4A463F','lineColor':'#8A857A','secondaryColor':'#242220','tertiaryColor':'#1A1917','fontFamily':'IBM Plex Sans, system-ui, sans-serif','fontSize':'14px'}}}%%
+flowchart TD
+  P["Phone photos"] --> D
+  V["Dashcam .TS clips"] --> W["Background worker<br/>GPS from telemetry, OCR the<br/>on-screen display, sample every 5 m"]
+  W --> D["Ensemble detection<br/>YOLO11 seg + det, SAHI, TTA, WBF"]
+  D --> G["Road-surface gating<br/>SegFormer-b2 — anything off the<br/>pavement is dropped"]
+  G --> J["Trained judges<br/>shadow false-positives,<br/>utility covers"]
+  J --> S["Severity + safety priority<br/>D6433-informed, inspector-overridable"]
+  S --> C["Dedup: 613 raw sightings<br/>to 385 unique defects"]
+  C --> M["Interactive map"]
+  C --> R["PCI + PDF report"]
 ```
-┌────────────┐   ┌─────────────────┐   ┌────────────────────────┐   ┌────────────┐   ┌──────────┐
-│  Phone or  │──▶│  Upload images  │──▶│  Ensemble detection    │──▶│  Map +     │──▶│  PDF     │
-│  dashcam   │   │  (Streamlit)    │   │  (YOLO11 seg + det)    │   │  filters   │   │  report  │
-└────────────┘   └─────────────────┘   │  + SAHI + TTA + WBF    │   └────────────┘   └──────────┘
-                                        │                        │
-                                        │  ASTM D6433 severity   │
-                                        │  + safety priority     │
-                                        └────────────────────────┘
-```
+
+---
+
+## What it looks like
+
+| | |
+|---|---|
+| ![Overview](assets/readme/overview.png) | ![Inspection map](assets/readme/map.png) |
+| **Overview** — every figure measured from the drive that ships with the app. | **Map** — 377 scored defects, sized by safety priority, on a dark basemap. |
+| ![Report](assets/readme/report.png) | ![Detection](assets/readme/detection.png) |
+| **Report** — network PCI, the four priority counts, worst segments by chainage. | **Detection** — four controls by default; twelve behind an Expert toggle. |
 
 ---
 
@@ -36,7 +56,7 @@ A unified civil engineering platform that ingests pavement imagery (phone, dashc
    - **WBF** (Weighted Box Fusion) for ensemble fusion: averages overlapping cross-model boxes weighted by confidence rather than dropping the loser
    - Inference resolution slider (640 / 960 / 1280 / 1600)
 3. **Map:** Folium interactive map with priority-sized markers, severity heatmap, multi-style basemaps. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
-4. **Report:** xhtml2pdf PDF with safety assessment, per-segment PCI over 100 m segments, defect inventory, maintenance plan grouped by urgency, methodology section. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
+4. **Report:** xhtml2pdf PDF with safety assessment, network PCI from distress density plus a per-segment table, defect inventory, maintenance plan grouped by urgency, methodology section. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
 5. **Scans:** upload dashcam `.TS` clips and a detached background worker pulls GPS from the dashcam's own telemetry, OCRs the burned-in on-screen display for longitude, samples a frame every 5 m, runs detection headless, and merges repeat sightings of one defect into a single record. Crash-resumable and it survives a browser refresh. A finished 3.5 km Toronto drive ships with the app.
 6. **Flight planning module** _(archived at `app/_archive/_5_Mission.py`; logic in `src/mission/`)_: built during the original drone-hardware iteration. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot. It sat in `app/pages/` until 2026-08-23 on the mistaken assumption that an underscore prefix hides a page from Streamlit's navigation — it does not, and the page had been showing in the sidebar the whole time.
 
@@ -119,6 +139,7 @@ pavescan-ai/
 ├── app/
 │   ├── dashboard.py              # Streamlit entry point — ALWAYS launch from here
 │   ├── nav.py                    # Sidebar navigation (the built-in pages/ nav is off)
+│   ├── ui.py                     # Asphalt chrome: shared header, priority tiles, PCI card
 │   ├── viewer.py                 # Zoom / pan / fullscreen / side-by-side image compare
 │   ├── _archive/
 │   │   └── _5_Mission.py         # Flight planning, archived after the drone pivot
@@ -152,8 +173,9 @@ pavescan-ai/
 │   ├── mapping/
 │   │   └── geo.py                # EXIF GPS extraction, demo fallback
 │   ├── reporting/
-│   │   ├── generator.py          # PCI calc, D6433-informed deducts, CDV, xhtml2pdf
-│   │   └── segments.py           # Per-segment PCI over 100 m + network average
+│   │   ├── generator.py          # Report HTML + xhtml2pdf (imports matplotlib — 698 ms)
+│   │   ├── pci.py                # Density scorer + deducts + CDV — stdlib only, 1 ms import
+│   │   └── segments.py           # Chainage, sample-unit grid, network average
 │   └── mission/
 │       └── planner.py            # Haversine, FOV geometry, battery check, .waypoints export
 ├── notebooks/
@@ -262,10 +284,10 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 ## Known limitations
 
 - **Width estimation is in pixels, not millimeters.** A 25-pixel-wide crack scored at one mounting height vs another is the same defect at very different real-world widths. The current severity score is calibrated for phone-from-windshield or dashcam mounting height (~1.5 m, wide-angle FoV); deploy at radically different capture geometries and severity will drift. Roadmap: add a manual reference-length calibration UI (click two endpoints on a known-length object once per session, mm/px persists in session state).
-- **No ground-truth validation yet.** A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, network PCI 68 'Fair' over 36 segments of 100 m. What is still missing is the part that would make it *verified* — a manual PCI walk-through of the same route to score against. Until that exists, treat the PCI as a repeatable machine measurement, not a validated one.
+- **No ground-truth validation yet.** A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, 377 scored as damage once utility covers are excluded, network PCI 85 'Good'. What is still missing is the part that would make it *verified* — a manual PCI walk-through of the same route to score against. Until that exists, treat the PCI as a repeatable machine measurement, not a validated one.
 - **Custom drone build shelved.** The original roadmap included a custom F450 build for aerial capture; the project pivoted to dashcam and phone capture, which is cheaper, faster to iterate, and matches the cost-of-survey problem better than dedicated drone time per kilometre. The flight-planning module is preserved in `src/mission/` as a record of the pivot.
 - **Module 2 (site mapping & surveying) is planned, not built.** OpenDroneMap orthomosaic viewer, click-to-measure tools, before/after comparison, and survey-PDF generation are tracked as the next major chunk of work.
-- **Network PCI is sensitive to segment length.** At the shipped 100 m default this route scores 68. The same defects over 25 m segments score 89, and over 300 m score 37 — the deduct sum saturates differently at each length. The number only means something next to the segment length it was computed at, which is why the UI always prints both.
+- **Distress extent is estimated from detection geometry, and that assumption moves the score.** This is the honest successor to a worse problem. The previous scorer made network PCI depend on a *display* control: the same drive read 89 at 25 m segments and 37 at 300 m, a 52-point swing from a dropdown. Density scoring removed that — the demo drive now reads 85 at every length from 25 m to 500 m, spread 0. What remains is a real modelling assumption rather than an artefact: extent per detection is inferred from bounding geometry, not measured in the field. Halving it reads **90 'Good'**, doubling it reads **78 'Satisfactory'** — measured on the demo drive via `segment_pci(..., extent_scale=)`. A rating change across that band is the honest uncertainty on the headline number, and it is the gap a field calibration would close.
 
 ---
 
