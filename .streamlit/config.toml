@@ -56,6 +56,22 @@ orangeColor = "#E07B1E"
 redColor = "#CE3B2B"
 grayColor = "#9A958A"
 
+# st.info and st.success are used on these pages, and an unset blue/green means
+# Streamlit's own #83c9ff and #7defa1 land in a palette that has neither. Asphalt
+# has no green: a quiet road-paint confirmation is the honest equivalent.
+blueColor = "#C9C6BC"
+greenColor = "#C9C6BC"
+
+# The derived red text lands at 4.18:1 on the alert panel -- a marginal AA fail
+# on the CRITICAL banner, which is the one message that must never be hard to
+# read. This measures 5.5:1.
+redTextColor = "#E8705F"
+
+# codeTextColor falls back to greenTextColor when unset, which rendered inline
+# code green.
+codeTextColor = "#C9C6BC"
+codeBackgroundColor = "#0E0D0C"
+
 dataframeHeaderBackgroundColor = "#242220"
 dataframeBorderColor = "#3A3730"
 

@@ -17,6 +17,7 @@ from app.nav import sidebar_nav
 from app.ui import (
     LABEL,
     PRIORITY_INK,
+    RULE,
     SEVERITY_INK,
     apply_theme,
     ink_on,
@@ -29,8 +30,11 @@ from src.mapping.geo import (
     build_marker_data,
     compute_heatmap_data,
 )
+from src.reporting.pci import exclude_manhole_suspects
 
-st.set_page_config(page_title="Map | PaveScan AI", page_icon="🛣️", layout="wide")
+st.set_page_config(
+    page_title="Map | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
 sidebar_nav()
 apply_theme()
 page_header(
@@ -67,7 +71,7 @@ with st.sidebar:
 
     tile_choice = st.selectbox(
         "Map Style",
-        options=["Street", "Satellite", "Topo"],
+        options=["Dark", "Street", "Satellite", "Topo"],
         index=0,
     )
 
@@ -100,6 +104,7 @@ with st.sidebar:
 
 # --- Map tile providers ---
 TILE_OPTIONS = {
+    "Dark": {"tiles": "CartoDB dark_matter"},
     "Street": {"tiles": "OpenStreetMap"},
     "Satellite": {
         "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -145,6 +150,12 @@ if scan_defects and not per_frame_markers:
 else:
     all_markers = build_marker_data(geo_results)
 
+# Utility covers are infrastructure, not damage — off the map and out of the
+# counts, exactly as the Report does it. A red CRITICAL pin dropped on a manhole
+# cover is the precise false alarm the cover judge exists to prevent.
+manholes_excluded = sum(1 for m in all_markers if m.get("manhole_suspect"))
+all_markers = exclude_manhole_suspects(all_markers)
+
 # Apply severity + priority filters
 markers = [
     m
@@ -175,6 +186,11 @@ col4.metric(
     "Monitor / Routine",
     monitor_count + len(all_markers) - critical_count - urgent_count - monitor_count,
 )
+if manholes_excluded:
+    st.caption(
+        f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+        "covers — excluded from the map and the counts above."
+    )
 
 st.markdown("---")
 
@@ -198,6 +214,13 @@ m = folium.Map(
     **tile_config,
 )
 
+m.get_root().header.add_child(
+    folium.Element(
+        "<style>.leaflet-popup-content-wrapper,.leaflet-popup-tip"
+        "{background:#242220;color:#EDEAE4;border-radius:2px}</style>"
+    )
+)
+
 # Marker sizing by priority: critical = largest and most visible
 PRIORITY_RADIUS = {"critical": 14, "urgent": 10, "monitor": 6, "routine": 4}
 
@@ -213,7 +236,7 @@ for marker in markers:
     deterioration_warning = deterioration.get("warning", "")
 
     popup_html = f"""
-    <div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; min-width: 200px;">
+    <div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; min-width: 200px; color:#EDEAE4;">
         <b style="font-size: 14px;">{esc(str(marker["class_name"]))}</b><br>
         <span style="background:{color};color:{ink_on(color)};padding:2px 7px;border-radius:2px;font-weight:700;font-size:0.8em;letter-spacing:0.04em;">
             {priority_label}
@@ -254,11 +277,11 @@ if show_heatmap and markers:
             blur=15,
             min_opacity=0.4,
             gradient={
-                0.2: "blue",
-                0.4: "lime",
-                0.6: "yellow",
-                0.8: "orange",
-                1.0: "red",
+                0.2: RULE,
+                0.4: LABEL,
+                0.6: "#F2C200",
+                0.8: "#E07B1E",
+                1.0: "#CE3B2B",
             },
         ).add_to(m)
 
@@ -308,4 +331,4 @@ else:
 # --- Navigation footer ---
 st.markdown("---")
 st.info("Next step: Generate an inspection **Report** with all findings.")
-st.page_link("pages/4_Report.py", label="Go to Report", icon="\U0001f4c4")
+st.page_link("pages/4_Report.py", label="Go to Report", icon=":material/description:")

@@ -16,9 +16,12 @@ sys.path.insert(0, str(project_root))
 
 from app.nav import sidebar_nav
 from app.ui import NOTE, apply_theme, page_header, status_chip
+from src.reporting.pci import exclude_manhole_suspects
 from src.video import jobs, scan_store
 
-st.set_page_config(page_title="Scans | PaveScan AI", page_icon="🛣️", layout="wide")
+st.set_page_config(
+    page_title="Scans | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
 sidebar_nav()
 apply_theme()
 page_header(
@@ -216,15 +219,26 @@ if active and _results_mtime(active) is not None:
         st.rerun()
 
     dist_m = manifest["frames"][-1]["cum_dist_m"] if manifest.get("frames") else 0.0
+    # Utility covers are infrastructure, not damage. Keep them out of the metrics
+    # so this page agrees with the Report, which excludes them before it counts
+    # anything. `defects` stays raw below: the filters and the table are the
+    # review surface and a flagged cover has to remain reviewable there.
+    counted = exclude_manhole_suspects(defects)
+    manholes_excluded = len(defects) - len(counted)
     m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("Unique defects", len(defects))
+    m1.metric("Unique defects", len(counted))
     m2.metric(
         "Critical",
-        sum(d.get("safety_priority") == "critical" for d in defects),
+        sum(d.get("safety_priority") == "critical" for d in counted),
     )
-    m3.metric("Urgent", sum(d.get("safety_priority") == "urgent" for d in defects))
+    m3.metric("Urgent", sum(d.get("safety_priority") == "urgent" for d in counted))
     m4.metric("Frames analyzed", len(frames))
     m5.metric("Distance", f"{dist_m / 1000:.1f} km")
+    if manholes_excluded:
+        st.caption(
+            f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+            "covers — excluded from the counts above. They stay listed below for review."
+        )
     st.caption(
         "Defect positions come from the drive's GPS track. Open the Map for the "
         "route and the Report for per-segment PCI."

@@ -27,7 +27,9 @@ from src.reporting.segments import (
     unplaceable_defects,
 )
 
-st.set_page_config(page_title="Report | PaveScan AI", page_icon="🛣️", layout="wide")
+st.set_page_config(
+    page_title="Report | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
 sidebar_nav()
 apply_theme()
 page_header(

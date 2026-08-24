@@ -16,8 +16,12 @@ import streamlit as st
 INK = "#EDEAE4"  # road-paint white
 INK_DIM = "#C9C6BC"
 LABEL = "#8A857A"
-NOTE = "#75705F"
-RULE = "#3A3730"
+# NOTE is for note TEXT, so it has to clear AA: #75705F measures 3.55:1 on the
+# ground and fails. #9A958A is 5.89:1. The dimmer value survives as RULE_DIM for
+# hairlines and axes, where contrast minimums do not apply.
+NOTE = "#9A958A"
+RULE_DIM = "#75705F"
+RULE = "#4A463F"
 PANEL = "#242220"
 GROUND = "#1A1917"
 ACCENT = "#F2C200"  # high-vis yellow
@@ -51,8 +55,11 @@ SEVERITY_INK = {
     "low": "#C9C6BC",
 }
 
-_HEADING = '"Barlow Condensed", "Arial Narrow", sans-serif'
-_MONO = '"IBM Plex Mono", ui-monospace, monospace'
+# Single-quoted family names on purpose: these get interpolated into
+# style="..." attributes, and double quotes there close the attribute early --
+# which silently dropped every declaration after font-family.
+_HEADING = "'Barlow Condensed', 'Arial Narrow', sans-serif"
+_MONO = "'IBM Plex Mono', ui-monospace, monospace"
 
 # Everything below is here because no theme token reaches it. Each rule carries
 # the reason it could not be a token.
@@ -88,6 +95,16 @@ _CSS = f"""
     font-family: {_MONO};
     font-variant-numeric: tabular-nums;
 }}
+
+/* Multiselect chips take primaryColor, which put six loud yellow tags in the
+   Map sidebar and undercut the one rule this direction has: the accent is spent
+   once, on the primary action. BaseWeb sets these inline, hence !important. */
+[data-baseweb="tag"] {{
+    background-color: {PANEL} !important;
+    border: 1px solid {RULE};
+    color: {INK} !important;
+}}
+[data-baseweb="tag"] span {{ color: {INK} !important; }}
 
 /* The page name is highway signage. headingFont sets the family but nothing
    sets case or tracking. Scoped to h1 so body headings stay sentence case. */
@@ -162,25 +179,6 @@ def pci_card(score: int, rating: str, sub: str) -> None:
         </div>""",
         unsafe_allow_html=True,
     )
-
-
-def style_chart(fig):
-    """Sit a Plotly figure on the mineral ground instead of its white default.
-
-    Plotly renders in its own canvas, so Streamlit's theme tokens do not reach
-    it and every figure would otherwise punch a white hole in the page.
-    """
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": INK_DIM, "family": "IBM Plex Sans, sans-serif", "size": 12},
-        title_font={"color": INK, "family": "Barlow Condensed, sans-serif", "size": 18},
-        legend={"font": {"color": INK_DIM}},
-        margin={"t": 46, "b": 20, "l": 20, "r": 20},
-    )
-    fig.update_xaxes(gridcolor=RULE, zerolinecolor=RULE, linecolor=RULE)
-    fig.update_yaxes(gridcolor=RULE, zerolinecolor=RULE, linecolor=RULE)
-    return fig
 
 
 def ink_on(background: str) -> str:

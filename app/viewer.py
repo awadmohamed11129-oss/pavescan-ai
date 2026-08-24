@@ -20,6 +20,8 @@ import streamlit.components.v1 as components
 _JPEG_QUALITY = 92
 
 _TEMPLATE = """
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
   html, body { margin: 0; background: transparent; font-family: "IBM Plex Sans", system-ui, sans-serif;
                color: #EDEAE4; }

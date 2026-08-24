@@ -19,7 +19,9 @@ from src.demo.samples import (
     reset_for_new_images,
 )
 
-st.set_page_config(page_title="Upload | PaveScan AI", page_icon="🛣️", layout="wide")
+st.set_page_config(
+    page_title="Upload | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
 sidebar_nav()
 apply_theme()
 page_header(

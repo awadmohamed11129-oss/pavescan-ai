@@ -13,7 +13,7 @@ sys.path.insert(0, str(project_root))
 # check below so a first-run download spinner can never precede it.
 st.set_page_config(
     page_title="PaveScan AI",
-    page_icon="🛣️",
+    page_icon=":material/road:",
     layout="wide",
     # "auto", not "expanded": Streamlit keeps the sidebar open on a desktop but
     # collapses it under ~768 px. Forcing it expanded meant the app opened on a
@@ -81,11 +81,17 @@ with col3:
     st.caption("613 raw sightings, deduplicated")
 with col4:
     # Value and rating are split so the number survives a narrow column: at
-    # 390 px "68 · Fair" truncated to "68 · ...". The segment length stays beside
-    # the score because a bare PCI is close to meaningless -- the same route
-    # scores 89 / 68 / 37 at 25 / 100 / 300 m segments.
-    st.metric("Network PCI", "68")
-    st.caption("Fair · 36 segments of 100 m")
+    # 390 px "85 · Good" truncated to "85 · ...".
+    #
+    # The caption names the METHOD rather than a segment length. Under the old
+    # scorer the same route read 89 / 68 / 37 at 25 / 100 / 300 m segments, so a
+    # bare number was close to meaningless and the length had to travel with it.
+    # The density scorer measures distress over a fixed sample-unit grid, so the
+    # score no longer moves: 85 at 25, 50, 100, 150, 200, 300 and 500 m.
+    # Reproduce: segment_pci(exclude_manhole_suspects(defects), coords, L) then
+    # network_pci(...) over data/demo/demo_scan/results.json.
+    st.metric("Network PCI", "85")
+    st.caption("Good · distress density over a fixed sample-unit grid")
 
 if demo_scan_available():
     if st.button("▶ Open the finished drive", type="primary", width="stretch"):
@@ -116,7 +122,7 @@ with photo_col:
         "Upload → the ensemble runs → review and correct the severity calls → "
         "export a PDF. Detection runs live here, so this one costs you a wait."
     )
-    if st.button("🖼 Try a bundled sample photo", width="stretch"):
+    if st.button("Try a bundled sample photo", width="stretch"):
         st.switch_page("pages/1_Upload.py")
     st.caption("Four road photos ship with the app, including a clean one.")
 
@@ -150,8 +156,9 @@ st.markdown("""
    377 of 385 defects scored
 4. **Review** — you can override any severity call, and the report records which
    calls were AI-suggested and which a human reviewed
-5. **Report** — a PDF with per-segment PCI over 100 m segments, a defect
-   inventory and a maintenance plan grouped by urgency
+5. **Report** — a PDF with PCI scored as distress density over a fixed
+   sample-unit grid, a defect inventory and a maintenance plan grouped by
+   urgency
 """)
 
 st.markdown("---")

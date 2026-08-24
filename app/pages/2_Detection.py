@@ -23,7 +23,6 @@ from app.ui import (
     ink_on,
     page_header,
     priority_tiles,
-    style_chart,
 )
 from app.viewer import zoomable_image, zoomable_row
 from src.detection.clustering import apply_priority_overrides
@@ -44,8 +43,11 @@ from src.detection.model import (
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
 from src.detection.shadow_filter import judge_status as _shadow_judge_status
+from src.reporting.pci import exclude_manhole_suspects
 
-st.set_page_config(page_title="Detection | PaveScan AI", page_icon="🛣️", layout="wide")
+st.set_page_config(
+    page_title="Detection | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
 sidebar_nav()
 apply_theme()
 
@@ -416,9 +418,11 @@ if not uploaded_files:
     _scan_defects = st.session_state.get("scan_defects") or []
     if _scan_defects:
         st.info(
-            f"A finished scan is open — **{len(_scan_defects)} defects**, already "
-            "detected. Detection runs on individual photos, so there is nothing "
-            "to run on this page. Your results are waiting on the other three."
+            f"A finished scan is open — **{len(_scan_defects)} detections**, "
+            f"**{len(exclude_manhole_suspects(_scan_defects))} scored as damage** "
+            "once utility covers are excluded. Detection runs on individual "
+            "photos, so there is nothing to run on this page. Your results are "
+            "waiting on the other three."
         )
         _c1, _c2, _c3 = st.columns(3)
         with _c1:
@@ -706,8 +710,15 @@ if st.session_state.get("compare_mode"):
     timing = st.session_state.get("compare_timing", {"v1": 0, "v2": 0})
     cmp_left, cmp_right = st.session_state.get("compare_labels", ("V1", "V2"))
 
-    all_v1 = [d for r in results_v1 for d in r["result"]["detections"]]
-    all_v2 = [d for r in results_v2 for d in r["result"]["detections"]]
+    # Covers are excluded here too, so the comparison counts damage rather than
+    # infrastructure. The IoU agreement loop below deliberately keeps the raw
+    # detections: it is measuring detector output, not damage.
+    all_v1 = exclude_manhole_suspects(
+        [d for r in results_v1 for d in r["result"]["detections"]]
+    )
+    all_v2 = exclude_manhole_suspects(
+        [d for r in results_v2 for d in r["result"]["detections"]]
+    )
     sum_v1 = summarize_detections(all_v1)
     sum_v2 = summarize_detections(all_v2)
 
@@ -836,12 +847,7 @@ if "detection_results" in st.session_state:
     all_dets = [d for r in results for d in r["result"]["detections"]]
     manholes_excluded = sum(1 for d in all_dets if d.get("manhole_suspect"))
     if manholes_excluded:
-        # Same predicate as src.reporting.generator.exclude_manhole_suspects,
-        # inlined: importing that module here would drag matplotlib and
-        # xhtml2pdf (~1.3 s) onto the page that reruns most often. The predicate
-        # belongs in src/detection/manhole_filter.py next to the flag that sets
-        # it, so both pages can import one cheap definition.
-        all_dets = [d for d in all_dets if not d.get("manhole_suspect")]
+        all_dets = exclude_manhole_suspects(all_dets)
     summary = summarize_detections(all_dets)
 
     # ==========================================
@@ -922,7 +928,7 @@ if "detection_results" in st.session_state:
                 ]
             )
             fig.update_layout(title="Safety Priority Distribution")
-            st.plotly_chart(style_chart(fig), width="stretch")
+            st.plotly_chart(fig, width="stretch")
 
         with col_class:
             if summary["by_class"]:
@@ -936,7 +942,7 @@ if "detection_results" in st.session_state:
                     ]
                 )
                 fig2.update_layout(title="Detections by Class")
-                st.plotly_chart(style_chart(fig2), width="stretch")
+                st.plotly_chart(fig2, width="stretch")
 
     st.markdown("---")
 
