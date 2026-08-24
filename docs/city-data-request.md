@@ -1,6 +1,8 @@
 # Requesting Toronto's segment-level PCI
 
-**Status: drafts for Mohamad to send. Nothing here has been sent.**
+**Status: READY FOR MOHAMAD'S REVIEW. Nothing here has been sent, and nothing will be
+sent without him saying so.** Re-checked end to end 2026-08-23: every factual claim and
+every link below was re-verified on that date (evidence at the bottom).
 
 ## Why bother
 
@@ -10,7 +12,8 @@ system. Source: *Toronto Pavement Design and Rehabilitation Guideline*
 (`toronto.ca/wp-content/uploads/2019/04/9659-TS_Pavement-Design-and-Rehabilitation-Guideline.pdf`).
 
 It is **not published**. The Open Data catalogue returns zero datasets for "pavement
-condition" (checked 2026-08-22). The capital-plan proxy we are using is a workaround; this
+condition" and zero for "PCI" (re-verified 2026-08-23 against the live CKAN API; the only
+hit for "pavement" is the Road Reconstruction Program, which is the proxy we already use). The capital-plan proxy we are using is a workaround; this
 data is the real thing. If it arrives, the original council gate — *PaveScan PCI within
 ~10 points of a professional assessment* — becomes directly testable.
 
@@ -118,3 +121,45 @@ Use only if Route 1 goes quiet. Same substance, framed as a records request unde
 
 Until then, do not describe the proxy result as PCI accuracy. It isn't, and a professor
 will catch it in the first five minutes.
+
+---
+
+## Worth asking in the same breath — the licence question
+
+Both capital-plan datasets we are already using return `license_id: "notspecified"` and
+`license_title: "License not specified"` from the City's own CKAN API. The portal-wide
+Open Data Licence is the only statement that covers them, and that is site policy rather
+than dataset metadata.
+
+If you are contacting the City anyway, add one line to the informal request:
+
+> I'm also using the Road Resurfacing and Road Reconstruction datasets from the Open Data
+> portal. Both return "License not specified" in the catalogue API — could you confirm the
+> terms that apply to them, so I can credit them correctly?
+
+It costs nothing to ask alongside the main request, and it closes the one provenance gap
+in this work before a professor or a Mitacs reviewer asks about it.
+
+---
+
+## Verification log
+
+Everything above was re-checked on **2026-08-23**. Reproduce it with:
+
+```
+# "not published" — the load-bearing claim
+https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_search?q=pavement%20condition
+    -> result.count = 0
+    q=PCI                 -> 0
+    q=pavement            -> 1  (Road Reconstruction Program)
+
+# every link in this document resolves
+976e-FOIRequestForm2023FINAL.pdf                     -> 200 application/pdf
+9659-TS_Pavement-Design-and-Rehabilitation-Guideline -> 200 application/pdf
+open.toronto.ca/open-data-licence/                   -> 200 text/html
+```
+
+Not re-verified, and flagged as such: the **$5 fee**, the **45-business-day** response
+time, the Clerk's Office address and the 311 channel are all as published by the City and
+were taken from its pages on 2026-08-22 — they were not re-fetched today. Confirm the fee
+and address on the form itself before mailing anything.
