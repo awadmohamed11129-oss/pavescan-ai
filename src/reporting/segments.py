@@ -11,7 +11,16 @@ from __future__ import annotations
 import math
 
 from src.mission import haversine
-from src.reporting.generator import PCI_RATINGS, compute_pci_score
+from src.reporting.pci import (
+    DEFAULT_FRAME_SPACING_M,
+    DEFAULT_LANE_WIDTH_M,
+    DEFAULT_PCI_METHOD,
+    PCI_RATINGS_D6433,
+    TARGET_SAMPLE_UNIT_M,
+    compute_pci_score,
+    rating_for,
+    sample_unit_pci,
+)
 
 DEFAULT_SEGMENT_LEN_M = 100.0
 
@@ -44,29 +53,184 @@ def build_chainage(
     return chainage
 
 
-def _rating(score: int) -> tuple[str, str]:
-    for threshold, label, color in PCI_RATINGS:
-        if score >= threshold:
-            return label, color
-    return PCI_RATINGS[-1][1], PCI_RATINGS[-1][2]
+def _place(defects, chainage, coords):
+    """Yield (chainage_m, defect) for every defect that can be positioned."""
+    for d in defects:
+        pos = chainage.get(d.get("best_frame"))
+        if pos is None:
+            lat, lon = d.get("lat"), d.get("lon")
+            if lat is None or lon is None:
+                continue
+            nearest = min(
+                chainage,
+                key=lambda f: haversine(lat, lon, coords[f][0], coords[f][1]),
+            )
+            pos = chainage[nearest]
+        yield pos, d
+
+
+def build_sample_units(
+    route_len_m: float,
+    *,
+    target_m: float = TARGET_SAMPLE_UNIT_M,
+    lane_width_m: float = DEFAULT_LANE_WIDTH_M,
+) -> list[dict]:
+    """Tile the route with equal-length sample units of about ``target_m``.
+
+    The count is chosen nearest the target and the length divided out evenly,
+    rather than laying fixed 64 m units and leaving whatever remains as a
+    ragged tail. A 3571 m route would otherwise end in a 51 m offcut, and a
+    3521 m one in a 1 m offcut whose score is decided by whether a single
+    defect happens to fall in it.
+
+    Even division keeps every unit between roughly 43 m and 85 m for any route
+    over 43 m, so the area stays inside the 139-325 m2 band the standard allows
+    for asphalt. Crucially the tiling depends only on route length, never on
+    the reporting segment length -- that independence is what makes the score
+    stable against the segment-length control.
+    """
+    if route_len_m <= 0:
+        return []
+    n = max(1, round(route_len_m / target_m))
+    unit_len = route_len_m / n
+    return [
+        {
+            "index": i,
+            "start_m": i * unit_len,
+            "end_m": (i + 1) * unit_len,
+            "length_m": unit_len,
+            "area_m2": unit_len * lane_width_m,
+        }
+        for i in range(n)
+    ]
+
+
+def score_sample_units(
+    defects: list[dict],
+    coords: dict[str, tuple[float, float]],
+    *,
+    target_m: float = TARGET_SAMPLE_UNIT_M,
+    lane_width_m: float = DEFAULT_LANE_WIDTH_M,
+    frame_spacing_m: float = DEFAULT_FRAME_SPACING_M,
+    extent_scale: float = 1.0,
+) -> list[dict]:
+    """Lay the sample-unit grid over the route and score each unit."""
+    chainage = build_chainage(coords)
+    if not chainage:
+        return []
+    route_len = max(chainage.values())
+    units = build_sample_units(route_len, target_m=target_m, lane_width_m=lane_width_m)
+    if not units:
+        return []
+    unit_len = units[0]["length_m"]
+    buckets: list[list[dict]] = [[] for _ in units]
+    for pos, d in _place(defects, chainage, coords):
+        buckets[min(int(pos // unit_len), len(units) - 1)].append(d)
+    for unit, bucket in zip(units, buckets):
+        scored = sample_unit_pci(
+            bucket,
+            unit["area_m2"],
+            frame_spacing_m=frame_spacing_m,
+            lane_width_m=lane_width_m,
+            extent_scale=extent_scale,
+        )
+        unit["pci"] = scored["pci"]
+        unit["n_defects"] = len(bucket)
+        unit["cdv"] = scored["cdv"]
+        unit["q"] = scored["q"]
+        unit["densities"] = scored["densities"]
+    return units
+
+
+def _overlap_mean(start_m: float, end_m: float, units: list[dict]) -> float | None:
+    """Overlap-weighted mean of the sample units covering [start_m, end_m)."""
+    num = den = 0.0
+    for u in units:
+        overlap = min(end_m, u["end_m"]) - max(start_m, u["start_m"])
+        if overlap > 0:
+            num += u["pci"] * overlap
+            den += overlap
+    return num / den if den > 0 else None
 
 
 def segment_pci(
     defects: list[dict],
     coords: dict[str, tuple[float, float]],
     segment_len_m: float = DEFAULT_SEGMENT_LEN_M,
+    *,
+    method: str = DEFAULT_PCI_METHOD,
+    sample_unit_m: float = TARGET_SAMPLE_UNIT_M,
+    lane_width_m: float = DEFAULT_LANE_WIDTH_M,
+    frame_spacing_m: float = DEFAULT_FRAME_SPACING_M,
+    extent_scale: float = 1.0,
 ) -> list[dict]:
     """Split the driven route into fixed-length segments and score each one.
 
     defects: deduped scan defects (positioned by best_frame, falling back to
     the nearest frame by lat/lon). coords: ordered {frame_file: (lat, lon)}
     in route order (the session's scan_coords).
+
+    method="legacy" (the default, and what the app ships) scores each segment
+    directly with compute_pci_score, and so inherits its dependence on the
+    segment length: on the reference scan the network score runs from 89 at
+    25 m to 37 at 300 m, a 52-point spread on identical data.
+
+    method="density" scores a fixed grid of ~64 m sample units instead and
+    reports each segment as the overlap-weighted mean of the units it covers.
+    Because the grid depends only on route length, the multiset of unit scores
+    is the same whatever the segment length, and the length-weighted network
+    mean over a partition of the same interval is therefore identical -- the
+    control cancels algebraically rather than merely coming out close. Segment
+    rows then also carry pci_exact, the unrounded value, so that per-segment
+    rounding cannot reintroduce a point of drift.
     """
+    if method not in ("legacy", "density"):
+        raise ValueError(f"unknown PCI method {method!r}")
     chainage = build_chainage(coords)
     if not chainage:
         return []
     route_len = max(chainage.values())
     n_segments = max(1, math.ceil(route_len / segment_len_m))
+
+    if method == "density":
+        units = score_sample_units(
+            defects,
+            coords,
+            target_m=sample_unit_m,
+            lane_width_m=lane_width_m,
+            frame_spacing_m=frame_spacing_m,
+            extent_scale=extent_scale,
+        )
+        if not units:
+            return []
+        counts = [0] * n_segments
+        for pos, _ in _place(defects, chainage, coords):
+            counts[min(int(pos // segment_len_m), n_segments - 1)] += 1
+        segments = []
+        for i in range(n_segments):
+            start = i * segment_len_m
+            end = min((i + 1) * segment_len_m, route_len)
+            exact = _overlap_mean(start, end, units)
+            if exact is None:
+                continue  # zero-length trailing sliver; do not credit it 100
+            score = max(0, min(100, round(exact)))
+            rating, color = rating_for(score, PCI_RATINGS_D6433)
+            segments.append(
+                {
+                    "index": i,
+                    "start_m": start,
+                    "end_m": end,
+                    "length_m": max(end - start, 0.0),
+                    "pci": score,
+                    "pci_exact": exact,
+                    "rating": rating,
+                    "color": color,
+                    "n_defects": counts[i],
+                    "method": "density",
+                    "n_sample_units": len(units),
+                }
+            )
+        return segments
 
     buckets: list[list[dict]] = [[] for _ in range(n_segments)]
     for d in defects:
@@ -114,14 +278,28 @@ def segment_pci(
 def network_pci(segments: list[dict]) -> tuple[int, str, str]:
     """Length-weighted average of segment PCIs -> (score, rating, color)."""
     if not segments:
-        return 100, *_rating(100)
+        return 100, *rating_for(100)
+
+    # Prefer the unrounded per-segment value where the scorer supplies one.
+    # Rounding each segment to an integer before averaging costs up to a point
+    # of drift across the segment-length sweep, which is small but avoidable
+    # and would otherwise be the only thing keeping the density method from
+    # being exactly flat.
+    def value(s):
+        return s.get("pci_exact", s["pci"])
+
     total = sum(s["length_m"] for s in segments)
     if total <= 0:
-        avg = sum(s["pci"] for s in segments) / len(segments)
+        avg = sum(value(s) for s in segments) / len(segments)
     else:
-        avg = sum(s["pci"] * s["length_m"] for s in segments) / total
+        avg = sum(value(s) * s["length_m"] for s in segments) / total
     score = max(0, min(100, round(avg)))
-    return score, *_rating(score)
+    bands = (
+        PCI_RATINGS_D6433
+        if any(s.get("method") == "density" for s in segments)
+        else None
+    )
+    return (score, *rating_for(score, bands)) if bands else (score, *rating_for(score))
 
 
 def unplaceable_defects(

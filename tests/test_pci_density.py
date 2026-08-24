@@ -1,0 +1,418 @@
+"""Tests for src/reporting/pci.py — the extracted, dependency-free scorer."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.reporting.pci import (
+    ASTM_SAMPLE_UNIT_BAND_M2,
+    DEFAULT_PCI_METHOD,
+    PCI_RATINGS,
+    compute_pci_score,
+    corrected_deduct_value,
+    deduct_value,
+    exclude_manhole_suspects,
+    nominal_extent,
+    rating_for,
+    sample_unit_pci,
+)
+from src.reporting.segments import (
+    build_sample_units,
+    network_pci,
+    segment_pci,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+HEAVY = ("matplotlib", "matplotlib.pyplot", "xhtml2pdf", "xhtml2pdf.pisa", "reportlab")
+
+
+def _in_subprocess(code: str) -> str:
+    """Run code in a clean interpreter — this process has already imported
+    the heavy modules via other tests, so import hygiene can only be checked
+    from a fresh one."""
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout.strip()
+
+
+def test_importing_pci_does_not_pull_the_report_renderer():
+    # The whole point of the split: a caller wanting only a PCI number must
+    # not pay for matplotlib + xhtml2pdf (~0.68 s, ~56 MB RSS before this).
+    loaded = _in_subprocess(
+        "import sys, src.reporting.pci\n"
+        f"print(','.join(n for n in {HEAVY!r} if n in sys.modules))"
+    )
+    assert loaded == "", f"pci.py dragged in heavy modules: {loaded}"
+
+
+def test_importing_segments_does_not_pull_the_report_renderer():
+    # segments.py used to import from generator.py, which is how the cost
+    # reached every per-segment PCI caller.
+    loaded = _in_subprocess(
+        "import sys, src.reporting.segments\n"
+        f"print(','.join(n for n in {HEAVY!r} if n in sys.modules))"
+    )
+    assert loaded == "", f"segments.py dragged in heavy modules: {loaded}"
+
+
+def test_package_import_stays_light_but_renderer_names_still_resolve():
+    # src/reporting/__init__.py runs before any submodule, so an eager import
+    # of generator there would defeat the split. PEP 562 keeps it lazy while
+    # `from src.reporting import generate_report_html` keeps working.
+    out = _in_subprocess(
+        "import sys, src.reporting as r\n"
+        f"before = [n for n in {HEAVY!r} if n in sys.modules]\n"
+        "fn = r.generate_report_html\n"
+        f"after = [n for n in {HEAVY!r} if n in sys.modules]\n"
+        "print(f'{bool(before)}|{callable(fn)}|{bool(after)}')"
+    )
+    assert out == "False|True|True"
+
+
+def test_generator_still_re_exports_the_moved_names():
+    # app/pages/4_Report.py and two existing test files import these from
+    # generator; the extraction must not force them to change.
+    from src.reporting import generator
+
+    for name in (
+        "PCI_RATINGS",
+        "PCI_DEDUCT_VALUES",
+        "DEFAULT_DEDUCTS",
+        "_CLASS_TO_CATEGORY",
+        "compute_pci_score",
+        "exclude_manhole_suspects",
+    ):
+        assert hasattr(generator, name), f"generator lost {name}"
+
+
+def test_rating_for_matches_the_bands():
+    assert rating_for(100) == ("Good", "#00C853")
+    assert rating_for(85) == ("Good", "#00C853")
+    assert rating_for(84) == ("Satisfactory", "#66BB6A")
+    assert rating_for(55) == ("Fair", "#FFD600")
+    assert rating_for(0) == ("Very Poor", "#FF1744")
+    # every band label is reachable
+    assert {rating_for(t)[0] for t, _, _ in PCI_RATINGS} == {
+        label for _, label, _ in PCI_RATINGS
+    }
+
+
+def test_legacy_scorer_is_unchanged_on_the_bundled_demo_scan():
+    # Golden value on real data (385 defects). If the legacy default ever
+    # moves, this fails — which is the safety net for shipping the density
+    # scorer default-OFF.
+    import json
+
+    results = json.loads(
+        (REPO_ROOT / "data" / "demo" / "demo_scan" / "results.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    defects = results["defects"]
+    assert len(defects) == 385
+    assert compute_pci_score(defects) == (0, "Very Poor", "#FF1744")
+
+
+def test_empty_detections_score_100_good():
+    assert compute_pci_score([]) == (100, "Good", "#00C853")
+
+
+def test_exclude_manhole_suspects_drops_only_flagged():
+    dets = [
+        {"class_name": "Pothole", "severity": "high"},
+        {"class_name": "Pothole", "severity": "high", "manhole_suspect": True},
+        {"class_name": "Pothole", "severity": "high", "manhole_suspect": False},
+    ]
+    assert len(exclude_manhole_suspects(dets)) == 2
+
+
+# ---------------------------------------------------------------------------
+# Density scoring: the TM 5-623 chain, and the scale-dependence it exists to fix
+# ---------------------------------------------------------------------------
+
+SCAN_RESULTS = (
+    Path(r"C:\Garage\civil-drone\pavescan-ai")
+    / "data"
+    / "scans"
+    / "scan_20260815-072223_404a"
+    / "results.json"
+)
+DEMO_RESULTS = REPO_ROOT / "data" / "demo" / "demo_scan" / "results.json"
+
+
+def _load_scan(path):
+    import json
+
+    if not path.exists():
+        pytest.skip(f"{path} not available (scan data is git-ignored)")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    coords = {
+        f["file"]: (f["lat"], f["lon"])
+        for f in data["frames"]
+        if f.get("lat") is not None and f.get("lon") is not None
+    }
+    return exclude_manhole_suspects(data["defects"]), coords
+
+
+def _straight_route(n_frames, spacing_deg=0.000045):
+    """A due-north route; ~5 m between consecutive frames."""
+    return {f"f{i:05d}.jpg": (43.8 + i * spacing_deg, -79.2) for i in range(n_frames)}
+
+
+def _defect(frame, class_name="Longitudinal_Crack", severity="low"):
+    return {"class_name": class_name, "severity": severity, "best_frame": frame}
+
+
+# --- the published readings the whole chain is anchored to ------------------
+
+
+def test_deduct_matches_the_manual_worked_examples():
+    # TM 5-623 section C-3 works two readings off figure C-1 in full: 6 sq ft
+    # of low alligator cracking in a 2500 sq ft sample unit is 0.24 % density
+    # and reads a deduct of 4; 16 sq ft medium is 0.64 % and reads 17.
+    assert deduct_value("alligator", "low", 0.24) == pytest.approx(4.0, abs=1.5)
+    assert deduct_value("alligator", "medium", 0.64) == pytest.approx(17.0, abs=1.5)
+
+
+def test_cdv_matches_the_manual_worked_example():
+    # Same section, steps 4 and 5: a total deduct of 45 at q=2 corrects to 33,
+    # giving PCI 67. This is the end-to-end check on the correction curve.
+    cdv, q = corrected_deduct_value([30.0, 15.0])
+    assert q == 2
+    assert cdv == pytest.approx(33.0, abs=2.5)
+    assert 100 - cdv == pytest.approx(67.0, abs=2.5)
+
+
+def test_q_counts_deducts_above_five_not_above_two():
+    # TM 5-623 defines q against 5 points. The modern ASTM D6433 refinement
+    # uses 2 and an iterative reduction, but it goes with the modern figures;
+    # these curves are the older ones and mixing the two would be wrong.
+    _, q = corrected_deduct_value([40.0, 6.0, 4.0, 3.0])
+    assert q == 2
+
+
+def test_a_single_deduct_is_not_corrected():
+    cdv, q = corrected_deduct_value([37.0, 2.0])
+    assert q == 1
+    assert cdv == pytest.approx(39.0)  # the total, uncorrected
+
+
+def test_correction_never_increases_the_total():
+    for deducts in ([10.0, 10.0], [50.0, 40.0, 30.0], [80.0, 70.0, 60.0, 50.0]):
+        cdv, _ = corrected_deduct_value(deducts)
+        assert cdv <= sum(deducts) + 1e-9
+        assert cdv <= 100.0
+
+
+# --- unit handling: the bug that cost a factor of ten -----------------------
+
+
+def test_pothole_density_is_a_count_per_square_foot():
+    # The curves are drawn in imperial: the sample unit is 2500 sq ft. A count
+    # over square METRES is 10.76x a count over square feet, and reading the
+    # curve at the metric number scored one medium pothole in a 224 m2 unit at
+    # PCI 32 instead of about 81.
+    unit = sample_unit_pci([{"class_name": "Pothole", "severity": "medium"}], 224.0)
+    density = unit["densities"][("pothole", "medium")]
+    assert density == pytest.approx(1.0 / (224.0 * 10.7639) * 100.0, rel=1e-6)
+    assert unit["pci"] > 70
+
+
+def test_alligator_density_is_unit_free():
+    # Area over area is the same number in either system, which is why the
+    # manual's own 6-in-2500 example reproduces through the metric path.
+    unit = sample_unit_pci(
+        [{"class_name": "Alligator_Crack", "severity": "low"}], 232.26
+    )
+    quantity_m2 = nominal_extent("Alligator_Crack")
+    assert unit["densities"][("alligator", "low")] == pytest.approx(
+        quantity_m2 / 232.26 * 100.0, rel=1e-6
+    )
+
+
+def test_linear_cracking_density_is_feet_per_square_foot():
+    unit = sample_unit_pci(
+        [{"class_name": "Longitudinal_Crack", "severity": "low"}], 224.0
+    )
+    metres = nominal_extent("Longitudinal_Crack")
+    expected = metres * 3.280839895 / (224.0 * 10.7639) * 100.0
+    assert unit["densities"][("lt_cracking", "low")] == pytest.approx(
+        expected, rel=1e-6
+    )
+
+
+# --- the standard's own structure -------------------------------------------
+
+
+def test_longitudinal_and_transverse_pool_into_one_distress():
+    # They are ONE distress type in the standard, covered by a single figure.
+    # Scoring them separately would inflate both the deduct count and q.
+    unit = sample_unit_pci(
+        [{"class_name": "Longitudinal_Crack", "severity": "low"}] * 3
+        + [{"class_name": "Transverse_Crack", "severity": "low"}] * 2,
+        224.0,
+    )
+    assert list(unit["densities"]) == [("lt_cracking", "low")]
+    quantity = 3 * nominal_extent("Longitudinal_Crack") + 2 * nominal_extent(
+        "Transverse_Crack"
+    )
+    assert quantity == pytest.approx(3 * 5.0 + 2 * 1.75)
+
+
+def test_pothole_extent_is_exactly_a_count():
+    # The one quantity that involves no assumption at all: a count is the unit
+    # the standard itself uses for potholes.
+    for spacing in (2.0, 5.0, 20.0):
+        for width in (3.0, 4.0):
+            assert (
+                nominal_extent("Pothole", frame_spacing_m=spacing, lane_width_m=width)
+                == 1.0
+            )
+
+
+def test_crack_extents_scale_with_the_frame_spacing():
+    # A faster drive samples fewer frames and yields fewer detections. Scaling
+    # the per-detection extent with the spacing stops that quietly improving
+    # the score.
+    assert nominal_extent("Longitudinal_Crack", frame_spacing_m=10.0) == 10.0
+    assert nominal_extent("Alligator_Crack", frame_spacing_m=10.0) == pytest.approx(6.0)
+
+
+def test_deduct_curves_are_ordered_and_monotone():
+    for distress in ("alligator", "lt_cracking", "pothole"):
+        previous = {}
+        for density in (0.02, 0.05, 0.2, 0.5, 1.0, 3.0, 8.0):
+            values = {
+                sev: deduct_value(distress, sev, density)
+                for sev in ("low", "medium", "high")
+            }
+            assert values["high"] >= values["medium"] >= values["low"] - 1e-9, (
+                f"{distress} at {density}%: severities out of order {values}"
+            )
+            for sev, value in values.items():
+                if sev in previous:
+                    assert value >= previous[sev] - 1e-9, (
+                        f"{distress} {sev} fell as density rose"
+                    )
+                assert 0.0 <= value <= 100.0
+            previous = values
+
+
+def test_deduct_vanishes_as_distress_does():
+    for distress in ("alligator", "lt_cracking", "pothole"):
+        assert deduct_value(distress, "high", 0.0) == 0.0
+        assert deduct_value(distress, "high", 1e-9) < 1.0
+
+
+# --- the property the whole rewrite exists to establish ---------------------
+
+
+def test_sample_unit_grid_does_not_depend_on_the_segment_length():
+    for route in (500.0, 1234.5, 3571.4):
+        reference = build_sample_units(route)
+        for _ in range(3):
+            assert build_sample_units(route) == reference
+
+
+def test_sample_unit_area_stays_inside_the_astm_band():
+    low, high = ASTM_SAMPLE_UNIT_BAND_M2
+    for route in (50.0, 137.0, 500.0, 3571.4, 20000.0):
+        for unit in build_sample_units(route):
+            assert low <= unit["area_m2"] <= high, (
+                f"route {route} m gave a {unit['area_m2']:.0f} m2 unit"
+            )
+
+
+def test_density_score_is_flat_across_segment_lengths_on_a_synthetic_route():
+    coords = _straight_route(401)  # ~2 km
+    defects = [_defect(f"f{i:05d}.jpg") for i in range(0, 400, 7)]
+    scores = [
+        network_pci(segment_pci(defects, coords, length, method="density"))[0]
+        for length in (25.0, 50.0, 100.0, 150.0, 200.0, 300.0)
+    ]
+    assert max(scores) - min(scores) == 0, scores
+
+
+def test_density_score_is_flat_on_the_real_scan():
+    # The gate. Legacy runs 89 down to 37 across this sweep on identical data.
+    defects, coords = _load_scan(SCAN_RESULTS)
+    scores = [
+        network_pci(segment_pci(defects, coords, length, method="density"))[0]
+        for length in (25.0, 50.0, 100.0, 150.0, 200.0, 300.0)
+    ]
+    assert max(scores) - min(scores) <= 5, scores
+
+
+def test_flatness_does_not_depend_on_the_assumed_extents():
+    # Invariance is a property of the aggregation, not of the constants. If
+    # this ever fails while the test above passes, the grid has been coupled
+    # to the segment length somewhere.
+    defects, coords = _load_scan(SCAN_RESULTS)
+    for scale in (0.5, 2.0):
+        scores = [
+            network_pci(
+                segment_pci(
+                    defects, coords, length, method="density", extent_scale=scale
+                )
+            )[0]
+            for length in (25.0, 300.0)
+        ]
+        assert max(scores) - min(scores) <= 5, (scale, scores)
+
+
+def test_legacy_still_shows_the_defect():
+    # Regression sentinel. If someone "fixes" the legacy scorer in place, the
+    # golden values above move and the before/after story stops being true.
+    defects, coords = _load_scan(SCAN_RESULTS)
+    scores = [
+        network_pci(segment_pci(defects, coords, length))[0] for length in (25.0, 300.0)
+    ]
+    assert max(scores) - min(scores) > 40, scores
+
+
+def test_density_is_the_opt_in_and_legacy_is_what_callers_get():
+    assert DEFAULT_PCI_METHOD == "legacy"
+    defects, coords = _load_scan(DEMO_RESULTS)
+    default_rows = segment_pci(defects, coords, 100.0)
+    assert all("method" not in row for row in default_rows)
+    assert network_pci(default_rows)[0] == 68  # the number the app ships today
+
+
+def test_unknown_method_is_rejected():
+    with pytest.raises(ValueError):
+        segment_pci([], _straight_route(5), 100.0, method="whatever")
+
+
+# --- degenerate inputs ------------------------------------------------------
+
+
+def test_zero_area_sample_unit_does_not_divide_by_zero():
+    assert (
+        sample_unit_pci([{"class_name": "Pothole", "severity": "high"}], 0.0)["pci"]
+        == 100.0
+    )
+
+
+def test_route_with_no_fixes_returns_nothing_rather_than_a_perfect_score():
+    assert segment_pci([], {}, 100.0, method="density") == []
+
+
+def test_empty_sample_unit_scores_100():
+    assert sample_unit_pci([], 224.0)["pci"] == 100.0
+
+
+def test_unmapped_class_is_ignored_not_guessed():
+    # No published curve for it, so it contributes no deduct rather than a
+    # made-up one.
+    unit = sample_unit_pci([{"class_name": "Rutting", "severity": "high"}], 224.0)
+    assert unit["densities"] == {}
+    assert unit["pci"] == 100.0

@@ -16,111 +16,30 @@ matplotlib.use("Agg")  # non-interactive backend
 import matplotlib.pyplot as plt
 from xhtml2pdf import pisa
 
+# Re-exported for back-compat: these moved to src/reporting/pci.py so that
+# callers wanting only a PCI number can skip matplotlib + xhtml2pdf.
+from src.reporting.pci import (  # noqa: F401  (deliberate re-exports)
+    _CLASS_TO_CATEGORY,
+    DEFAULT_DEDUCTS,
+    PCI_DEDUCT_VALUES,
+    PCI_RATINGS,
+    compute_pci_score,
+    exclude_manhole_suspects,
+    rating_for,
+)
+
+# The inventory lists one row per defect. A dashcam scan produces hundreds
+# -- 385 on the reference scan -- and every one of them was going into
+# xhtml2pdf, and then into an 800 px iframe on the Report page. Rows are
+# already ordered worst-first, so a cap keeps the part anyone reads and
+# says out loud what it dropped. Nothing is hidden silently.
+MAX_INVENTORY_ROWS = 100
+
 SEVERITY_COLORS = {
     "low": "#00C853",
     "medium": "#FFD600",
     "high": "#FF1744",
 }
-
-PCI_RATINGS = [
-    (85, "Good", "#00C853"),
-    (70, "Satisfactory", "#66BB6A"),
-    (55, "Fair", "#FFD600"),
-    (40, "Poor", "#FF9100"),
-    (0, "Very Poor", "#FF1744"),
-]
-
-# ASTM D6433-informed deduct values by (defect_type_category, severity).
-# These reflect the actual impact each defect type has on pavement serviceability.
-# Values calibrated to ASTM D6433 deduct value curves for asphalt pavements.
-PCI_DEDUCT_VALUES = {
-    # Potholes — most damaging to vehicles and pedestrians
-    ("Pothole", "high"): 25,
-    ("Pothole", "medium"): 18,
-    ("Pothole", "low"): 12,
-    # Alligator/fatigue cracking — structural failure indicator
-    ("Alligator_Crack", "high"): 20,
-    ("Alligator_Crack", "medium"): 14,
-    ("Alligator_Crack", "low"): 8,
-    # Longitudinal cracking — water infiltration risk
-    ("Longitudinal_Crack", "high"): 12,
-    ("Longitudinal_Crack", "medium"): 7,
-    ("Longitudinal_Crack", "low"): 3,
-    # Transverse cracking — ride quality, water entry
-    ("Transverse_Crack", "high"): 10,
-    ("Transverse_Crack", "medium"): 5,
-    ("Transverse_Crack", "low"): 2,
-    # Generic crack — moderate
-    ("crack", "high"): 8,
-    ("crack", "medium"): 4,
-    ("crack", "low"): 2,
-}
-
-# Default deducts for unknown defect types
-DEFAULT_DEDUCTS = {"high": 10, "medium": 5, "low": 2}
-
-# Mapping from detection model class names to PCI deduct categories
-_CLASS_TO_CATEGORY = {
-    "D40": "Pothole",
-    "Pothole": "Pothole",
-    "D20": "Alligator_Crack",
-    "Alligator_Crack": "Alligator_Crack",
-    "D00": "Longitudinal_Crack",
-    "Longitudinal_Crack": "Longitudinal_Crack",
-    "D10": "Transverse_Crack",
-    "Transverse_Crack": "Transverse_Crack",
-    "crack": "crack",
-}
-
-
-def compute_pci_score(detections: list[dict]) -> tuple[int, str, str]:
-    """Compute Pavement Condition Index with ASTM D6433-informed deduct values.
-
-    Uses type-weighted deduct values (potholes penalize more than hairline cracks)
-    with Corrected Deduct Value (CDV) diminishing returns — the 10th defect hurts
-    less than the 1st, matching real pavement engineering practice.
-
-    Returns:
-        (score, rating_label, color)
-    """
-    if not detections:
-        for threshold, label, color in PCI_RATINGS:
-            if 100 >= threshold:
-                return 100, label, color
-
-    # Compute individual deduct values
-    deducts = []
-    for d in detections:
-        class_name = d.get("class_name", "")
-        severity = d.get("severity", "low")
-        category = _CLASS_TO_CATEGORY.get(class_name, "")
-
-        deduct = PCI_DEDUCT_VALUES.get(
-            (category, severity),
-            DEFAULT_DEDUCTS.get(severity, 2),
-        )
-        deducts.append(deduct)
-
-    # Sort descending — largest deducts first
-    deducts.sort(reverse=True)
-
-    # CDV correction: diminishing returns for multiple deducts.
-    # First defect takes full hit; each subsequent one is discounted.
-    # This models the real ASTM D6433 corrected deduct value approach.
-    total_deduct = 0.0
-    for i, dv in enumerate(deducts):
-        # Discount factor: 1.0 for first, decaying for subsequent
-        # Factor = max(1.0 - 0.08*i, 0.2) ensures minimum 20% contribution
-        factor = max(1.0 - 0.08 * i, 0.20)
-        total_deduct += dv * factor
-
-    score = max(0, min(100, round(100 - total_deduct)))
-
-    for threshold, label, color in PCI_RATINGS:
-        if score >= threshold:
-            return score, label, color
-
-    return score, "Very Poor", "#FF1744"
 
 
 def generate_chart_base64(summary: dict) -> str:
@@ -442,17 +361,6 @@ def _build_segment_table_html(segments: list[dict]) -> str:
     )
 
 
-def exclude_manhole_suspects(detections: list[dict]) -> list[dict]:
-    """Drop detections judged to be manhole/utility covers.
-
-    Flagged upstream by src/detection/manhole_filter.py — covers are
-    infrastructure, not damage, so reports must not score or list them.
-    (They stay visible on the Detection page as dashed "possible manhole"
-    boxes for review.)
-    """
-    return [d for d in detections if not d.get("manhole_suspect")]
-
-
 def generate_report_html(
     detection_results: list[dict],
     geo_results: list[dict] | None,
@@ -655,7 +563,17 @@ def generate_report_html(
             f"<td>{r['lon']}</td>"
             f"<td style='font-size:8px;'>{r['deterioration']}</td>"
             f"</tr>"
-            for i, r in enumerate(defect_rows)
+            for i, r in enumerate(defect_rows[:MAX_INVENTORY_ROWS])
+        )
+        omitted = max(0, len(defect_rows) - MAX_INVENTORY_ROWS)
+        shown_note = (
+            f"<p style='font-size:10px;color:#555;'>Showing the "
+            f"{min(len(defect_rows), MAX_INVENTORY_ROWS)} highest-priority of "
+            f"{len(defect_rows)} defects; {omitted} lower-priority "
+            f"{'row' if omitted == 1 else 'rows'} omitted. Ordered by safety "
+            f"priority, then severity.</p>"
+            if omitted
+            else ""
         )
         inventory_html = (
             "<table>"
@@ -663,6 +581,7 @@ def generate_report_html(
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
             "<th>Deterioration Risk</th></tr>" + inventory_rows + "</table>"
+            + shown_note
         )
     else:
         inventory_html = "<p>No defects detected in the analyzed images.</p>"
