@@ -8,11 +8,13 @@ from src.validation.ground_truth import GroundTruthClass
 from src.validation.matching import CONTROL
 from src.validation.stats import (
     MIN_PER_CLASS,
+    PERMUTATION_ROUNDS,
     PROTOCOL_SEGMENT_LEN_M,
     aggregate_to_projects,
     auc,
     compare,
     correlation_report,
+    permutation_auc,
     spearman,
 )
 
@@ -215,3 +217,114 @@ def test_protocol_segment_length_is_pinned():
     # stays -- pre-registration is not something you unwind once the hazard it
     # guarded against looks smaller.
     assert PROTOCOL_SEGMENT_LEN_M == 100.0
+
+
+# --- negative control ----------------------------------------------------
+#
+# An AUC on its own is a claim. The question a reviewer asks first is "what
+# would this look like if there were no signal?", and until the harness can
+# answer that with a number from the same data, it cannot answer it at all.
+
+
+def test_shuffling_the_labels_centres_the_null_on_one_half():
+    """Whatever the observed effect, reshuffled labels must average to chance."""
+    result = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=2000)
+    assert result.null_mean == pytest.approx(0.5, abs=0.03)
+
+
+def test_a_perfectly_separated_sample_sits_outside_its_own_null():
+    result = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=2000)
+    assert result.observed_auc == pytest.approx(1.0)
+    assert result.p_value < 0.01
+
+
+def test_a_sample_with_no_signal_sits_inside_its_own_null():
+    """Interleaved values carry no ranking information; p must not be small."""
+    values = np.arange(40.0)
+    result = permutation_auc(values[0::2], values[1::2], rounds=2000)
+    assert result.p_value > 0.05
+
+
+def test_the_permutation_is_reproducible_from_its_seed():
+    a = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=500)
+    b = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=500)
+    assert a.null_mean == b.null_mean
+    assert a.p_value == b.p_value
+
+
+def test_a_different_seed_gives_a_different_draw():
+    a = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=500, seed=1)
+    b = permutation_auc(np.arange(20, 40.0), np.arange(0, 20.0), rounds=500, seed=2)
+    assert a.null_mean != b.null_mean
+
+
+def test_the_null_keeps_the_original_class_sizes():
+    """Shuffling labels, not resampling values -- n per class must not move."""
+    result = permutation_auc(np.arange(20, 35.0), np.arange(0, 20.0), rounds=200)
+    assert (result.n_pos, result.n_neg) == (15, 20)
+
+
+def test_permutation_rounds_have_a_documented_default():
+    assert PERMUTATION_ROUNDS >= 1000
+
+
+# --- verdict must distinguish "no signal" from "backwards" ----------------
+#
+# Found 2026-08-23 by running the harness against planted null ground truth on
+# the real _404a geometry: AUC 0.497 -- a coin flip -- was reported as
+# "FAIL ... PaveScan is not tracking condition on this route". The positive
+# control was decided by `median_pos > median_neg`, and on a null result the
+# medians tie (66.0 vs 66.0), so a strict `>` reads a tie as an inversion.
+#
+# "We measured nothing" and "we measured the opposite" are different findings.
+# Reporting the first as the second is an overclaim, and it is the direction of
+# overclaim that would be least likely to be questioned.
+
+
+def test_a_coin_flip_is_reported_as_no_agreement_not_as_a_failed_control():
+    values = [float(v) for v in range(1, 13)]
+    rows = _rows(
+        [(RENEWED, v, f"p{i}") for i, v in enumerate(values)]
+        + [(SCHEDULED, v, f"q{i}") for i, v in enumerate(values)]
+    )
+    report = correlation_report(rows, level="segment")
+    assert report.primary.auc == pytest.approx(0.5)
+    assert "NO AGREEMENT" in report.verdict
+    assert "FAIL" not in report.verdict
+
+
+def test_tied_medians_do_not_hide_a_real_ranking():
+    """Equal medians, but RENEWED still outranks SCHEDULED nearly everywhere.
+
+    The old median test called this a failed control. AUC sees it.
+    """
+    rows = _rows(
+        [(RENEWED, v, f"p{i}") for i, v in enumerate([5.0, 5, 5, 5, 6, 7])]
+        + [(SCHEDULED, v, f"q{i}") for i, v in enumerate([3.0, 4, 5, 5, 5, 5])]
+    )
+    report = correlation_report(rows, level="segment")
+    assert report.primary.median_pos == report.primary.median_neg == 5.0
+    assert report.primary.auc > 0.5
+    assert report.positive_control_passed is True
+
+
+def test_a_decisively_backwards_result_still_fails():
+    rows = _rows(
+        [(RENEWED, float(v), f"p{v}") for v in range(1, 8)]
+        + [(SCHEDULED, float(v), f"q{v}") for v in range(20, 27)]
+    )
+    report = correlation_report(rows, level="segment")
+    assert report.primary.auc == pytest.approx(0.0)
+    assert report.positive_control_passed is False
+    assert "FAIL" in report.verdict
+
+
+def test_the_positive_control_follows_the_auc_not_a_median_comparison():
+    """A long tail can drag a median the opposite way from the ranking."""
+    rows = _rows(
+        [(RENEWED, v, f"p{i}") for i, v in enumerate([10.0, 11, 12, 13, 14, 100])]
+        + [(SCHEDULED, v, f"q{i}") for i, v in enumerate([1.0, 2, 3, 4, 5, 6])]
+    )
+    report = correlation_report(rows, level="segment")
+    assert report.primary.auc == pytest.approx(1.0)
+    assert report.positive_control_passed is True

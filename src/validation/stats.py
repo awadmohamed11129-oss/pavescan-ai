@@ -40,6 +40,15 @@ SCHEDULED = GroundTruthClass.SCHEDULED.value
 # and the honest answer is INCONCLUSIVE rather than a small-sample p-value.
 MIN_PER_CLASS = 5
 
+# At or below this AUC the ranking is not merely absent but backwards, which is
+# the only situation that justifies the word FAIL. Mirrors the 0.60 WEAK band on
+# the other side of chance, so the "indistinguishable from chance" zone is
+# symmetric: 0.40 < AUC < 0.60.
+#
+# Set 2026-08-23, before any ground-truth pair existed, after the harness
+# self-test surfaced the old rule reporting a coin flip as a failed control.
+INVERTED_AUC = 0.40
+
 # PRE-REGISTERED 2026-08-23, before any ground-truth pairs existed. Do not tune.
 #
 # PaveScan's network PCI is scale-dependent: on the demo scan, moving the Report
@@ -65,6 +74,10 @@ PROTOCOL_SEGMENT_LEN_M = 100.0
 
 BOOTSTRAP_SEED = 20260822
 BOOTSTRAP_ROUNDS = 5000
+
+# Label-shuffling rounds for the negative control. 2000 gives a p-value
+# resolution of ~0.0005, which is finer than any verdict band this test uses.
+PERMUTATION_ROUNDS = 2000
 
 
 @dataclass
@@ -121,6 +134,75 @@ def _bootstrap_auc_ci(
             rng.choice(neg, len(neg), replace=True),
         )
     return (float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5)))
+
+
+@dataclass
+class PermutationResult:
+    """What chance alone produces on this very data."""
+
+    rounds: int
+    n_pos: int
+    n_neg: int
+    observed_auc: float
+    null_mean: float
+    null_sd: float
+    null_ci: tuple[float, float]
+    p_value: float
+
+
+def permutation_auc(
+    pos: np.ndarray,
+    neg: np.ndarray,
+    rounds: int = PERMUTATION_ROUNDS,
+    seed: int = BOOTSTRAP_SEED,
+) -> PermutationResult:
+    """Negative control: reshuffle the labels and see what chance scores.
+
+    An AUC on its own is a claim. The first question a reviewer asks is "what
+    would this look like if there were no signal at all?", and the honest way to
+    answer is to destroy the signal in this exact sample -- same PCI values, same
+    class sizes, labels shuffled -- and report the distribution that comes back.
+    An observed AUC that sits inside its own null is not evidence, however
+    comfortably it lands in a verdict band.
+
+    This is a different question from the bootstrap CI, which asks how precisely
+    a real effect is measured. Both ship because they fail in different ways: a
+    tight CI around a null-indistinguishable AUC would still be worthless.
+
+    Values are ranked ONCE outside the loop -- permuting labels cannot change the
+    ranks of the pooled values, only which of them land in each class -- so the
+    control costs a rank sort rather than `rounds` of Mann-Whitney.
+    """
+    pos = np.asarray(pos, dtype=float)
+    neg = np.asarray(neg, dtype=float)
+    n_pos, n_neg = len(pos), len(neg)
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("permutation needs at least one observation per class")
+
+    observed = auc(pos, neg)
+    ranks = sps.rankdata(np.concatenate([pos, neg]))
+    offset = n_pos * (n_pos + 1) / 2.0
+    denominator = float(n_pos * n_neg)
+
+    rng = np.random.default_rng(seed)
+    draws = np.empty(rounds)
+    for i in range(rounds):
+        drawn = rng.permutation(ranks)[:n_pos]
+        draws[i] = (drawn.sum() - offset) / denominator
+
+    # Add-one p-value: a permutation test can never justify p = 0, because the
+    # observed labelling is itself one of the arrangements being counted.
+    p_value = float((np.count_nonzero(draws >= observed) + 1) / (rounds + 1))
+    return PermutationResult(
+        rounds=rounds,
+        n_pos=n_pos,
+        n_neg=n_neg,
+        observed_auc=observed,
+        null_mean=float(draws.mean()),
+        null_sd=float(draws.std(ddof=1)),
+        null_ci=(float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))),
+        p_value=p_value,
+    )
 
 
 def spearman(pos: np.ndarray, neg: np.ndarray) -> tuple[float, float]:
@@ -238,9 +320,14 @@ def correlation_report(
         ),
     ]
 
+    # Judged on the AUC, not on median_pos > median_neg. The medians tie on a
+    # null result -- measured at 66.0 vs 66.0 on the _404a self-test -- and a
+    # strict `>` read that tie as an inversion, so a coin flip was being reported
+    # as "PaveScan is not tracking condition". A median also ignores the ranking
+    # in the tails, which is the very thing the test is about.
     control_passed: bool | None = None
-    if primary.median_pos is not None and primary.median_neg is not None:
-        control_passed = primary.median_pos > primary.median_neg
+    if primary.auc is not None:
+        control_passed = primary.auc > 0.5
 
     if primary.auc is None:
         verdict = (
@@ -248,11 +335,11 @@ def correlation_report(
             f"RENEWED={primary.n_pos}, SCHEDULED={primary.n_neg}. "
             "Drive a route planned for coverage before drawing any conclusion."
         )
-    elif control_passed is False:
+    elif primary.auc <= INVERTED_AUC:
         verdict = (
-            "FAIL - blocks the City already resurfaced did not score better than "
-            "blocks it has scheduled. The positive control is inverted, so PaveScan "
-            "is not tracking condition on this route."
+            f"FAIL - AUC {primary.auc:.2f}. Blocks the City already resurfaced "
+            "scored WORSE than blocks it has scheduled. The ranking is not absent "
+            "but inverted, so PaveScan is not tracking condition on this route."
         )
     elif primary.auc >= 0.80:
         verdict = (
@@ -266,7 +353,8 @@ def correlation_report(
         verdict = f"WEAK - AUC {primary.auc:.2f}, only slightly better than chance."
     else:
         verdict = (
-            f"NO AGREEMENT - AUC {primary.auc:.2f}, indistinguishable from chance."
+            f"NO AGREEMENT - AUC {primary.auc:.2f}, indistinguishable from chance. "
+            "This is 'we measured no relationship', NOT 'we measured the opposite'."
         )
 
     return CorrelationReport(

@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from correlate_scan import build_parser, drive_date_from_manifest
@@ -100,3 +102,154 @@ def test_segment_length_default_is_the_pre_registered_protocol_value():
 def test_sensitivity_sweep_is_opt_in_and_off_by_default():
     # The sweep is a robustness check, not a menu of verdicts to pick from.
     assert build_parser().get_default("sensitivity") is False
+
+
+# --- dry run, negative control, scorer provenance ------------------------
+
+
+def _scan(tmp_path: Path, n_frames: int = 85) -> Path:
+    """A minimal scan directory: a straight run with a damage ramp on it.
+
+    Real scans are gitignored, so a test that needs one has to build it. The
+    ramp gives every 100 m segment a different PCI, which is what lets a planted
+    ranking be read back out unblurred by ties.
+    """
+    lat, lon, step = 43.7600, -79.2600, 0.0002
+    frames = [
+        {"file": f"f{i:04d}.jpg", "lat": lat, "lon": lon + i * step}
+        for i in range(n_frames)
+    ]
+    # ~16 m between frames at this latitude, so ~6 frames per 100 m segment.
+    defects = []
+    for i, frame in enumerate(frames):
+        segment = int((i * 16.06) // 100)
+        if i % 6 == 3:  # one frame near the middle of each segment carries them
+            for _ in range(segment):
+                defects.append(
+                    {
+                        "best_frame": frame["file"],
+                        "class_name": "crack",
+                        "severity": "high",
+                    }
+                )
+    scan_dir = tmp_path / "scan_20260815-072223_test"
+    scan_dir.mkdir()
+    (scan_dir / "results.json").write_text(
+        json.dumps({"frames": frames, "defects": defects}), encoding="utf-8"
+    )
+    (scan_dir / "manifest.json").write_text(
+        json.dumps({"clips": [{"name": "CH1-20260815-072223.TS"}]}), encoding="utf-8"
+    )
+    return scan_dir
+
+
+def _run(monkeypatch, capsys, *argv: str) -> str:
+    import correlate_scan
+
+    monkeypatch.setattr(sys, "argv", ["correlate_scan.py", *argv])
+    assert correlate_scan.main() == 0
+    return capsys.readouterr().out
+
+
+def test_dry_run_is_off_by_default():
+    parser = build_parser()
+    assert parser.get_default("dry_run") is None
+    # get_default returns None for an unknown dest too, so pin the option's
+    # existence as well -- otherwise this test passes with the feature deleted.
+    modes = {a.dest: a.choices for a in parser._actions}["dry_run"]
+    assert set(modes) == {"agree", "null", "invert"}
+
+
+def test_permutation_is_off_by_default():
+    assert build_parser().get_default("permutation") == 0
+
+
+def test_a_dry_run_says_loudly_that_it_is_not_a_result(tmp_path, monkeypatch, capsys):
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "agree")
+    assert "SYNTHETIC GROUND TRUTH" in out
+    assert "NOT a result" in out
+
+
+def test_a_dry_run_never_reaches_the_network(tmp_path, monkeypatch, capsys):
+    """Synthetic ground truth replaces the City fetch; it must not also do it."""
+    import correlate_scan
+
+    def explode(*args, **kwargs):
+        raise AssertionError("dry run must not fetch the City's data")
+
+    monkeypatch.setattr(correlate_scan, "load_projects", explode)
+    _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "null")
+
+
+def test_a_perfectly_ranked_dry_run_reports_strong(tmp_path, monkeypatch, capsys):
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "agree")
+    assert "VERDICT: STRONG" in out
+
+
+def test_a_signal_free_dry_run_reports_no_agreement(tmp_path, monkeypatch, capsys):
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "null")
+    assert "VERDICT: NO AGREEMENT" in out
+
+
+def test_a_backwards_dry_run_fails_the_positive_control(tmp_path, monkeypatch, capsys):
+    """The band that matters most: the harness must be able to say FAIL."""
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "invert")
+    assert "VERDICT: FAIL" in out
+    assert "positive control  : False" in out
+
+
+def test_the_negative_control_reports_the_null_it_was_measured_against(
+    tmp_path, monkeypatch, capsys
+):
+    out = _run(
+        monkeypatch,
+        capsys,
+        str(_scan(tmp_path)),
+        "--dry-run",
+        "agree",
+        "--permutation",
+        "500",
+    )
+    assert "NEGATIVE CONTROL" in out
+    assert "shuffled-label AUC" in out
+
+
+def test_every_run_names_the_scorer_that_produced_its_numbers(
+    tmp_path, monkeypatch, capsys
+):
+    """An AUC whose scorer is unrecorded is not reproducible."""
+    out = _run(monkeypatch, capsys, str(_scan(tmp_path)), "--dry-run", "agree")
+    assert "pci method" in out
+
+
+def test_the_sensitivity_sweep_survives_the_dry_run_change(
+    tmp_path, monkeypatch, capsys
+):
+    """The sweep re-scores at other segment lengths; it shares score_at()."""
+    out = _run(
+        monkeypatch,
+        capsys,
+        str(_scan(tmp_path)),
+        "--dry-run",
+        "agree",
+        "--sensitivity",
+    )
+    assert "SENSITIVITY" in out
+    assert "100 m <-" in out
+
+
+def test_asking_for_a_scorer_this_commit_lacks_is_refused(
+    tmp_path, monkeypatch, capsys
+):
+    """Silently falling back would file numbers under the wrong scorer."""
+    import correlate_scan
+
+    if correlate_scan.PCI_METHOD_SUPPORTED:
+        pytest.skip("this commit has both scorers; nothing to refuse")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["correlate_scan.py", str(_scan(tmp_path)), "--pci-method", "density"],
+    )
+    with pytest.raises(SystemExit):
+        correlate_scan.main()

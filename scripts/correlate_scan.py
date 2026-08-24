@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import inspect
 import json
 import re
 import sys
@@ -31,7 +32,30 @@ from src.validation.matching import (
     match_projects_to_route,
     route_geometry,
 )
-from src.validation.stats import PROTOCOL_SEGMENT_LEN_M, correlation_report
+from src.validation.stats import (
+    PERMUTATION_ROUNDS,
+    PROTOCOL_SEGMENT_LEN_M,
+    RENEWED,
+    SCHEDULED,
+    aggregate_to_projects,
+    correlation_report,
+    permutation_auc,
+)
+from src.validation.synthetic import MODE_TARGET_AUC, synthetic_projects
+
+# Which PCI scorer produced the numbers is part of the result, not trivia: the
+# app's default scorer changes, and an AUC filed without naming its scorer cannot
+# be reproduced later. Detected rather than assumed so this script keeps working
+# either side of that change.
+_PCI_PARAMS = inspect.signature(segment_pci).parameters
+PCI_METHOD_SUPPORTED = "method" in _PCI_PARAMS
+APP_DEFAULT_PCI_METHOD = (
+    _PCI_PARAMS["method"].default if PCI_METHOD_SUPPORTED else "legacy"
+)
+
+BANNER = (
+    "*** SYNTHETIC GROUND TRUTH - harness self-test, NOT a result about any road ***"
+)
 
 # "CH1-20260815-072223.TS" -> the dashcam's recording stamp.
 _CLIP_STAMP_RE = re.compile(r"(\d{8})-\d{6}")
@@ -99,6 +123,36 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also sweep segment length and report how the verdict moves",
     )
+    parser.add_argument(
+        "--dry-run",
+        choices=sorted(MODE_TARGET_AUC),
+        default=None,
+        help="replace the City's data with ground truth we planted, to prove "
+        "the harness reports what it is given. Produces NO evidence about any "
+        "road: 'agree' derives its labels from the very PCI it then scores",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=1,
+        help="dry-run nuisance seed (street names, project ids, row order); "
+        "it must never move the planted result",
+    )
+    parser.add_argument(
+        "--permutation",
+        type=int,
+        default=0,
+        metavar="N",
+        help=f"negative control: reshuffle the labels N times (try "
+        f"{PERMUTATION_ROUNDS}) and report what chance alone scores",
+    )
+    parser.add_argument(
+        "--pci-method",
+        choices=["density", "legacy"],
+        default=None,
+        help="scorer to run; defaults to whatever the app ships. The other one "
+        "is a labelled robustness check, never an alternative headline",
+    )
     return parser
 
 
@@ -126,31 +180,64 @@ def main() -> int:
             )
         date_source = "clip filename"
 
+    if args.pci_method and not PCI_METHOD_SUPPORTED:
+        parser.error(
+            f"--pci-method needs a segment_pci that takes method=; this commit "
+            f"only has {APP_DEFAULT_PCI_METHOD!r}"
+        )
+    pci_method = args.pci_method or APP_DEFAULT_PCI_METHOD
+    method_kwargs = {"method": pci_method} if PCI_METHOD_SUPPORTED else {}
+
     coords, defects = load_scan(results_path)
     chainage = build_chainage(coords)
     unplaceable = unplaceable_defects(defects, coords)
 
     points = frames_to_points(coords)
     route = route_geometry(points)
-    projects = load_projects(as_of=drive_date)
-    on_route = match_projects_to_route(projects, route, args.buffer_m)
+
+    # A dry run substitutes ground truth we planted, so it must not also reach
+    # for the City's -- the fetch would be both pointless and misleading about
+    # what the numbers below came from.
+    on_route = None
+    if not args.dry_run:
+        projects = load_projects(as_of=drive_date)
+        on_route = match_projects_to_route(projects, route, args.buffer_m)
 
     def score_at(segment_len_m: float):
         """Full label-and-score pass at one segment length."""
-        segments = segment_pci(defects, coords, segment_len_m=segment_len_m)
+        segments = segment_pci(
+            defects, coords, segment_len_m=segment_len_m, **method_kwargs
+        )
+        if args.dry_run:
+            projects_here, planted = synthetic_projects(
+                segments, chainage, coords, mode=args.dry_run, seed=args.seed
+            )
+        else:
+            projects_here, planted = on_route, None
         labelled = label_segments(
             segments,
             chainage,
             coords,
-            on_route,
+            projects_here,
             buffer_m=args.buffer_m,
             min_coverage=args.min_coverage,
         )
-        return segments, labelled, correlation_report(labelled, level=args.level)
+        return (
+            segments,
+            labelled,
+            correlation_report(labelled, level=args.level),
+            projects_here,
+            planted,
+        )
 
-    segments, labelled, report = score_at(args.segment_len_m)
+    segments, labelled, report, on_route_here, planted = score_at(args.segment_len_m)
+    if args.dry_run:
+        on_route = on_route_here
 
     print("=" * 68)
+    if args.dry_run:
+        print(BANNER)
+        print("=" * 68)
     print("PaveScan correlation test - City of Toronto capital plan")
     print("=" * 68)
     print(f"scan              : {results_path.parent.name}")
@@ -163,7 +250,19 @@ def main() -> int:
     if unplaceable:
         print(f"defects unplaced  : {unplaceable} (no fix; excluded from PCI)")
     print(f"segments          : {len(segments)}")
-    print(f"projects on route : {len(on_route)} (buffer {args.buffer_m:.0f} m)")
+    if args.dry_run:
+        print(
+            f"ground truth      : SYNTHETIC, mode {args.dry_run!r} "
+            f"(planted AUC {planted:.3f}, seed {args.seed})"
+        )
+        print(f"projects planted  : {len(on_route)}")
+    else:
+        print(f"projects on route : {len(on_route)} (buffer {args.buffer_m:.0f} m)")
+    print(
+        f"pci method        : {pci_method}"
+        + ("" if args.pci_method is None else "  (overridden)")
+        + ("" if PCI_METHOD_SUPPORTED else "  (this commit has no other scorer)")
+    )
     print(f"analysis level    : {report.level}")
     print(
         f"segment length    : {args.segment_len_m:.0f} m"
@@ -199,6 +298,46 @@ def main() -> int:
     for caveat in report.caveats:
         print(f"  caveat: {caveat}")
 
+    if args.permutation:
+        # The claim "AUC 0.82" means nothing until the same data has been asked
+        # what chance scores. Same PCI values, same class sizes, labels
+        # destroyed -- if the observed AUC sits inside that spread, there is no
+        # result here however comfortably it lands in a verdict band.
+        data = (
+            aggregate_to_projects(labelled) if report.level == "project" else labelled
+        )
+        renewed = data.loc[data.gt_class == RENEWED, "pci"].to_numpy(dtype=float)
+        scheduled = data.loc[data.gt_class == SCHEDULED, "pci"].to_numpy(dtype=float)
+        if len(renewed) == 0 or len(scheduled) == 0:
+            print()
+            print("NEGATIVE CONTROL: skipped - a class is empty, nothing to shuffle")
+        else:
+            null = permutation_auc(renewed, scheduled, rounds=args.permutation)
+            print()
+            print("-" * 68)
+            print("NEGATIVE CONTROL - what chance alone scores on this same data")
+            print("-" * 68)
+            print(f"rounds            : {null.rounds} label shuffles")
+            print(
+                f"shuffled-label AUC: mean {null.null_mean:.3f}  "
+                f"sd {null.null_sd:.3f}  "
+                f"95% range [{null.null_ci[0]:.3f}, {null.null_ci[1]:.3f}]"
+            )
+            print(f"observed AUC      : {null.observed_auc:.3f}")
+            print(
+                f"permutation p     : {null.p_value:.4f} "
+                "(share of shuffles scoring at least as high)"
+            )
+            inside = null.null_ci[0] <= null.observed_auc <= null.null_ci[1]
+            print(
+                "reading           : "
+                + (
+                    "observed AUC is INSIDE the chance range - not evidence"
+                    if inside
+                    else "observed AUC is outside the chance range"
+                )
+            )
+
     if args.sensitivity:
         # The legacy scorer's absolute PCI moved with segment length (52 points
         # over 25-300 m on the demo scan). The density scorer, now the default,
@@ -212,8 +351,14 @@ def main() -> int:
         print("-" * 68)
         print(f"{'seg len':>9}  {'pairs':>6}  {'AUC':>6}  verdict")
         for length in (25.0, 50.0, 100.0, 150.0, 200.0, 300.0):
-            _, _, alt = score_at(length)
             mark = " <-" if length == PROTOCOL_SEGMENT_LEN_M else "   "
+            try:
+                _, _, alt, _, _ = score_at(length)
+            except ValueError as exc:
+                # Say what was dropped and why. A row silently missing from a
+                # robustness table reads as "checked and fine".
+                print(f"{length:>7.0f} m{mark} {'-':>6}  {'-':>6}  skipped: {exc}")
+                continue
             shown = f"{alt.primary.auc:.3f}" if alt.primary.auc is not None else "  -  "
             print(
                 f"{length:>7.0f} m{mark} {alt.primary.n_pairs:>6}  {shown:>6}  "
