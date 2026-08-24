@@ -10,8 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .model import compute_iou
-
+from .taxonomy import compute_iou
 
 PRIORITY_RANK = {"critical": 4, "urgent": 3, "monitor": 2, "routine": 1}
 SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
@@ -118,17 +117,19 @@ def cluster_detections(
         confs = [float(detections[i].get("confidence", 0.0)) for i in indices]
         mean_conf = sum(confs) / len(confs) if confs else 0.0
 
-        raw_clusters.append({
-            "bbox_union": union,
-            "detection_indices": sorted(indices),
-            "detection_count": len(indices),
-            "classes": classes,
-            "models_agreeing": sorted(models_set),
-            "suggested_priority": suggested_priority,
-            "suggested_severity": suggested_severity,
-            "mask_coverage_pct": mask_coverage_pct,
-            "mean_confidence": mean_conf,
-        })
+        raw_clusters.append(
+            {
+                "bbox_union": union,
+                "detection_indices": sorted(indices),
+                "detection_count": len(indices),
+                "classes": classes,
+                "models_agreeing": sorted(models_set),
+                "suggested_priority": suggested_priority,
+                "suggested_severity": suggested_severity,
+                "mask_coverage_pct": mask_coverage_pct,
+                "mean_confidence": mean_conf,
+            }
+        )
 
     raw_clusters.sort(key=lambda c: (c["bbox_union"][1], c["bbox_union"][0]))
 

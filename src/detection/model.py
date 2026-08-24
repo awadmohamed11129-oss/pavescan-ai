@@ -3,19 +3,37 @@
 Supports YOLO11/YOLOv8, SAHI tiled inference, TTA, and configurable resolution.
 """
 
+from __future__ import annotations
+
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
-from ultralytics import YOLO
 
 from .calibration import apply_calibration
 from .manhole_filter import flag_suspected_manholes
 from .shadow_filter import flag_suspected_shadows
 
-# Where trained models live
-MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
+# Re-exported for backwards compatibility: app/pages/2_Detection.py and
+# app/pages/4_Report.py, plus src/reporting/generator.py, import this name from
+# `model`. Those call sites can move to src.detection.taxonomy whenever it
+# suits them; until they do, this line is what keeps them working.
+from .taxonomy import (
+    MODELS_DIR,
+    SAFETY_PRIORITIES,
+    STRUCTURAL_FAILURE_TYPES,
+    compute_iou,
+    summarize_detections,  # noqa: F401
+)
+
+if TYPE_CHECKING:
+    # Annotations only. `from __future__ import annotations` above keeps these
+    # as strings at runtime, so nothing here is evaluated on import. Note that
+    # inspect.signature() stays safe, but a future eval_str=True caller would
+    # not be able to resolve YOLO.
+    from ultralytics import YOLO
 
 # Custom-trained model names (checked in order — v2 preferred, v1 fallback)
 CUSTOM_MODELS = [
@@ -82,15 +100,6 @@ DEFECT_RISK_WEIGHTS = {
 }
 DEFAULT_RISK_WEIGHT = 0.30  # Unknown class — conservative baseline
 
-# Structural failure types: these indicate the pavement structure itself is failing.
-# ANY detection of these at ANY size is safety-relevant.
-STRUCTURAL_FAILURE_TYPES = {
-    "D40",
-    "Pothole",  # Active structural failure
-    "D20",
-    "Alligator_Crack",  # Fatigue cracking → imminent structural failure
-}
-
 # What happens if this defect type goes untreated (ASTM D6433 deterioration curves)
 RAPID_DETERIORATION_TYPES = {
     "D40": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
@@ -102,46 +111,6 @@ RAPID_DETERIORATION_TYPES = {
     "D10": "Transverse crack widens with thermal cycling → spalling in 2-4 years",
     "Transverse_Crack": "Transverse crack widens with thermal cycling → spalling in 2-4 years",
     "crack": "Unclassified crack → monitor for width progression and branching",
-}
-
-# Safety priority levels — answers "what to fix FIRST" (separate from severity)
-SAFETY_PRIORITIES = {
-    "critical": {
-        "label": "CRITICAL",
-        "color_hex": "#FF1744",  # Red
-        "color_bgr": (68, 23, 255),  # BGR for OpenCV
-        "icon": "\u26a0\ufe0f",
-        "order": 0,  # Sort order (0 = first)
-        "timeline": "Immediate — within 24-48 hours",
-        "action": "Emergency repair or barricade required",
-    },
-    "urgent": {
-        "label": "URGENT",
-        "color_hex": "#FF9100",  # Orange
-        "color_bgr": (0, 145, 255),
-        "icon": "\U0001f7e0",
-        "order": 1,
-        "timeline": "Short-term — within 1-2 weeks",
-        "action": "Schedule priority maintenance",
-    },
-    "monitor": {
-        "label": "MONITOR",
-        "color_hex": "#FFC400",  # Amber
-        "color_bgr": (0, 196, 255),
-        "icon": "\U0001f7e1",
-        "order": 2,
-        "timeline": "Planned — within 1-3 months",
-        "action": "Include in next maintenance cycle",
-    },
-    "routine": {
-        "label": "ROUTINE",
-        "color_hex": "#00C853",  # Green
-        "color_bgr": (83, 200, 0),
-        "icon": "\U0001f7e2",
-        "order": 3,
-        "timeline": "Next scheduled inspection",
-        "action": "Log and monitor at next inspection",
-    },
 }
 
 # ASTM D6433 crack width thresholds (pixels — approximate at typical survey distance)
@@ -159,8 +128,21 @@ def load_model(model_path: str | None = None) -> YOLO:
     Searches for models in this order:
     1. Explicit model_path (if provided)
     2. Custom-trained models in models/ directory
-    3. Fallback pretrained model
+    3. models/yolov8n-seg.pt, the stock pretrained fallback
+
+    Raises:
+        FileNotFoundError: when nothing is on disk. This used to be
+            `YOLO(FALLBACK_MODEL)` with a bare filename, which makes Ultralytics
+            silently download the checkpoint from the internet at runtime -- a
+            hazard in a container and impossible offline. yolov8n-seg.pt is not
+            an asset on the weights release either, so it cannot be fetched by
+            scripts/fetch_weights.py; failing loudly is the honest behaviour.
     """
+    # Local import: ultralytics pulls torch (~1.6 s, ~250 MB RSS). Keeping it
+    # out of module scope is what lets the app's demo path import this module
+    # for its constants without paying for the ML stack.
+    from ultralytics import YOLO
+
     if model_path and Path(model_path).exists():
         return YOLO(model_path)
 
@@ -173,7 +155,11 @@ def load_model(model_path: str | None = None) -> YOLO:
     if fallback_path.exists():
         return YOLO(str(fallback_path))
 
-    return YOLO(FALLBACK_MODEL)
+    raise FileNotFoundError(
+        f"No detection model found in {MODELS_DIR}. Expected one of "
+        f"{CUSTOM_MODELS + [FALLBACK_MODEL]}. Run `python scripts/fetch_weights.py` "
+        f"to download the trained weights from the GitHub release."
+    )
 
 
 def list_available_models() -> list[dict]:
@@ -181,6 +167,11 @@ def list_available_models() -> list[dict]:
 
     Returns list of dicts: {"name", "path", "task", "classes", "num_classes"}
     """
+    # Local import: ultralytics pulls torch (~1.6 s, ~250 MB RSS). Keeping it
+    # out of module scope is what lets the app's demo path import this module
+    # for its constants without paying for the ML stack.
+    from ultralytics import YOLO
+
     models = []
     if not MODELS_DIR.exists():
         return models
@@ -223,6 +214,11 @@ def load_ensemble_models(
         models: dict mapping model file stem to loaded YOLO model
         model_paths: dict mapping model file stem to file path (needed for SAHI)
     """
+    # Local import: ultralytics pulls torch (~1.6 s, ~250 MB RSS). Keeping it
+    # out of module scope is what lets the app's demo path import this module
+    # for its constants without paying for the ML stack.
+    from ultralytics import YOLO
+
     if version == "auto":
         slots = dict(MODEL_VERSIONS["v4"])
         if not (MODELS_DIR / slots["seg"]).exists():
@@ -250,24 +246,6 @@ def load_ensemble_models(
         models[stem] = YOLO(str(path))
         model_paths[stem] = str(path)
     return models, model_paths
-
-
-def compute_iou(box_a: list, box_b: list) -> float:
-    """Compute Intersection over Union between two [x1, y1, x2, y2] boxes."""
-    x1 = max(box_a[0], box_b[0])
-    y1 = max(box_a[1], box_b[1])
-    x2 = min(box_a[2], box_b[2])
-    y2 = min(box_a[3], box_b[3])
-
-    intersection = max(0, x2 - x1) * max(0, y2 - y1)
-    if intersection == 0:
-        return 0.0
-
-    area_a = (box_a[2] - box_a[0]) * (box_a[3] - box_a[1])
-    area_b = (box_b[2] - box_b[0]) * (box_b[3] - box_b[1])
-    union = area_a + area_b - intersection
-
-    return intersection / union if union > 0 else 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -1456,46 +1434,3 @@ def get_severity_color(severity: str) -> tuple:
         "high": (0, 0, 255),  # red
     }
     return colors.get(severity, (200, 200, 200))
-
-
-def summarize_detections(detections: list[dict]) -> dict:
-    """Produce a summary of detection results including safety priority breakdown."""
-    if not detections:
-        return {
-            "total_detections": 0,
-            "by_severity": {"low": 0, "medium": 0, "high": 0},
-            "by_priority": {"critical": 0, "urgent": 0, "monitor": 0, "routine": 0},
-            "by_class": {},
-            "avg_confidence": 0.0,
-            "cluster_risk": False,
-            "has_structural_failure": False,
-        }
-
-    by_severity = {"low": 0, "medium": 0, "high": 0}
-    by_priority = {"critical": 0, "urgent": 0, "monitor": 0, "routine": 0}
-    by_class: dict[str, int] = {}
-    has_structural = False
-
-    for d in detections:
-        by_severity[d.get("severity", "low")] += 1
-        priority = d.get("safety_priority", "routine")
-        by_priority[priority] = by_priority.get(priority, 0) + 1
-        by_class[d["class_name"]] = by_class.get(d["class_name"], 0) + 1
-        if d["class_name"] in STRUCTURAL_FAILURE_TYPES:
-            has_structural = True
-
-    # Cluster risk: 6+ defects or 3+ structural
-    structural_count = sum(
-        1 for d in detections if d["class_name"] in STRUCTURAL_FAILURE_TYPES
-    )
-    cluster_risk = len(detections) >= 6 or structural_count >= 3
-
-    return {
-        "total_detections": len(detections),
-        "by_severity": by_severity,
-        "by_priority": by_priority,
-        "by_class": by_class,
-        "avg_confidence": sum(d["confidence"] for d in detections) / len(detections),
-        "cluster_risk": cluster_risk,
-        "has_structural_failure": has_structural,
-    }

@@ -1,0 +1,131 @@
+"""Defect taxonomy, model paths, and pure-Python detection helpers.
+
+Deliberately imports nothing but the stdlib. This is the module the Streamlit
+demo path (Map, Report) and the headless workers may import without paying for
+cv2, numpy, ultralytics or torch — importing model.py for these constants used
+to cost ~1.6 s and ~250 MB of RSS to read a dict of colour codes.
+
+It is also a graph sink: it imports nothing from this package, which is what
+dissolves the model<->clustering and model<->road_gating import cycles that
+model.py works around with function-local imports.
+
+Rule for this file: if a symbol needs numpy, cv2 or ultralytics, it does not
+belong here — it belongs in model.py.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+# Where trained models live
+MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
+
+# Structural failure types: these indicate the pavement structure itself is failing.
+# ANY detection of these at ANY size is safety-relevant.
+STRUCTURAL_FAILURE_TYPES = {
+    "D40",
+    "Pothole",  # Active structural failure
+    "D20",
+    "Alligator_Crack",  # Fatigue cracking → imminent structural failure
+}
+
+# Safety priority levels — answers "what to fix FIRST" (separate from severity)
+SAFETY_PRIORITIES = {
+    "critical": {
+        "label": "CRITICAL",
+        "color_hex": "#FF1744",  # Red
+        "color_bgr": (68, 23, 255),  # BGR for OpenCV
+        "icon": "\u26a0\ufe0f",
+        "order": 0,  # Sort order (0 = first)
+        "timeline": "Immediate — within 24-48 hours",
+        "action": "Emergency repair or barricade required",
+    },
+    "urgent": {
+        "label": "URGENT",
+        "color_hex": "#FF9100",  # Orange
+        "color_bgr": (0, 145, 255),
+        "icon": "\U0001f7e0",
+        "order": 1,
+        "timeline": "Short-term — within 1-2 weeks",
+        "action": "Schedule priority maintenance",
+    },
+    "monitor": {
+        "label": "MONITOR",
+        "color_hex": "#FFC400",  # Amber
+        "color_bgr": (0, 196, 255),
+        "icon": "\U0001f7e1",
+        "order": 2,
+        "timeline": "Planned — within 1-3 months",
+        "action": "Include in next maintenance cycle",
+    },
+    "routine": {
+        "label": "ROUTINE",
+        "color_hex": "#00C853",  # Green
+        "color_bgr": (83, 200, 0),
+        "icon": "\U0001f7e2",
+        "order": 3,
+        "timeline": "Next scheduled inspection",
+        "action": "Log and monitor at next inspection",
+    },
+}
+
+
+def compute_iou(box_a: list, box_b: list) -> float:
+    """Compute Intersection over Union between two [x1, y1, x2, y2] boxes."""
+    x1 = max(box_a[0], box_b[0])
+    y1 = max(box_a[1], box_b[1])
+    x2 = min(box_a[2], box_b[2])
+    y2 = min(box_a[3], box_b[3])
+
+    intersection = max(0, x2 - x1) * max(0, y2 - y1)
+    if intersection == 0:
+        return 0.0
+
+    area_a = (box_a[2] - box_a[0]) * (box_a[3] - box_a[1])
+    area_b = (box_b[2] - box_b[0]) * (box_b[3] - box_b[1])
+    union = area_a + area_b - intersection
+
+    return intersection / union if union > 0 else 0.0
+
+
+def summarize_detections(detections: list[dict]) -> dict:
+    """Produce a summary of detection results including safety priority breakdown."""
+    if not detections:
+        return {
+            "total_detections": 0,
+            "by_severity": {"low": 0, "medium": 0, "high": 0},
+            "by_priority": {"critical": 0, "urgent": 0, "monitor": 0, "routine": 0},
+            "by_class": {},
+            "avg_confidence": 0.0,
+            "cluster_risk": False,
+            "has_structural_failure": False,
+        }
+
+    by_severity = {"low": 0, "medium": 0, "high": 0}
+    by_priority = {"critical": 0, "urgent": 0, "monitor": 0, "routine": 0}
+    by_class: dict[str, int] = {}
+    has_structural = False
+
+    for d in detections:
+        by_severity[d.get("severity", "low")] += 1
+        priority = d.get("safety_priority", "routine")
+        by_priority[priority] = by_priority.get(priority, 0) + 1
+        by_class[d["class_name"]] = by_class.get(d["class_name"], 0) + 1
+        if d["class_name"] in STRUCTURAL_FAILURE_TYPES:
+            has_structural = True
+
+    # Cluster risk: 6+ defects or 3+ structural
+    structural_count = sum(
+        1 for d in detections if d["class_name"] in STRUCTURAL_FAILURE_TYPES
+    )
+    cluster_risk = len(detections) >= 6 or structural_count >= 3
+
+    return {
+        "total_detections": len(detections),
+        "by_severity": by_severity,
+        "by_priority": by_priority,
+        "by_class": by_class,
+        "avg_confidence": sum(d["confidence"] for d in detections) / len(detections),
+        "cluster_risk": cluster_risk,
+        "has_structural_failure": has_structural,
+    }

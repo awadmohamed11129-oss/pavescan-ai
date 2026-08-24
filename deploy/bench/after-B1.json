@@ -1,0 +1,65 @@
+{
+  "label": "after-B1-defer-ultralytics",
+  "python": "3.14.5",
+  "platform": "win32",
+  "results": {
+    "boot": {
+      "what": "bare app boot \u2014 what dashboard.py imports at module scope",
+      "seconds": 0.472,
+      "seconds_median": 0.485,
+      "seconds_max": 0.497,
+      "peak_rss_mb": 68.3,
+      "modules": 724,
+      "ml_loaded": [],
+      "failed": [],
+      "repeats": 5
+    },
+    "demo_map": {
+      "what": "the demo click \u2014 dashboard, then the Map page it lands on",
+      "seconds": 1.1,
+      "seconds_median": 1.259,
+      "seconds_max": 1.545,
+      "peak_rss_mb": 146.7,
+      "modules": 1461,
+      "ml_loaded": [],
+      "failed": [],
+      "repeats": 5
+    },
+    "demo_report": {
+      "what": "demo click, then on to the Report page",
+      "seconds": 1.438,
+      "seconds_median": 1.512,
+      "seconds_max": 1.555,
+      "peak_rss_mb": 208.7,
+      "modules": 2134,
+      "ml_loaded": [],
+      "failed": [],
+      "repeats": 5
+    },
+    "detect": {
+      "what": "upload + detect \u2014 the real inference path",
+      "seconds": 2.106,
+      "seconds_median": 2.153,
+      "seconds_max": 2.419,
+      "peak_rss_mb": 461.3,
+      "modules": 2767,
+      "ml_loaded": [
+        "torch",
+        "ultralytics"
+      ],
+      "failed": [],
+      "repeats": 5
+    },
+    "weights_hash": {
+      "what": "one list_missing_or_invalid() call (runs per Streamlit rerun)",
+      "seconds": 0.171,
+      "seconds_median": 0.171,
+      "seconds_max": 0.174,
+      "peak_rss_mb": 23.8,
+      "modules": 147,
+      "ml_loaded": [],
+      "failed": [],
+      "repeats": 5
+    }
+  }
+}

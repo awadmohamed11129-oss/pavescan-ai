@@ -9,10 +9,14 @@ onnxruntime==1.28.0
 matplotlib==3.10.8
 
 # Geospatial
-rasterio==1.5.0
-geopandas==1.1.3
+# rasterio / geopandas / pyproj were pinned here but nothing in the repo imports
+# them (verified by an unfiltered grep, and by running the full suite plus every
+# app page's import set with them made unimportable). Dropping them also drops
+# pyogrio: ~183 MB of site-packages and the GDAL/PROJ native stack, for nothing.
+# shapely stays pinned -- it is NOT a direct import either, but sahi requires it
+# unconditionally, so it gets installed regardless; the pin is what keeps that
+# version reproducible instead of whatever sahi resolves to.
 shapely==2.1.2
-pyproj==3.7.2
 folium==0.20.0
 
 # Dashboard
@@ -35,3 +39,4 @@ scipy==1.18.0
 
 # Utilities
 tqdm==4.67.3
+psutil==7.2.2  # scripts/bench_startup.py reads peak RSS; was only transitive

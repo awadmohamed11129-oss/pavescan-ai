@@ -19,7 +19,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .model import MODELS_DIR
+from .taxonomy import MODELS_DIR
 
 # Fail-open floor: gate only when the road mask covers more than this fraction
 # of the gateable (non-hood) area. The scene guard (SKY_MIN_FRACTION below)
