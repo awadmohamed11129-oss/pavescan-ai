@@ -145,3 +145,17 @@ def test_normalize_shadows_lifts_shadow_keeps_crack_contrast():
     crack_val = float(gray_out[188:192, 282:288].mean())
     surround_val = float(gray_out[160:180, 240:260].mean())
     assert crack_val < surround_val - 25
+
+
+def test_fail_open_on_garbage_input():
+    """Any unexpected error must score 0, never raise.
+
+    The manhole judge already behaves this way (test_manhole_filter.py's
+    test_fail_open_on_garbage_input). Shadow scoring runs first on every
+    detection of every frame, so an exception escaping here does not degrade
+    one score — it takes the whole scan down.
+    """
+    grayscale_2d = np.zeros((800, 1200), np.uint8)  # cvtColor(BGR2GRAY) will fail
+    result = score_shadow(grayscale_2d, _det((400, 300, 520, 380)))
+    assert result["score"] == 0.0
+    assert "error" in result["signals"]["reason"]

@@ -183,7 +183,7 @@ def _dark_core_mask(gray_padded: np.ndarray, inner: tuple) -> np.ndarray | None:
     return core
 
 
-def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
+def _score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
     """Compute the shadow-likelihood score for one detection.
 
     Returns {"score": float in [0, 1], "signals": {...}} — score 0 means
@@ -325,6 +325,22 @@ def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
             "continuation": round(continuation, 3),
         },
     }
+
+
+def score_shadow(image_bgr: np.ndarray, detection: dict) -> dict:
+    """Compute the shadow-likelihood score for one detection.
+
+    Returns {"score": float in [0, 1], "signals": {...}}. Fail-open: any
+    unexpected error scores 0 (same blanket-except stance as `score_manhole`
+    and road_gating), so the worst case is pre-judge behaviour.
+
+    Shadow scoring runs first on every detection of every frame, so an
+    exception escaping here does not spoil one score — it ends the scan.
+    """
+    try:
+        return _score_shadow(image_bgr, detection)
+    except Exception as e:  # noqa: BLE001 — judging must never break inference
+        return {"score": 0.0, "signals": {"reason": f"error: {e}"}}
 
 
 def _band_continuation(
