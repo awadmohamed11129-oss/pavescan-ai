@@ -219,20 +219,40 @@ ACCEPTANCE_POS = [
 # ---------------------------------------------------------------------------
 # Supplementary positive axis: held-out RDD2022 D40
 # ---------------------------------------------------------------------------
-# A fifth of the D40 crops never enter training, chosen by a hash of the crop
-# filename so the split is deterministic, needs no state file, and cannot drift
-# between the trainer and the evaluator. Defined here, in the same commit as
-# the hand labels and before any training run, for the same reason they are.
-RDD_HOLDOUT_MODULUS = 5
+# Three-way split, by a hash of the crop filename: deterministic, needs no state
+# file, and cannot drift between the trainer and the evaluator. Defined here, in
+# the same commit as the hand labels and before any training run, for the same
+# reason they are.
+#
+#   remainder 0 -> "holdout"    reporting only: recall and false-confirm rate
+#   remainder 1 -> "val"        picks the operating threshold T
+#   remainder 2-4 -> "train"
+#
+# The validation split exists because the amended ship rule (2026-08-24, see the
+# ledger) requires T to be chosen WITHOUT touching the acceptance crops. Keeping
+# selection and reporting on different fifths is what stops T from being fitted
+# to the number it is later graded on.
+RDD_SPLIT_MODULUS = 5
 RDD_HOLDOUT_REMAINDER = 0
+RDD_VAL_REMAINDER = 1
 
 
-def is_rdd_holdout(crop_name: str) -> bool:
-    """True when this RDD2022 crop is reserved for evaluation."""
+def rdd_split(crop_name: str) -> str:
+    """ "train" | "val" | "holdout" for one RDD2022 crop filename."""
     import hashlib
 
     digest = hashlib.sha1(crop_name.encode("utf-8")).hexdigest()
-    return int(digest[:8], 16) % RDD_HOLDOUT_MODULUS == RDD_HOLDOUT_REMAINDER
+    rem = int(digest[:8], 16) % RDD_SPLIT_MODULUS
+    if rem == RDD_HOLDOUT_REMAINDER:
+        return "holdout"
+    if rem == RDD_VAL_REMAINDER:
+        return "val"
+    return "train"
+
+
+def is_rdd_holdout(crop_name: str) -> bool:
+    """True when this RDD2022 crop is reserved for reporting."""
+    return rdd_split(crop_name) == "holdout"
 
 
 def resolve_source(source: str) -> Path:
