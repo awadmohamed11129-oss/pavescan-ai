@@ -294,6 +294,7 @@ with st.sidebar:
         use_road_gating = st.session_state["use_road_gating"] and road_model_present
         flag_shadows = st.session_state["flag_shadows"] and shadow_state == "ready"
         flag_manholes = st.session_state["flag_manholes"] and manhole_state == "ready"
+        flag_potholes = st.session_state["flag_potholes"] and pothole_state == "ready"
         st.caption(
             f"Running the **{st.session_state['detection_preset']}** preset at "
             f"{imgsz} px. Turn on Expert controls to change how it runs."
@@ -373,13 +374,11 @@ if expert:
         # Confirmation is the opposite polarity to the two judges above: it
         # PROMOTES a pothole to CRITICAL rather than suppressing a detection,
         # so its value is read straight from session_state and never bound to a
-        # local here. Nothing consumes it yet -- run_inference and
-        # run_ensemble_inference do not take flag_potholes, and passing it would
-        # raise TypeError. The integrator adds the simple-mode resolution
-        # (mirroring flag_manholes) and the call-site kwargs when model.py is
-        # wired; until then the toggle records the operator's intent and the
-        # caption tells them why nothing is being confirmed.
-        st.toggle(
+        # local here. Wired 2026-08-24: run_inference and
+        # run_ensemble_inference now take flag_potholes and call
+        # confirm_potholes after the manhole judge. With no weights shipped
+        # the toggle stays disabled and the caption says why.
+        flag_potholes = st.toggle(
             "Flag confirmed potholes",
             key="flag_potholes",
             on_change=_knob_touched,
@@ -557,6 +556,7 @@ if st.button("Run Detection on All Images", type="primary") or _auto_run:
                 hood_mask=batch_hood_mask,
                 flag_shadows=flag_shadows,
                 flag_manholes=flag_manholes,
+                flag_potholes=flag_potholes,
             )
             r2 = run_ensemble_inference(
                 ensemble_v2,
@@ -572,6 +572,7 @@ if st.button("Run Detection on All Images", type="primary") or _auto_run:
                 hood_mask=batch_hood_mask,
                 flag_shadows=flag_shadows,
                 flag_manholes=flag_manholes,
+                flag_potholes=flag_potholes,
             )
             time_v1 += r1.get("inference_time_ms", 0)
             time_v2 += r2.get("inference_time_ms", 0)
@@ -631,6 +632,7 @@ if st.button("Run Detection on All Images", type="primary") or _auto_run:
                     hood_mask=batch_hood_mask,
                     flag_shadows=flag_shadows,
                     flag_manholes=flag_manholes,
+                    flag_potholes=flag_potholes,
                 )
                 # Accumulate per-model counts
                 for name, count in result.get("per_model_counts", {}).items():
@@ -649,6 +651,7 @@ if st.button("Run Detection on All Images", type="primary") or _auto_run:
                     hood_mask=batch_hood_mask,
                     flag_shadows=flag_shadows,
                     flag_manholes=flag_manholes,
+                    flag_potholes=flag_potholes,
                 )
 
             total_inference_ms += result.get("inference_time_ms", 0)

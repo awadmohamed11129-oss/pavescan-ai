@@ -14,6 +14,7 @@ import numpy as np
 
 from .calibration import apply_calibration
 from .manhole_filter import flag_suspected_manholes
+from .pothole_filter import confirm_potholes
 from .shadow_filter import flag_suspected_shadows
 
 # Re-exported for backwards compatibility: app/pages/2_Detection.py and
@@ -1074,6 +1075,7 @@ def run_inference(
     hood_mask: np.ndarray | None = None,
     flag_shadows: bool = True,
     flag_manholes: bool = True,
+    flag_potholes: bool = True,
 ) -> dict:
     """Run crack detection on a single image with one model.
 
@@ -1117,6 +1119,17 @@ def run_inference(
     # regions detected as potholes/cracks). Never deletes.
     if flag_manholes:
         flag_suspected_manholes(image, detections)
+
+    # Opposite polarity to the two judges above: this one PROMOTES a
+    # pothole to CRITICAL instead of suppressing a detection, so it runs
+    # last of the three -- a detection already flagged as a cover must not
+    # then be confirmed as a pothole. Fail-open and a no-op while
+    # models/pothole_judge.pt is absent, which is the shipped state: the
+    # trained judge was measured and rejected (0.000 recall at zero false
+    # positives on the demo), so nothing sets pothole_confirmed today and
+    # every pothole stays in the 'suspected' tier.
+    if flag_potholes:
+        confirm_potholes(image, detections)
 
     # Two-pass: classify all detections with full context
     classify_all_detections(detections, image.shape)
@@ -1178,6 +1191,7 @@ def run_ensemble_inference(
     hood_mask: np.ndarray | None = None,
     flag_shadows: bool = True,
     flag_manholes: bool = True,
+    flag_potholes: bool = True,
 ) -> dict:
     """Run multiple models on the same image and merge results.
 
@@ -1254,6 +1268,17 @@ def run_ensemble_inference(
     # regions detected as potholes/cracks). Never deletes.
     if flag_manholes:
         flag_suspected_manholes(image, merged)
+
+    # Opposite polarity to the two judges above: this one PROMOTES a
+    # pothole to CRITICAL instead of suppressing a detection, so it runs
+    # last of the three -- a detection already flagged as a cover must not
+    # then be confirmed as a pothole. Fail-open and a no-op while
+    # models/pothole_judge.pt is absent, which is the shipped state: the
+    # trained judge was measured and rejected (0.000 recall at zero false
+    # positives on the demo), so nothing sets pothole_confirmed today and
+    # every pothole stays in the 'suspected' tier.
+    if flag_potholes:
+        confirm_potholes(image, merged)
 
     # Two-pass: classify all merged detections with full context
     classify_all_detections(merged, image.shape)
