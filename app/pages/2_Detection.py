@@ -40,6 +40,7 @@ from src.detection.model import (
     run_inference,
     summarize_detections,
 )
+from src.detection.pothole_filter import judge_status as _pothole_judge_status
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
 from src.detection.shadow_filter import judge_status as _shadow_judge_status
@@ -279,6 +280,7 @@ with st.sidebar:
     road_model_present = (MODELS_DIR / ROAD_MODEL_FILE).exists()
     shadow_state = _shadow_judge_status()
     manhole_state = _manhole_judge_status()
+    pothole_state = _pothole_judge_status()
 
     if not expert:
         # Hidden, not disabled: every knob keeps whatever the active preset set.
@@ -367,6 +369,32 @@ if expert:
             help="Tags detections that look like manhole/utility covers (round, regular outline) and downgrades their confidence. Never deletes them — flagged detections stay marked 'possible manhole' and are excluded from the Report's PCI.",
         )
         _judge_caption(manhole_state, "Manhole", "manhole_judge.pt")
+
+        # Confirmation is the opposite polarity to the two judges above: it
+        # PROMOTES a pothole to CRITICAL rather than suppressing a detection,
+        # so its value is read straight from session_state and never bound to a
+        # local here. Nothing consumes it yet -- run_inference and
+        # run_ensemble_inference do not take flag_potholes, and passing it would
+        # raise TypeError. The integrator adds the simple-mode resolution
+        # (mirroring flag_manholes) and the call-site kwargs when model.py is
+        # wired; until then the toggle records the operator's intent and the
+        # caption tells them why nothing is being confirmed.
+        st.toggle(
+            "Flag confirmed potholes",
+            key="flag_potholes",
+            on_change=_knob_touched,
+            disabled=pothole_state != "ready",
+            help=(
+                "Marks Pothole detections the trained judge recognises as real "
+                "potholes; only a confirmed pothole is reported as CRITICAL. "
+                "Never deletes anything and never changes confidence -- "
+                "unconfirmed potholes still report as 'suspected pothole, "
+                "field-verify'. 'Confirmed' means appearance-verified against "
+                "RDD2022 potholes; dashcam-domain recall is UNMEASURED, because "
+                "no labelled dashcam pothole exists to measure it against."
+            ),
+        )
+        _judge_caption(pothole_state, "Pothole", "pothole_judge.pt")
 
 with st.sidebar:
     # Display filters stay visible in both modes — they change what you are

@@ -33,6 +33,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "auto",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "High Precision": {
@@ -47,6 +48,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "auto",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "Max Recall (SAHI)": {
@@ -61,6 +63,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "auto",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "Thorough (TTA + WBF)": {
@@ -75,6 +78,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "auto",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "Classic V1-era (640px)": {
@@ -89,6 +93,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "auto",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "New Detector (RDD2022 v2)": {
@@ -103,6 +108,7 @@ DETECTION_PRESETS = {
             "ensemble_version": "v3",
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
     "Best of Both (V2 + V3)": {
@@ -119,6 +125,7 @@ DETECTION_PRESETS = {
             # without it this one preset silently preserves a manual shadows-off.
             "flag_shadows": True,
             "flag_manholes": True,
+            "flag_potholes": True,
         },
     },
 }

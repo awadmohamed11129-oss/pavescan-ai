@@ -40,6 +40,8 @@ import numpy as np
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
+from collections import Counter
+
 from scripts.fetch_rdd2022_crops import NEGATIVE_CLASSES, POSITIVE_CLASSES, _parse_boxes
 from scripts.pothole_acceptance import (
     ACCEPTANCE_FP,
@@ -49,6 +51,7 @@ from scripts.pothole_acceptance import (
     resolve_source,
 )
 from src.detection import pothole_filter
+from src.detection.pothole_filter import POTHOLE_CLASSES, confirm_potholes
 
 DEFAULT_CROPS = Path(r"C:\Garage\civil-drone\datasets\rdd2022\crops")
 DEFAULT_RAW = Path(r"C:\Garage\civil-drone\datasets\rdd2022\raw")
@@ -213,9 +216,23 @@ def grade(judge: Path, scan_dir: Path, crops: Path, raw: Path, limit: int) -> di
     worst_fp = float(fp_scores.max()) if fp_scores.size else 0.0
     zero_fp_t = round(min(1.0, worst_fp + 0.001), 3)
 
+    # The frontier the ORIGINAL plan asked for: how much recall survives if the
+    # threshold is raised until not one demo false positive confirms. Reporting
+    # only -- it is derived from the acceptance FPs, so it can never be used to
+    # pick T.
+    zfp = zero_fp_t
+
     return {
         "judge": str(judge),
         "T": t,
+        "zero_fp_frontier": {
+            "threshold": zfp,
+            "holdout_recall": float((hold_pos >= zfp).mean()) if hold_pos.size else 0.0,
+            "holdout_false_confirm": (
+                float((hold_neg >= zfp).mean()) if hold_neg.size else 0.0
+            ),
+            "nominated_confirm": sum(1 for _, _, s in poss if s >= zfp),
+        },
         "val": {
             "n_pos": int(val_pos.size),
             "n_neg": int(val_neg.size),
@@ -273,6 +290,47 @@ def verdict(r: dict) -> tuple[bool, list[str]]:
     return ok, reasons
 
 
+def check_no_collateral(scan_dir: Path, judge: Path) -> dict:
+    """Amended ship rule clause (d), MEASURED over the whole demo scan.
+
+    confirm_potholes only looks at Pothole-class detections, so "no other class
+    moves" is true by construction -- which is exactly why it is measured rather
+    than asserted. Runs every detection in all 693 frames through the real
+    function and counts what actually changed.
+    """
+    _use_judge(judge)
+    seen = Counter()
+    touched_non_pothole = []
+    confirmed = []
+
+    for line in (scan_dir / "detections.jsonl").open(encoding="utf-8"):
+        fr = json.loads(line)
+        if not fr["detections"]:
+            continue
+        img = cv2.imread(str(scan_dir / "frames" / fr["file"]))
+        if img is None:
+            continue
+        before = [dict(d) for d in fr["detections"]]
+        confirm_potholes(img, fr["detections"])
+        for was, now in zip(before, fr["detections"], strict=True):
+            seen[was["class_name"]] += 1
+            added = set(now) - set(was)
+            if was["class_name"] not in POTHOLE_CLASSES and added:
+                touched_non_pothole.append(
+                    (fr["file"], was["class_name"], sorted(added))
+                )
+            if now.get("pothole_confirmed"):
+                confirmed.append((fr["file"], was["class_name"], now["pothole_score"]))
+
+    return {
+        "detections_seen": sum(seen.values()),
+        "by_class": dict(seen),
+        "non_pothole_touched": len(touched_non_pothole),
+        "examples": touched_non_pothole[:5],
+        "confirmed": confirmed,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", type=Path, action="append", dest="judges", required=True)
@@ -281,6 +339,11 @@ def main():
     ap.add_argument("--raw", type=Path, default=DEFAULT_RAW)
     ap.add_argument("--limit", type=int, default=400, help="max crops per split arm")
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument(
+        "--clause-d",
+        action="store_true",
+        help="measure collateral over the whole scan (first judge only)",
+    )
     args = ap.parse_args()
 
     results = []
@@ -311,28 +374,46 @@ def main():
             f"  nominated 7: {r['nominated_pos']['confirm_at_T']}/{r['nominated_pos']['n']}"
             " confirm (ORIGINAL rule; hand review says none of the 7 is a pothole)"
         )
+        z = r["zero_fp_frontier"]
+        print(
+            f"  zero-FP    : at {z['threshold']:.3f} -> holdout recall "
+            f"{z['holdout_recall']:.3f} | nominated {z['nominated_confirm']}/7"
+        )
         print(f"  SHIP: {'YES' if ok else 'NO'}")
         for reason in reasons:
             print(f"    - {reason}")
 
     print("\n--- frontier table ---")
     print(
-        "| judge | T | demo FP@T | worst FP | zero-FP thr | margin | "
-        "holdout recall | holdout FC | nominated 7 | ship |"
+        "| judge | T | demo FP@T | worst FP | holdout recall@T | holdout FC@T | "
+        "nominated@T | zero-FP thr | holdout recall@zeroFP | ship |"
     )
     print("|---|---|---|---|---|---|---|---|---|---|")
     for r in results:
+        z = r["zero_fp_frontier"]
         print(
             f"| {Path(r['judge']).stem} | {r['T']:.3f} "
             f"| {r['demo_fp']['confirm_at_T']}/{r['demo_fp']['n']} "
             f"| {r['demo_fp']['worst_score']:.3f} "
-            f"| {r['demo_fp']['zero_fp_threshold']:.3f} "
-            f"| {r['demo_fp']['margin_at_T']:+.3f} "
             f"| {r['holdout']['recall_at_T']:.3f} "
             f"| {r['holdout']['false_confirm_at_T']:.3f} "
             f"| {r['nominated_pos']['confirm_at_T']}/{r['nominated_pos']['n']} "
+            f"| {z['threshold']:.3f} "
+            f"| {z['holdout_recall']:.3f} "
             f"| {'YES' if r['ship'] else 'NO'} |"
         )
+
+    if args.clause_d:
+        print("\n--- clause (d): collateral over the full demo scan ---")
+        c = check_no_collateral(args.scan, args.judges[0])
+        print(f"  detections seen : {c['detections_seen']}")
+        print(f"  by class        : {c['by_class']}")
+        print(f"  non-pothole detections modified: {c['non_pothole_touched']}")
+        for ex in c["examples"]:
+            print(f"    {ex}")
+        print(f"  potholes confirmed: {len(c['confirmed'])}")
+        for f, cls, sc in c["confirmed"][:20]:
+            print(f"    {f} {cls} score={sc}")
 
     if args.json:
         args.json.write_text(json.dumps(results, indent=1), encoding="utf-8")
