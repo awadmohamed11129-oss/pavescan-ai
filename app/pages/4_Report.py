@@ -164,6 +164,17 @@ with col_stats:
     by_priority = summary.get("by_priority", {})
     priority_tiles(by_priority)
 
+    # Critical means confirmed. Say so, and say how many potholes are only
+    # suspected, so the tiles cannot be read as certainty the detector lacks.
+    suspected = summary.get("suspected_potholes", 0)
+    if suspected:
+        st.caption(
+            f"{by_priority.get('critical', 0)} confirmed critical · "
+            f"{suspected} suspected pothole(s) awaiting field verification — "
+            "pothole detections are not promoted to critical until the trained "
+            "pothole classifier confirms them."
+        )
+
     if summary["total_detections"] > 0:
         st.markdown(f"**Average Confidence:** {summary['avg_confidence']:.1%}")
 

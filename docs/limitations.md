@@ -40,9 +40,9 @@ The current evidence is a small set of Toronto dashcam clips. Snow, rain, night 
 
 Road gating and the judges are designed to keep detections when their supporting model is absent or unreliable. This avoids silent deletion of possible damage, but it also means off-road objects, shadows, and utility covers can return to the damage stream when a support model cannot run. (Source: `src/detection/road_gating.py:7-14`; `src/detection/manhole_filter.py:145-164`; `src/detection/shadow_filter.py:108-134`.)
 
-## Safety priority can overstate urgency
+## Pothole priority is a suspicion, not a finding
 
-Every Pothole or D40 detection is classified CRITICAL before any confidence condition is considered. This protects recall for genuine hazards, but it can inflate the critical count when the detector produces a pothole false positive. (Source: `src/detection/model.py:545-573`.)
+A pothole detection no classifier has confirmed is reported as URGENT, worded as a suspected pothole needing field verification, rather than as a CRITICAL emergency. Nothing sets `pothole_confirmed` yet, so on current builds the confirmed-pothole count is zero and every pothole on a scan is a suspicion. The tier still overstates nothing, but it also cannot tell a real pothole from a transverse crack: measured on the bundled demo scan, pothole-class confidence ran 0.064 to 0.295, and the two genuine potholes available for comparison scored 0.220 and 0.248 - inside the same band, so no confidence or aspect-ratio threshold separates them. Recall is preserved deliberately: nothing is dropped, it is queued for a person to look at. (Source: `src/detection/model.py:522-606`.)
 
 ## Planned scope is not implemented scope
 

@@ -17,6 +17,7 @@ Run from repo root:
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -25,8 +26,13 @@ import cv2
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-SOURCE_SCAN = REPO_ROOT / "data" / "scans" / "scan_20260815-072223_404a"
-HERO_SOURCE = REPO_ROOT / "data" / "raw" / "user_phase_a" / "img_street_pothole.png"
+# The inputs (data/scans/, data/raw/) are git-ignored and exist only in the
+# main checkout, so a worktree has to be pointed at them. Read-only either
+# way: this script never writes outside data/demo/.
+SOURCE_DATA = Path(os.environ.get("PAVESCAN_SOURCE_DATA", REPO_ROOT / "data"))
+
+SOURCE_SCAN = SOURCE_DATA / "scans" / "scan_20260815-072223_404a"
+HERO_SOURCE = SOURCE_DATA / "raw" / "user_phase_a" / "img_street_pothole.png"
 
 DEMO_DIR = REPO_ROOT / "data" / "demo"
 SAMPLES_DIR = DEMO_DIR / "samples"
@@ -42,11 +48,6 @@ TOP_N_DEFECTS = 20
 # is still 3x the display size. Measured: ~120 KB/frame (1600/q80 gave 226 KB).
 ANNOTATED_WIDTH = 1200
 ANNOTATED_QUALITY = 78
-
-# Same ordering the Scans defect viewer uses (app/pages/5_Scans.py:226-231), so
-# the bundled frames are exactly the cards a visitor sees first.
-PRIORITY_ORDER = {"critical": 0, "urgent": 1, "monitor": 2, "routine": 3}
-SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 # Dashcam samples ship as-is (full frames, no cropping) — Mohamad's call.
 SAMPLES = [
@@ -135,14 +136,9 @@ def build_samples() -> None:
 
 
 def top_defect_frames(results: dict, n: int = TOP_N_DEFECTS) -> list[str]:
-    ordered = sorted(
-        results["defects"],
-        key=lambda d: (
-            PRIORITY_ORDER.get(d.get("safety_priority", "routine"), 9),
-            SEVERITY_ORDER.get(d.get("severity", "low"), 9),
-            -d.get("confidence", 0.0),
-        ),
-    )
+    from src.detection.taxonomy import defect_sort_key
+
+    ordered = sorted(results["defects"], key=defect_sort_key)
     frames: list[str] = []
     for defect in ordered[:n]:
         best = defect.get("best_frame", "")
@@ -151,27 +147,125 @@ def top_defect_frames(results: dict, n: int = TOP_N_DEFECTS) -> list[str]:
     return frames
 
 
+def _dump_scan_json(payload: dict) -> bytes:
+    """Serialise exactly as the scanner wrote it: indent=1, ASCII, CRLF, no EOF newline.
+
+    Verified byte-identical on a round-trip of the untouched source, which is
+    what makes the diff on the rebuilt file provably nothing but the
+    re-derivation below.
+    """
+    return json.dumps(payload, indent=1).replace("\n", "\r\n").encode("utf-8")
+
+
+def rederive_pothole_priorities(results: dict) -> int:
+    """Re-run the current safety-priority rule over pothole-class detections only.
+
+    The scan stores derived fields, so a scan taken before a rule change keeps
+    the old verdict forever — rebuilding the demo used to byte-copy it. Only
+    pothole-class detections are touched, which is what bounds the blast
+    radius: every other defect keeps the bytes the scanner wrote.
+
+    ``cluster_risk`` is not stored per detection, and it provably cannot matter
+    here: Pothole and D40 are in STRUCTURAL_FAILURE_TYPES, so a high-severity
+    one returns at Rule 2 before Rule 3 (the only cluster_risk rule) is
+    reached. ``severity_score`` and ``area_ratio`` are unused by the function.
+    """
+    from src.detection.model import classify_safety_priority
+    from src.detection.taxonomy import POTHOLE_CLASSES
+
+    buckets = [results.get("defects", [])]
+    buckets += [f.get("detections", []) for f in results.get("frames", [])]
+
+    changed = 0
+    for bucket in buckets:
+        for det in bucket:
+            if det.get("class_name") not in POTHOLE_CLASSES:
+                continue
+            priority, action = classify_safety_priority(
+                det["class_name"],
+                det.get("severity", "low"),
+                det.get("severity_score", 0.0),
+                0.0,
+                False,
+                pothole_confirmed=det.get("pothole_confirmed") is True,
+                manhole_suspect=bool(det.get("manhole_suspect")),
+            )
+            if det.get("safety_priority") != priority:
+                changed += 1
+            det["safety_priority"] = priority
+            det["recommended_action"] = action
+            # The inspector-override layer restores from these.
+            det["original_safety_priority"] = priority
+            det["original_recommended_action"] = action
+    return changed
+
+
+def _annotated_full_res(name: str, results: dict):
+    """The annotated frame at full resolution, re-drawn only if it holds a pothole.
+
+    Priority drives box colour and the ``[CRITICAL]`` label baked into the
+    pixels, so a re-derived pothole leaves a stale annotated frame behind.
+    Frames without one are read from the scan as before, byte-for-byte.
+    """
+    from src.detection.taxonomy import POTHOLE_CLASSES
+
+    frame = next((f for f in results.get("frames", []) if f.get("file") == name), None)
+    dets = (frame or {}).get("detections", [])
+    if not any(d.get("class_name") in POTHOLE_CLASSES for d in dets):
+        src = SOURCE_SCAN / "annotated" / name
+        _require(src, f"annotated frame {name}")
+        return cv2.imread(str(src)), False
+
+    from src.detection.model import _draw_detections
+
+    raw = SOURCE_SCAN / "frames" / name
+    _require(raw, f"source frame {name}")
+    image = cv2.imread(str(raw))
+    if image is None:
+        raise SystemExit(f"ERROR: could not decode {raw}")
+    return _draw_detections(image, dets), True
+
+
 def build_demo_scan() -> None:
     DEMO_SCAN_DIR.mkdir(parents=True, exist_ok=True)
     annotated_out = DEMO_SCAN_DIR / "annotated"
     annotated_out.mkdir(exist_ok=True)
 
-    for name in ("results.json", "manifest.json"):
-        src = SOURCE_SCAN / name
-        _require(src, f"scan {name}")
-        state = _write_bytes_if_changed(DEMO_SCAN_DIR / name, src.read_bytes())
-        print(f"  demo_scan/{name:<31} {src.stat().st_size / 1024:7.0f} KB  {state}")
+    src_results = SOURCE_SCAN / "results.json"
+    _require(src_results, "scan results.json")
+    results = json.loads(src_results.read_text(encoding="utf-8"))
 
-    results = json.loads((SOURCE_SCAN / "results.json").read_text(encoding="utf-8"))
+    # The scan froze its safety-priority verdicts at scan time, so the demo has
+    # to re-derive them or it ships the old rule forever. Potholes only.
+    changed = rederive_pothole_priorities(results)
+    payload = _dump_scan_json(results)
+    state = _write_bytes_if_changed(DEMO_SCAN_DIR / "results.json", payload)
+    print(
+        f"  demo_scan/results.json{'':<19} {len(payload) / 1024:7.0f} KB  {state}"
+        f"  ({changed} pothole priorities re-derived)"
+    )
+
+    src_manifest = SOURCE_SCAN / "manifest.json"
+    _require(src_manifest, "scan manifest.json")
+    state = _write_bytes_if_changed(
+        DEMO_SCAN_DIR / "manifest.json", src_manifest.read_bytes()
+    )
+    print(
+        f"  demo_scan/manifest.json{'':<18} "
+        f"{src_manifest.stat().st_size / 1024:7.0f} KB  {state}"
+    )
+
+    # Ordering is computed from the re-derived results, so the bundled
+    # thumbnails are the cards a visitor actually sees first.
     wanted = top_defect_frames(results)
 
     total_kb = 0.0
+    redrawn = 0
     for name in wanted:
-        src = SOURCE_SCAN / "annotated" / name
-        _require(src, f"annotated frame {name}")
-        image = cv2.imread(str(src))
+        image, was_redrawn = _annotated_full_res(name, results)
         if image is None:
-            raise SystemExit(f"ERROR: could not decode {src}")
+            raise SystemExit(f"ERROR: could not decode annotated frame {name}")
+        redrawn += int(was_redrawn)
         h, w = image.shape[:2]
         if w > ANNOTATED_WIDTH:
             scale = ANNOTATED_WIDTH / w
@@ -191,6 +285,7 @@ def build_demo_scan() -> None:
     print(
         f"  demo_scan/annotated/            {total_kb:7.0f} KB  "
         f"{len(wanted)} frames for the top {TOP_N_DEFECTS} defects"
+        f" ({redrawn} re-drawn for the new pothole labels)"
     )
 
 

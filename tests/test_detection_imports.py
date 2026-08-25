@@ -107,18 +107,29 @@ def demo_defects() -> list[dict]:
 
 
 def test_demo_scan_summary_is_unchanged(demo_defects):
-    """The numbers a visitor sees on the demo scan. Captured on 4d474f2."""
+    """The numbers a visitor sees on the demo scan. Captured on 4d474f2.
+
+    Re-pinned on the pothole-tiering change (Lane A, 2026-08-24). The priority
+    column moved on purpose and only there: 18 pothole-class defects left
+    CRITICAL, 13 of them to URGENT as suspected potholes and 5 down the normal
+    ladder because the cover judge had already flagged them. The one CRITICAL
+    left is a genuine high-severity Transverse_Crack. Totals and the severity
+    column are untouched, which is the point - proof the change was confined
+    to potholes rather than a claim that it was.
+    """
     from src.detection.model import summarize_detections
 
     summary = summarize_detections(demo_defects)
 
     assert summary["total_detections"] == 385
     assert summary["by_priority"] == {
-        "critical": 19,
-        "urgent": 15,
+        "critical": 1,
+        "urgent": 29,
         "monitor": 108,
-        "routine": 243,
+        "routine": 247,
     }
+    assert summary["suspected_potholes"] == 13
+    assert summary["confirmed_potholes"] == 0
     assert summary["by_severity"] == {"low": 252, "medium": 128, "high": 5}
 
 

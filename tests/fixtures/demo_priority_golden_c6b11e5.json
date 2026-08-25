@@ -1,0 +1,2312 @@
+[
+ {
+  "i": 0,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 1,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 2,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 3,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 4,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 5,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 6,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 7,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 8,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 9,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 10,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 11,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 12,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 13,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 14,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 15,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 16,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 17,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 18,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 19,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 20,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": true
+ },
+ {
+  "i": 21,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 22,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 23,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 24,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 25,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 26,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 27,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 28,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 29,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 30,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 31,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 32,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 33,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 34,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 35,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 36,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 37,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 38,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 39,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 40,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 41,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 42,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 43,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 44,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 45,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 46,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 47,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 48,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 49,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 50,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 51,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 52,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 53,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 54,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 55,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 56,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 57,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 58,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 59,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 60,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 61,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 62,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 63,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 64,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 65,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 66,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 67,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 68,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 69,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 70,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 71,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 72,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 73,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 74,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 75,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 76,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 77,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 78,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 79,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 80,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 81,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 82,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 83,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 84,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": true
+ },
+ {
+  "i": 85,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 86,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 87,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 88,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 89,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 90,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 91,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 92,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 93,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 94,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 95,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 96,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 97,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 98,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 99,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 100,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 101,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 102,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 103,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 104,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 105,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 106,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 107,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 108,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 109,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 110,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 111,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 112,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 113,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 114,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 115,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 116,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 117,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 118,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 119,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 120,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 121,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 122,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 123,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 124,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 125,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 126,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 127,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 128,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 129,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 130,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 131,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 132,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 133,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 134,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 135,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 136,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 137,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 138,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 139,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 140,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 141,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 142,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 143,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 144,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 145,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 146,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 147,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 148,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 149,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 150,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 151,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 152,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 153,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 154,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 155,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 156,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 157,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 158,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 159,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 160,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 161,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 162,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 163,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 164,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 165,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 166,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 167,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 168,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 169,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 170,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 171,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 172,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 173,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 174,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 175,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 176,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 177,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 178,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": true
+ },
+ {
+  "i": 179,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 180,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": true
+ },
+ {
+  "i": 181,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": true
+ },
+ {
+  "i": 182,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 183,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 184,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 185,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 186,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 187,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 188,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 189,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 190,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 191,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": true
+ },
+ {
+  "i": 192,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 193,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": true
+ },
+ {
+  "i": 194,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 195,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 196,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 197,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 198,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 199,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 200,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 201,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 202,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": true
+ },
+ {
+  "i": 203,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 204,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 205,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 206,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 207,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 208,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 209,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 210,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 211,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 212,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 213,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 214,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 215,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 216,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 217,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 218,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 219,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 220,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 221,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 222,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 223,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 224,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 225,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 226,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 227,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 228,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 229,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 230,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 231,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 232,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 233,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 234,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 235,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 236,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 237,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 238,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 239,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 240,
+  "class_name": "Pothole",
+  "safety_priority": "critical",
+  "manhole_suspect": false
+ },
+ {
+  "i": 241,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 242,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 243,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 244,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 245,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 246,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 247,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 248,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 249,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 250,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 251,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 252,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 253,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 254,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 255,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 256,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 257,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 258,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 259,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 260,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 261,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 262,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 263,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 264,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 265,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 266,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 267,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 268,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 269,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 270,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 271,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 272,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 273,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 274,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 275,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 276,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 277,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 278,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 279,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 280,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 281,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 282,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 283,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 284,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 285,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 286,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 287,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 288,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 289,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 290,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 291,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 292,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 293,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 294,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 295,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 296,
+  "class_name": "crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 297,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 298,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 299,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 300,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 301,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 302,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 303,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 304,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 305,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 306,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 307,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 308,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 309,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 310,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 311,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 312,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 313,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 314,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 315,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 316,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 317,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 318,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 319,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 320,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 321,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 322,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 323,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 324,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 325,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 326,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 327,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 328,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 329,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 330,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 331,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 332,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 333,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 334,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 335,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 336,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 337,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 338,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 339,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 340,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 341,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 342,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 343,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 344,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 345,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 346,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 347,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 348,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 349,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 350,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 351,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 352,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 353,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 354,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 355,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 356,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 357,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 358,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 359,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 360,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 361,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 362,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 363,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 364,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 365,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 366,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 367,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 368,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 369,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 370,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 371,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 372,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 373,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 374,
+  "class_name": "Transverse_Crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 375,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 376,
+  "class_name": "crack",
+  "safety_priority": "routine",
+  "manhole_suspect": false
+ },
+ {
+  "i": 377,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 378,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 379,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 380,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 381,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 382,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ },
+ {
+  "i": 383,
+  "class_name": "Alligator_Crack",
+  "safety_priority": "urgent",
+  "manhole_suspect": false
+ },
+ {
+  "i": 384,
+  "class_name": "Longitudinal_Crack",
+  "safety_priority": "monitor",
+  "manhole_suspect": false
+ }
+]

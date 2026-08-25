@@ -29,6 +29,10 @@ STRUCTURAL_FAILURE_TYPES = {
     "Alligator_Crack",  # Fatigue cracking → imminent structural failure
 }
 
+# The two spellings of the same defect: D40 is the RDD2022 class code, Pothole
+# the segmentation model's name. Safety priority treats them identically.
+POTHOLE_CLASSES = {"D40", "Pothole"}
+
 # Safety priority levels — answers "what to fix FIRST" (separate from severity)
 SAFETY_PRIORITIES = {
     "critical": {
@@ -88,6 +92,49 @@ def compute_iou(box_a: list, box_b: list) -> float:
     return intersection / union if union > 0 else 0.0
 
 
+def is_suspected_pothole(detection: dict) -> bool:
+    """A pothole-class detection no judge has confirmed and no judge has excused.
+
+    Cover-flagged detections are not potholes at all as far as this counter is
+    concerned - the trained manhole judge already called them infrastructure.
+    """
+    return (
+        detection.get("class_name") in POTHOLE_CLASSES
+        and detection.get("pothole_confirmed") is not True
+        and not detection.get("manhole_suspect")
+    )
+
+
+def is_confirmed_pothole(detection: dict) -> bool:
+    """Confirmed by the trained pothole judge. Nothing sets this before Lane B."""
+    return (
+        detection.get("class_name") in POTHOLE_CLASSES
+        and detection.get("pothole_confirmed") is True
+        and not detection.get("manhole_suspect")
+    )
+
+
+# The defect viewer's ordering, in one place. It was copied into 5_Scans.py,
+# build_demo_assets.py and test_demo_samples.py, and the copies are exactly
+# what test_top_defects_all_have_a_bundled_thumbnail exists to catch drifting.
+_SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
+
+
+def defect_sort_key(detection: dict) -> tuple:
+    """Worst first, and within a band the defects that need a person first.
+
+    A suspected pothole outranks the rest of its priority band: it is the one
+    finding on the page asking someone to go and look at it.
+    """
+    priority = detection.get("safety_priority", "routine")
+    return (
+        SAFETY_PRIORITIES.get(priority, SAFETY_PRIORITIES["routine"])["order"],
+        0 if is_suspected_pothole(detection) else 1,
+        _SEVERITY_ORDER.get(detection.get("severity", "low"), 9),
+        -detection.get("confidence", 0.0),
+    )
+
+
 def summarize_detections(detections: list[dict]) -> dict:
     """Produce a summary of detection results including safety priority breakdown."""
     if not detections:
@@ -99,6 +146,8 @@ def summarize_detections(detections: list[dict]) -> dict:
             "avg_confidence": 0.0,
             "cluster_risk": False,
             "has_structural_failure": False,
+            "suspected_potholes": 0,
+            "confirmed_potholes": 0,
         }
 
     by_severity = {"low": 0, "medium": 0, "high": 0}
@@ -128,4 +177,6 @@ def summarize_detections(detections: list[dict]) -> dict:
         "avg_confidence": sum(d["confidence"] for d in detections) / len(detections),
         "cluster_risk": cluster_risk,
         "has_structural_failure": has_structural,
+        "suspected_potholes": sum(1 for d in detections if is_suspected_pothole(d)),
+        "confirmed_potholes": sum(1 for d in detections if is_confirmed_pothole(d)),
     }
