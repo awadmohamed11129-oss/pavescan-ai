@@ -342,8 +342,12 @@ def _build_methodology_html(density: bool = False) -> str:
             <p>
                 <b>Safety Priority:</b> Four-tier classification (Critical, Urgent, Monitor, Routine) based on
                 defect type, severity score, and systemic failure indicators. Prioritization follows a
-                safety-first approach: all potholes are classified as critical regardless of size due to their
-                direct hazard to road users.
+                safety-first approach: potholes lead the ladder because of their direct hazard to road users.
+                A pothole confirmed by the trained pothole classifier is Critical. An unconfirmed one is
+                reported as a suspected pothole at Urgent, for field verification within 48 hours, because
+                detector confidence for this class is low and a transverse crack or a sealed seam can be
+                mistaken for one. Detections the cover classifier flags as manhole or utility covers are
+                graded on severity like any other defect and are excluded from scoring entirely.
             </p>
             <p>
                 {pci_para}

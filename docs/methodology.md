@@ -8,7 +8,7 @@ Each detection receives a severity score from several signals: detected area, ma
 
 Width is estimated from the shorter side of the largest contour's rotated rectangle. The value is in pixels. It is not a physical crack-width measurement. (Source: `src/detection/model.py:278-301`.)
 
-Safety priority is a separate rule set. Rule 1 sends every Pothole or D40 detection to CRITICAL. It has no confidence gate. This is deliberately conservative, but it can promote a low-confidence false positive to the highest repair priority. (Source: `src/detection/model.py:545-573`.)
+Safety priority is a separate rule set. Rule 1 puts potholes at the head of the ladder, but splits on evidence. A detection the trained pothole classifier confirms (`pothole_confirmed`) is CRITICAL. Any other Pothole or D40 detection is URGENT and is reported as a suspected pothole for field verification within 48 hours, because detector confidence for this class is low and a transverse crack or sealed seam reads like one. A detection the cover classifier flags as a manhole or utility cover skips the pothole rule and is graded on severity like any other defect. Rules 2 to 7 are unchanged. (Source: `src/detection/model.py:522-606`.)
 
 ## Deduplication and false-positive controls
 

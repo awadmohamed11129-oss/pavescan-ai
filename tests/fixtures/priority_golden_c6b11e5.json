@@ -1,0 +1,218 @@
+{
+ "Alligator_Crack|high|0": [
+  "critical",
+  "Emergency repair: severe structural failure requires immediate attention"
+ ],
+ "Alligator_Crack|high|1": [
+  "critical",
+  "Emergency repair: severe structural failure requires immediate attention"
+ ],
+ "Alligator_Crack|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Alligator_Crack|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Alligator_Crack|medium|0": [
+  "urgent",
+  "Schedule repair: structural defect will deteriorate rapidly if untreated"
+ ],
+ "Alligator_Crack|medium|1": [
+  "urgent",
+  "Schedule repair: structural defect will deteriorate rapidly if untreated"
+ ],
+ "D00|high|0": [
+  "urgent",
+  "Priority repair: significant defect requiring prompt maintenance"
+ ],
+ "D00|high|1": [
+  "critical",
+  "Section rehabilitation: systemic pavement failure detected"
+ ],
+ "D00|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D00|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D00|medium|0": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "D00|medium|1": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "D10|high|0": [
+  "urgent",
+  "Priority repair: significant defect requiring prompt maintenance"
+ ],
+ "D10|high|1": [
+  "critical",
+  "Section rehabilitation: systemic pavement failure detected"
+ ],
+ "D10|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D10|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D10|medium|0": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "D10|medium|1": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "D20|high|0": [
+  "critical",
+  "Emergency repair: severe structural failure requires immediate attention"
+ ],
+ "D20|high|1": [
+  "critical",
+  "Emergency repair: severe structural failure requires immediate attention"
+ ],
+ "D20|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D20|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "D20|medium|0": [
+  "urgent",
+  "Schedule repair: structural defect will deteriorate rapidly if untreated"
+ ],
+ "D20|medium|1": [
+  "urgent",
+  "Schedule repair: structural defect will deteriorate rapidly if untreated"
+ ],
+ "D40|high|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "D40|high|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "D40|low|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "D40|low|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "D40|medium|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "D40|medium|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Longitudinal_Crack|high|0": [
+  "urgent",
+  "Priority repair: significant defect requiring prompt maintenance"
+ ],
+ "Longitudinal_Crack|high|1": [
+  "critical",
+  "Section rehabilitation: systemic pavement failure detected"
+ ],
+ "Longitudinal_Crack|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Longitudinal_Crack|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Longitudinal_Crack|medium|0": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "Longitudinal_Crack|medium|1": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "Pothole|high|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Pothole|high|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Pothole|low|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Pothole|low|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Pothole|medium|0": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Pothole|medium|1": [
+  "critical",
+  "Emergency repair: pothole poses immediate danger to all road users"
+ ],
+ "Transverse_Crack|high|0": [
+  "urgent",
+  "Priority repair: significant defect requiring prompt maintenance"
+ ],
+ "Transverse_Crack|high|1": [
+  "critical",
+  "Section rehabilitation: systemic pavement failure detected"
+ ],
+ "Transverse_Crack|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Transverse_Crack|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "Transverse_Crack|medium|0": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "Transverse_Crack|medium|1": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "crack|high|0": [
+  "urgent",
+  "Priority repair: significant defect requiring prompt maintenance"
+ ],
+ "crack|high|1": [
+  "critical",
+  "Section rehabilitation: systemic pavement failure detected"
+ ],
+ "crack|low|0": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "crack|low|1": [
+  "routine",
+  "Log and monitor at next scheduled inspection"
+ ],
+ "crack|medium|0": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ],
+ "crack|medium|1": [
+  "monitor",
+  "Include in next maintenance cycle; monitor for progression"
+ ]
+}

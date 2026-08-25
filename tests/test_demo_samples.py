@@ -23,10 +23,6 @@ from src.demo.samples import (
     reset_for_new_images,
 )
 
-# Same ordering the Scans defect viewer uses (app/pages/5_Scans.py:226-231).
-PRIORITY_ORDER = {"critical": 0, "urgent": 1, "monitor": 2, "routine": 3}
-SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
-
 
 def _results() -> dict:
     return json.loads((DEMO_SCAN_DIR / "results.json").read_text(encoding="utf-8"))
@@ -94,15 +90,10 @@ def test_demo_scan_results_are_usable():
 def test_top_defects_all_have_a_bundled_thumbnail():
     # Guards the asset builder drifting from the viewer's ordering: the first
     # cards a visitor sees must have images.
+    from src.detection.taxonomy import defect_sort_key
+
     results = _results()
-    ordered = sorted(
-        results["defects"],
-        key=lambda d: (
-            PRIORITY_ORDER.get(d.get("safety_priority", "routine"), 9),
-            SEVERITY_ORDER.get(d.get("severity", "low"), 9),
-            -d.get("confidence", 0.0),
-        ),
-    )
+    ordered = sorted(results["defects"], key=defect_sort_key)
     for defect in ordered[:20]:
         frame = DEMO_SCAN_DIR / "annotated" / defect["best_frame"]
         assert frame.exists(), f"missing thumbnail for {defect['best_frame']}"

@@ -16,6 +16,7 @@ sys.path.insert(0, str(project_root))
 
 from app.nav import sidebar_nav
 from app.ui import NOTE, apply_theme, page_header, status_chip
+from src.detection.taxonomy import defect_sort_key, is_suspected_pothole
 from src.reporting.pci import exclude_manhole_suspects
 from src.video import jobs, scan_store
 
@@ -34,9 +35,9 @@ st.markdown(
     "sightings of the same spot into unique defects."
 )
 
-# Local UI ordering only — avoids importing the torch-heavy detection stack here.
+# Orders the priority filter chips. The defect list itself sorts with
+# defect_sort_key from taxonomy, which is stdlib-only and costs no ML stack.
 PRIORITY_ORDER = {"critical": 0, "urgent": 1, "monitor": 2, "routine": 3}
-SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 CHIP = {
     "running": "Running",
     "done": "Done",
@@ -234,6 +235,16 @@ if active and _results_mtime(active) is not None:
     m3.metric("Urgent", sum(d.get("safety_priority") == "urgent" for d in counted))
     m4.metric("Frames analyzed", len(frames))
     m5.metric("Distance", f"{dist_m / 1000:.1f} km")
+    # "Critical" above means confirmed. Potholes the classifier has not
+    # confirmed sit in Urgent as suspected, and this says how many.
+    suspected = sum(1 for d in counted if is_suspected_pothole(d))
+    if suspected:
+        st.caption(
+            f"{sum(d.get('safety_priority') == 'critical' for d in counted)} "
+            f"confirmed critical · {suspected} suspected pothole(s) "
+            "— field-verify within 48 h; detector confidence is low for "
+            "this class, so they are not promoted to critical."
+        )
     if manholes_excluded:
         st.caption(
             f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
@@ -259,13 +270,7 @@ if active and _results_mtime(active) is not None:
         if d.get("safety_priority", "routine") in sel_priorities
         and d.get("class_name", "?") in sel_classes
     ]
-    shown.sort(
-        key=lambda d: (
-            PRIORITY_ORDER.get(d.get("safety_priority", "routine"), 9),
-            SEVERITY_ORDER.get(d.get("severity", "low"), 9),
-            -d.get("confidence", 0.0),
-        )
-    )
+    shown.sort(key=defect_sort_key)
 
     # The bundled demo ships annotated frames for the top-priority defects only,
     # to keep the repo small. Cards without one still render (text-only), which

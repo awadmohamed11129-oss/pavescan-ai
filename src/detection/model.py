@@ -22,6 +22,7 @@ from .shadow_filter import flag_suspected_shadows
 # suits them; until they do, this line is what keeps them working.
 from .taxonomy import (
     MODELS_DIR,
+    POTHOLE_CLASSES,
     SAFETY_PRIORITIES,
     STRUCTURAL_FAILURE_TYPES,
     compute_iou,
@@ -524,6 +525,9 @@ def classify_safety_priority(
     severity_score: float,
     area_ratio: float,
     cluster_risk: bool,
+    *,
+    pothole_confirmed: bool = False,
+    manhole_suspect: bool = False,
 ) -> tuple[str, str]:
     """Classify safety priority — what to fix FIRST.
 
@@ -531,7 +535,8 @@ def classify_safety_priority(
     Priority = "what order do we fix things in" based on safety risk.
 
     Rules (in order of precedence):
-      1. ALL potholes → CRITICAL (any size causes immediate vehicle/pedestrian danger)
+      1a. Confirmed pothole → CRITICAL (the trained pothole judge said so)
+      1b. Any other pothole → URGENT, flagged for field verification
       2. High severity structural failure → CRITICAL
       3. Cluster risk + high severity → CRITICAL (systemic failure)
       4. High severity non-structural → URGENT
@@ -543,13 +548,26 @@ def classify_safety_priority(
         (priority_key, recommended_action)
     """
     is_structural = class_name in STRUCTURAL_FAILURE_TYPES
-    is_pothole = class_name in {"D40", "Pothole"}
+    # A cover-flagged detection is not a pothole for priority purposes: the
+    # trained manhole judge already called it infrastructure, and the old rule
+    # overrode that judgement to print "emergency pothole" over utility covers.
+    # It falls through to the severity ladder below instead.
+    is_pothole = class_name in POTHOLE_CLASSES and not manhole_suspect
 
-    # Rule 1: ALL potholes are CRITICAL — non-negotiable safety rule
+    # Rule 1: potholes lead the ladder, but only a confirmed one claims certainty.
+    # `is True` on purpose — a judge score is not a confirmation.
     if is_pothole:
+        if pothole_confirmed is True:
+            return (
+                "critical",
+                "Emergency repair: pothole poses immediate danger to all road users",
+            )
         return (
-            "critical",
-            "Emergency repair: pothole poses immediate danger to all road users",
+            "urgent",
+            (
+                "Suspected pothole — field-verify within 48 h; "
+                "detector confidence is low for this class"
+            ),
         )
 
     # Rule 2: High severity structural failure
@@ -679,12 +697,16 @@ def classify_all_detections(detections: list[dict], image_shape: tuple) -> list[
         det["severity_score"] = severity_score
 
         # Safety priority classification
+        # Both judges run before this pass (flag_suspected_manholes at the
+        # call sites below), so their verdicts are already on the dict.
         priority_key, recommended_action = classify_safety_priority(
             class_name=det["class_name"],
             severity=severity_level,
             severity_score=severity_score,
             area_ratio=area_ratio,
             cluster_risk=cluster_risk,
+            pothole_confirmed=det.get("pothole_confirmed") is True,
+            manhole_suspect=bool(det.get("manhole_suspect")),
         )
         det["safety_priority"] = priority_key
         det["recommended_action"] = recommended_action
