@@ -13,6 +13,7 @@ from app.nav import sidebar_nav
 from app.ui import apply_theme, page_header, pci_card, priority_tiles
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
+from src.detection.pothole_filter import judge_status as _pothole_judge_status
 from src.mapping.geo import assign_coordinates_to_results
 from src.reporting.generator import (
     compute_pci_score,
@@ -171,8 +172,13 @@ with col_stats:
         st.caption(
             f"{by_priority.get('critical', 0)} confirmed critical · "
             f"{suspected} suspected pothole(s) awaiting field verification — "
-            "pothole detections are not promoted to critical until the trained "
-            "pothole classifier confirms them."
+            "a pothole is promoted to critical only once a trained classifier "
+            + (
+                "confirms it."
+                if _pothole_judge_status() == "ready"
+                else "confirms it, and no such classifier is installed in this "
+                "build, so every pothole here is a suspicion."
+            )
         )
 
     if summary["total_detections"] > 0:
