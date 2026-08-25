@@ -72,7 +72,11 @@ st.markdown("##### A real Toronto drive, already scored")
 col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.metric("Route surveyed", "3.5 km")
-    st.caption("7 dashcam clips, one continuous drive")
+    # 6, not 7: manifest.json marks exactly one clip contiguous_with_prev,
+    # so the seven clips join into six stretches. No time-of-day claim goes
+    # here -- clip filename timestamps are the camera's internal clock
+    # (src/video/gps.py:40), hours off local and not recoverable.
+    st.caption("7 dashcam clips · 6 stretches over 3.5 km")
 with col2:
     st.metric("Frames analysed", "693")
     st.caption("GPS-sampled every 5 m")
