@@ -1,0 +1,41 @@
+[Unit]
+Description=PaveScan AI (Streamlit)
+Documentation=https://github.com/awadmohamed11129-oss/pavescan-ai
+# network-online, not just network: the app checks its weights at startup and
+# would otherwise race the interface coming up after a reboot.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pavescan
+Group=pavescan
+WorkingDirectory=/opt/pavescan/app
+# uv keeps its managed Python interpreters under $HOME; without this the
+# service starts with HOME=/ and cannot find them.
+Environment=HOME=/opt/pavescan
+# Bound to loopback on purpose. Caddy is the only public entrypoint, so the
+# Streamlit port is never exposed even if the firewall is wide open.
+ExecStart=/opt/pavescan/app/.venv/bin/streamlit run app/dashboard.py --server.port=8501 --server.address=127.0.0.1
+
+Restart=always
+RestartSec=5
+# A crash loop should be visible in the logs, not hammer the box.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# One 2560x1440 inference pass peaks near 1.96 GB on a 4 GB box. MemoryHigh
+# throttles and pushes pages to swap under pressure; MemoryMax is deliberately
+# NOT set, because a hard cap would OOM-kill the request instead of slowing it.
+MemoryHigh=3G
+
+# Ordinary hardening. The app writes only inside its own tree (data/scans,
+# models) and reads ffmpeg from /usr/bin.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/pavescan
+
+[Install]
+WantedBy=multi-user.target

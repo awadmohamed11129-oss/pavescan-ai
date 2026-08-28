@@ -1,0 +1,32 @@
+# PaveScan AI -- Caddy site config.
+#
+# install.sh substitutes __DOMAIN__ and __PORT__ and writes the result to
+# /etc/caddy/Caddyfile. The placeholders are here rather than real values
+# because the domain is derived from the server's own IP at install time.
+#
+# __DOMAIN__ defaults to <ip-with-dashes>.sslip.io, which resolves to the
+# server with no DNS to configure and no domain to buy. Caddy gets a real
+# Let's Encrypt certificate for it on the first request. Point DOMAIN at a
+# proper name later and re-run install.sh; nothing else changes.
+
+__DOMAIN__ {
+	# Streamlit talks over a websocket after the first paint. Caddy's
+	# reverse_proxy upgrades the connection on its own -- nginx would need
+	# the Upgrade and Connection headers set by hand, and without them the
+	# app loads and then hangs on "Please wait...".
+	reverse_proxy 127.0.0.1:__PORT__
+
+	# A dashcam upload batch can be ~800 MB (see maxUploadSize in
+	# .streamlit/config.toml), and inference on a large frame is not fast on
+	# two shared vCPUs, so the default 30 s proxy timeouts are too tight.
+	request_body {
+		max_size 2GB
+	}
+
+	encode zstd gzip
+
+	log {
+		output file /var/log/caddy/pavescan.log
+		format console
+	}
+}
