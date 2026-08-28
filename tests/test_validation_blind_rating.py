@@ -13,8 +13,10 @@ import pytest
 from src.validation.blind_rating import (
     ALPHA,
     BOOTSTRAP_BLOCK_SEGMENTS,
+    CROP_BAND_FRACTION,
     FRAMES_PER_SHEET_MAX,
     FRAMES_PER_SHEET_MIN,
+    HOOD_FALLBACK_FRACTION,
     MIN_PER_AUC_GROUP,
     MIN_RATED_SEGMENTS,
     NULL_RESULT_TEMPLATE,
@@ -25,6 +27,7 @@ from src.validation.blind_rating import (
     block_bootstrap_ci,
     check_validity,
     condition_score,
+    crop_box,
     detectable_rho,
     good_bad_auc,
     inter_rater,
@@ -55,6 +58,31 @@ class TestFrameSelection:
         picks = select_frame_indices(20)
         assert picks[0] == 0
         assert picks[-1] == 19
+
+
+class TestCrop:
+    @pytest.mark.parametrize("hood", [0.63, 0.726, 0.811])
+    def test_crop_never_reaches_the_status_bar_or_the_hood(self, hood):
+        # The bottom of the crop is the hood line itself, so the burnt-in date,
+        # clock, latitude/longitude and speed below it can never reach a rater.
+        left, top, right, bottom = crop_box(2560, 1440, hood)
+        assert bottom == pytest.approx(hood * 1440, abs=1)
+        assert 0 <= top < bottom <= 1440
+        assert 0 <= left < right <= 2560
+
+    def test_band_height_is_the_preregistered_fraction(self):
+        _, top, _, bottom = crop_box(2560, 1440, 0.811)
+        assert bottom - top == pytest.approx(CROP_BAND_FRACTION * 1440, abs=1)
+
+    def test_a_high_hood_line_clamps_at_the_top_edge(self):
+        _, top, _, bottom = crop_box(2560, 1440, 0.20)
+        assert top == 0
+        assert bottom > top
+
+    def test_fallback_is_the_most_conservative_measured_hood(self):
+        # A fallback must never be looser than the worst real scan, or it could
+        # leave hood and status bar in the crop for a scan that failed detection.
+        assert HOOD_FALLBACK_FRACTION == 0.63
 
 
 class TestRaterScaleDirection:

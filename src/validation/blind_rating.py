@@ -140,6 +140,69 @@ FORBIDDEN_FRAME_SOURCE_DIR = "annotated"
 # whole-scan impression into individual segments.
 SHUFFLE_SEED = 20260828
 
+# The nine frames are rendered as three strips of three rather than one nine-up
+# grid. A single sheet has to carry all nine frames inside one image budget, and
+# at that size the near-field pavement is a few dozen pixels tall -- the rater
+# would be forced toward the middle of the scale by resolution alone, which
+# shrinks the very variance the test measures. Three strips give each frame about
+# three times the pixels. Both raters see the same three strips.
+FRAMES_PER_STRIP = 3
+
+# ---------------------------------------------------------------------------
+# The crop, fixed here after inspecting the raw frames and BEFORE any sheet or
+# rating existed
+# ---------------------------------------------------------------------------
+#
+# Every frame is cropped to a band of pavement above the car's hood line. Three
+# separate reasons, all of which would damage the test if ignored:
+#
+# 1. BLINDING. The dashcam burns a status bar across the bottom of every frame
+#    carrying the date, the clock, the LATITUDE AND LONGITUDE and the speed.
+#    Leaving it visible would tell a rater which scan a sheet came from and
+#    exactly where on the route it sits, so neighbouring segments could be
+#    recognised as neighbours and rated as a run instead of independently. It
+#    would also put a time-of-day stamp in front of the rater, and those stamps
+#    are known not to be local time -- one bright daylight frame is stamped
+#    23:23.
+# 2. THE HOOD IS NOT ROAD. It is bright, textured and reflective, and it moves
+#    between scans: measured 0.81 / 0.73 / 0.63 of frame height on the three
+#    scans, because the camera was re-mounted between drives. A fixed crop would
+#    leave hood in one scan and throw away good pavement in another, so the hood
+#    line is measured per scan with the shipped detector
+#    (src/detection/hood_calibration.estimate_hood_mask) rather than assumed.
+# 3. RESOLUTION. Sky and treetops occupy the top half of a 2560x1440 frame and
+#    carry no pavement information. Spending the rater's image budget on them
+#    costs exactly the near-field detail the rating depends on.
+#
+# The horizontal window drops the far kerb and the oncoming lane while leaving
+# enough margin that the driven lane stays in frame through curves.
+CROP_X0_FRACTION = 0.12
+CROP_X1_FRACTION = 0.78
+
+# Height of the kept band, as a fraction of frame height, measured upward from
+# the hood line. 0.30 covers all visible pavement from just below the horizon
+# down to the bumper on all three scans.
+CROP_BAND_FRACTION = 0.30
+
+# If the hood detector returns None (it is built to fail open rather than invent
+# a mask), fall back to the most conservative hood line of the three measured
+# scans so a fallback can never leave hood or status bar in the crop.
+HOOD_FALLBACK_FRACTION = 0.63
+
+
+def crop_box(
+    width: int, height: int, hood_top_fraction: float
+) -> tuple[int, int, int, int]:
+    """(left, top, right, bottom) pixel box for one frame's pavement band."""
+    bottom = round(hood_top_fraction * height)
+    top = max(0, round(bottom - CROP_BAND_FRACTION * height))
+    return (
+        round(CROP_X0_FRACTION * width),
+        top,
+        round(CROP_X1_FRACTION * width),
+        bottom,
+    )
+
 
 def select_frame_indices(n_frames: int) -> list[int]:
     """Evenly spaced frame picks across a segment, deterministic.
