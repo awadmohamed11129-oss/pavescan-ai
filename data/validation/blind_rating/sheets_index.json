@@ -1,0 +1,414 @@
+{
+  "rubric_version": "blind-rating-1.0",
+  "n_sheets": 51,
+  "sheets": [
+    {
+      "sheet_id": "sheet_001",
+      "strips": [
+        "sheet_001_1.jpg",
+        "sheet_001_2.jpg",
+        "sheet_001_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_002",
+      "strips": [
+        "sheet_002_1.jpg",
+        "sheet_002_2.jpg",
+        "sheet_002_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_003",
+      "strips": [
+        "sheet_003_1.jpg",
+        "sheet_003_2.jpg",
+        "sheet_003_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_004",
+      "strips": [
+        "sheet_004_1.jpg",
+        "sheet_004_2.jpg",
+        "sheet_004_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_005",
+      "strips": [
+        "sheet_005_1.jpg",
+        "sheet_005_2.jpg",
+        "sheet_005_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_006",
+      "strips": [
+        "sheet_006_1.jpg",
+        "sheet_006_2.jpg",
+        "sheet_006_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_007",
+      "strips": [
+        "sheet_007_1.jpg",
+        "sheet_007_2.jpg",
+        "sheet_007_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_008",
+      "strips": [
+        "sheet_008_1.jpg",
+        "sheet_008_2.jpg",
+        "sheet_008_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_009",
+      "strips": [
+        "sheet_009_1.jpg",
+        "sheet_009_2.jpg",
+        "sheet_009_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_010",
+      "strips": [
+        "sheet_010_1.jpg",
+        "sheet_010_2.jpg",
+        "sheet_010_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_011",
+      "strips": [
+        "sheet_011_1.jpg",
+        "sheet_011_2.jpg",
+        "sheet_011_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_012",
+      "strips": [
+        "sheet_012_1.jpg",
+        "sheet_012_2.jpg",
+        "sheet_012_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_013",
+      "strips": [
+        "sheet_013_1.jpg",
+        "sheet_013_2.jpg",
+        "sheet_013_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_014",
+      "strips": [
+        "sheet_014_1.jpg",
+        "sheet_014_2.jpg",
+        "sheet_014_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_015",
+      "strips": [
+        "sheet_015_1.jpg",
+        "sheet_015_2.jpg",
+        "sheet_015_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_016",
+      "strips": [
+        "sheet_016_1.jpg",
+        "sheet_016_2.jpg",
+        "sheet_016_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_017",
+      "strips": [
+        "sheet_017_1.jpg",
+        "sheet_017_2.jpg",
+        "sheet_017_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_018",
+      "strips": [
+        "sheet_018_1.jpg",
+        "sheet_018_2.jpg",
+        "sheet_018_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_019",
+      "strips": [
+        "sheet_019_1.jpg",
+        "sheet_019_2.jpg",
+        "sheet_019_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_020",
+      "strips": [
+        "sheet_020_1.jpg",
+        "sheet_020_2.jpg",
+        "sheet_020_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_021",
+      "strips": [
+        "sheet_021_1.jpg",
+        "sheet_021_2.jpg",
+        "sheet_021_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_022",
+      "strips": [
+        "sheet_022_1.jpg",
+        "sheet_022_2.jpg",
+        "sheet_022_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_023",
+      "strips": [
+        "sheet_023_1.jpg",
+        "sheet_023_2.jpg",
+        "sheet_023_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_024",
+      "strips": [
+        "sheet_024_1.jpg",
+        "sheet_024_2.jpg",
+        "sheet_024_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_025",
+      "strips": [
+        "sheet_025_1.jpg",
+        "sheet_025_2.jpg",
+        "sheet_025_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_026",
+      "strips": [
+        "sheet_026_1.jpg",
+        "sheet_026_2.jpg",
+        "sheet_026_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_027",
+      "strips": [
+        "sheet_027_1.jpg",
+        "sheet_027_2.jpg",
+        "sheet_027_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_028",
+      "strips": [
+        "sheet_028_1.jpg",
+        "sheet_028_2.jpg",
+        "sheet_028_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_029",
+      "strips": [
+        "sheet_029_1.jpg",
+        "sheet_029_2.jpg",
+        "sheet_029_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_030",
+      "strips": [
+        "sheet_030_1.jpg",
+        "sheet_030_2.jpg",
+        "sheet_030_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_031",
+      "strips": [
+        "sheet_031_1.jpg",
+        "sheet_031_2.jpg",
+        "sheet_031_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_032",
+      "strips": [
+        "sheet_032_1.jpg",
+        "sheet_032_2.jpg",
+        "sheet_032_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_033",
+      "strips": [
+        "sheet_033_1.jpg",
+        "sheet_033_2.jpg",
+        "sheet_033_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_034",
+      "strips": [
+        "sheet_034_1.jpg",
+        "sheet_034_2.jpg",
+        "sheet_034_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_035",
+      "strips": [
+        "sheet_035_1.jpg",
+        "sheet_035_2.jpg",
+        "sheet_035_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_036",
+      "strips": [
+        "sheet_036_1.jpg",
+        "sheet_036_2.jpg",
+        "sheet_036_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_037",
+      "strips": [
+        "sheet_037_1.jpg",
+        "sheet_037_2.jpg",
+        "sheet_037_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_038",
+      "strips": [
+        "sheet_038_1.jpg",
+        "sheet_038_2.jpg",
+        "sheet_038_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_039",
+      "strips": [
+        "sheet_039_1.jpg",
+        "sheet_039_2.jpg",
+        "sheet_039_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_040",
+      "strips": [
+        "sheet_040_1.jpg",
+        "sheet_040_2.jpg",
+        "sheet_040_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_041",
+      "strips": [
+        "sheet_041_1.jpg",
+        "sheet_041_2.jpg",
+        "sheet_041_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_042",
+      "strips": [
+        "sheet_042_1.jpg",
+        "sheet_042_2.jpg",
+        "sheet_042_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_043",
+      "strips": [
+        "sheet_043_1.jpg",
+        "sheet_043_2.jpg",
+        "sheet_043_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_044",
+      "strips": [
+        "sheet_044_1.jpg",
+        "sheet_044_2.jpg",
+        "sheet_044_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_045",
+      "strips": [
+        "sheet_045_1.jpg",
+        "sheet_045_2.jpg",
+        "sheet_045_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_046",
+      "strips": [
+        "sheet_046_1.jpg",
+        "sheet_046_2.jpg",
+        "sheet_046_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_047",
+      "strips": [
+        "sheet_047_1.jpg",
+        "sheet_047_2.jpg",
+        "sheet_047_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_048",
+      "strips": [
+        "sheet_048_1.jpg",
+        "sheet_048_2.jpg",
+        "sheet_048_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_049",
+      "strips": [
+        "sheet_049_1.jpg",
+        "sheet_049_2.jpg",
+        "sheet_049_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_050",
+      "strips": [
+        "sheet_050_1.jpg",
+        "sheet_050_2.jpg",
+        "sheet_050_3.jpg"
+      ]
+    },
+    {
+      "sheet_id": "sheet_051",
+      "strips": [
+        "sheet_051_1.jpg",
+        "sheet_051_2.jpg",
+        "sheet_051_3.jpg"
+      ]
+    }
+  ]
+}

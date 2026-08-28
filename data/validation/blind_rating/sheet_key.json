@@ -1,0 +1,1484 @@
+{
+  "rubric_version": "blind-rating-1.0",
+  "sheets": [
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 4,
+      "hood_fraction": 0.8111,
+      "start_m": 400.0,
+      "end_m": 500.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00077.jpg",
+        "f00079.jpg",
+        "f00081.jpg",
+        "f00084.jpg",
+        "f00086.jpg",
+        "f00088.jpg",
+        "f00091.jpg",
+        "f00093.jpg",
+        "f00095.jpg"
+      ],
+      "pci": 82,
+      "pci_exact": 81.50862699522068,
+      "n_defects": 3,
+      "sheet_id": "sheet_001",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_001_1.jpg",
+        "sheet_001_2.jpg",
+        "sheet_001_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 30,
+      "hood_fraction": 0.8111,
+      "start_m": 3000.0,
+      "end_m": 3100.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00582.jpg",
+        "f00584.jpg",
+        "f00586.jpg",
+        "f00589.jpg",
+        "f00591.jpg",
+        "f00593.jpg",
+        "f00596.jpg",
+        "f00598.jpg",
+        "f00600.jpg"
+      ],
+      "pci": 79,
+      "pci_exact": 79.21885288258032,
+      "n_defects": 13,
+      "sheet_id": "sheet_002",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_002_1.jpg",
+        "sheet_002_2.jpg",
+        "sheet_002_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 2,
+      "hood_fraction": 0.7264,
+      "start_m": 200.0,
+      "end_m": 300.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00039.jpg",
+        "f00041.jpg",
+        "f00043.jpg",
+        "f00045.jpg",
+        "f00047.jpg",
+        "f00050.jpg",
+        "f00052.jpg",
+        "f00054.jpg",
+        "f00056.jpg"
+      ],
+      "pci": 80,
+      "pci_exact": 80.1107778645441,
+      "n_defects": 11,
+      "sheet_id": "sheet_003",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_003_1.jpg",
+        "sheet_003_2.jpg",
+        "sheet_003_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 3,
+      "hood_fraction": 0.6299,
+      "start_m": 300.0,
+      "end_m": 400.0,
+      "n_frames_in_segment": 17,
+      "frame_files": [
+        "f00055.jpg",
+        "f00057.jpg",
+        "f00059.jpg",
+        "f00061.jpg",
+        "f00063.jpg",
+        "f00065.jpg",
+        "f00067.jpg",
+        "f00069.jpg",
+        "f00071.jpg"
+      ],
+      "pci": 81,
+      "pci_exact": 80.78971495344095,
+      "n_defects": 19,
+      "sheet_id": "sheet_004",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_004_1.jpg",
+        "sheet_004_2.jpg",
+        "sheet_004_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 20,
+      "hood_fraction": 0.8111,
+      "start_m": 2000.0,
+      "end_m": 2100.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00388.jpg",
+        "f00390.jpg",
+        "f00392.jpg",
+        "f00395.jpg",
+        "f00397.jpg",
+        "f00399.jpg",
+        "f00402.jpg",
+        "f00404.jpg",
+        "f00406.jpg"
+      ],
+      "pci": 64,
+      "pci_exact": 64.21003267060046,
+      "n_defects": 26,
+      "sheet_id": "sheet_005",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_005_1.jpg",
+        "sheet_005_2.jpg",
+        "sheet_005_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 0,
+      "hood_fraction": 0.6299,
+      "start_m": 0.0,
+      "end_m": 100.0,
+      "n_frames_in_segment": 17,
+      "frame_files": [
+        "f00000.jpg",
+        "f00002.jpg",
+        "f00004.jpg",
+        "f00006.jpg",
+        "f00008.jpg",
+        "f00010.jpg",
+        "f00012.jpg",
+        "f00014.jpg",
+        "f00016.jpg"
+      ],
+      "pci": 76,
+      "pci_exact": 76.4446104441453,
+      "n_defects": 18,
+      "sheet_id": "sheet_006",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_006_1.jpg",
+        "sheet_006_2.jpg",
+        "sheet_006_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 26,
+      "hood_fraction": 0.8111,
+      "start_m": 2600.0,
+      "end_m": 2700.0,
+      "n_frames_in_segment": 17,
+      "frame_files": [
+        "f00506.jpg",
+        "f00508.jpg",
+        "f00510.jpg",
+        "f00512.jpg",
+        "f00514.jpg",
+        "f00516.jpg",
+        "f00518.jpg",
+        "f00520.jpg",
+        "f00522.jpg"
+      ],
+      "pci": 93,
+      "pci_exact": 92.51727800304248,
+      "n_defects": 5,
+      "sheet_id": "sheet_007",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_007_1.jpg",
+        "sheet_007_2.jpg",
+        "sheet_007_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 12,
+      "hood_fraction": 0.8111,
+      "start_m": 1200.0,
+      "end_m": 1300.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00230.jpg",
+        "f00232.jpg",
+        "f00235.jpg",
+        "f00237.jpg",
+        "f00240.jpg",
+        "f00242.jpg",
+        "f00244.jpg",
+        "f00247.jpg",
+        "f00249.jpg"
+      ],
+      "pci": 91,
+      "pci_exact": 91.26269782396503,
+      "n_defects": 7,
+      "sheet_id": "sheet_008",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_008_1.jpg",
+        "sheet_008_2.jpg",
+        "sheet_008_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 2,
+      "hood_fraction": 0.8111,
+      "start_m": 200.0,
+      "end_m": 300.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00038.jpg",
+        "f00040.jpg",
+        "f00043.jpg",
+        "f00045.jpg",
+        "f00048.jpg",
+        "f00050.jpg",
+        "f00052.jpg",
+        "f00055.jpg",
+        "f00057.jpg"
+      ],
+      "pci": 89,
+      "pci_exact": 89.0660432991764,
+      "n_defects": 2,
+      "sheet_id": "sheet_009",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_009_1.jpg",
+        "sheet_009_2.jpg",
+        "sheet_009_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 16,
+      "hood_fraction": 0.8111,
+      "start_m": 1600.0,
+      "end_m": 1700.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00308.jpg",
+        "f00310.jpg",
+        "f00313.jpg",
+        "f00315.jpg",
+        "f00318.jpg",
+        "f00320.jpg",
+        "f00322.jpg",
+        "f00325.jpg",
+        "f00327.jpg"
+      ],
+      "pci": 91,
+      "pci_exact": 90.819586250992,
+      "n_defects": 2,
+      "sheet_id": "sheet_010",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_010_1.jpg",
+        "sheet_010_2.jpg",
+        "sheet_010_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 2,
+      "hood_fraction": 0.6299,
+      "start_m": 200.0,
+      "end_m": 300.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00035.jpg",
+        "f00037.jpg",
+        "f00040.jpg",
+        "f00042.jpg",
+        "f00045.jpg",
+        "f00047.jpg",
+        "f00049.jpg",
+        "f00052.jpg",
+        "f00054.jpg"
+      ],
+      "pci": 81,
+      "pci_exact": 81.06475304675578,
+      "n_defects": 18,
+      "sheet_id": "sheet_011",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_011_1.jpg",
+        "sheet_011_2.jpg",
+        "sheet_011_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 5,
+      "hood_fraction": 0.7264,
+      "start_m": 500.0,
+      "end_m": 600.0,
+      "n_frames_in_segment": 21,
+      "frame_files": [
+        "f00092.jpg",
+        "f00094.jpg",
+        "f00097.jpg",
+        "f00100.jpg",
+        "f00102.jpg",
+        "f00104.jpg",
+        "f00107.jpg",
+        "f00110.jpg",
+        "f00112.jpg"
+      ],
+      "pci": 90,
+      "pci_exact": 90.49815061739966,
+      "n_defects": 6,
+      "sheet_id": "sheet_012",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_012_1.jpg",
+        "sheet_012_2.jpg",
+        "sheet_012_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 18,
+      "hood_fraction": 0.8111,
+      "start_m": 1800.0,
+      "end_m": 1900.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00346.jpg",
+        "f00348.jpg",
+        "f00350.jpg",
+        "f00352.jpg",
+        "f00354.jpg",
+        "f00357.jpg",
+        "f00359.jpg",
+        "f00361.jpg",
+        "f00363.jpg"
+      ],
+      "pci": 78,
+      "pci_exact": 77.51773449408944,
+      "n_defects": 15,
+      "sheet_id": "sheet_013",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_013_1.jpg",
+        "sheet_013_2.jpg",
+        "sheet_013_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 27,
+      "hood_fraction": 0.8111,
+      "start_m": 2700.0,
+      "end_m": 2800.0,
+      "n_frames_in_segment": 21,
+      "frame_files": [
+        "f00523.jpg",
+        "f00525.jpg",
+        "f00528.jpg",
+        "f00531.jpg",
+        "f00533.jpg",
+        "f00535.jpg",
+        "f00538.jpg",
+        "f00541.jpg",
+        "f00543.jpg"
+      ],
+      "pci": 88,
+      "pci_exact": 87.93066909878094,
+      "n_defects": 6,
+      "sheet_id": "sheet_014",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_014_1.jpg",
+        "sheet_014_2.jpg",
+        "sheet_014_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 3,
+      "hood_fraction": 0.7264,
+      "start_m": 300.0,
+      "end_m": 400.0,
+      "n_frames_in_segment": 16,
+      "frame_files": [
+        "f00057.jpg",
+        "f00059.jpg",
+        "f00061.jpg",
+        "f00063.jpg",
+        "f00065.jpg",
+        "f00066.jpg",
+        "f00068.jpg",
+        "f00070.jpg",
+        "f00072.jpg"
+      ],
+      "pci": 84,
+      "pci_exact": 84.04798021192683,
+      "n_defects": 6,
+      "sheet_id": "sheet_015",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_015_1.jpg",
+        "sheet_015_2.jpg",
+        "sheet_015_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 1,
+      "hood_fraction": 0.7264,
+      "start_m": 100.0,
+      "end_m": 200.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00020.jpg",
+        "f00022.jpg",
+        "f00024.jpg",
+        "f00027.jpg",
+        "f00029.jpg",
+        "f00031.jpg",
+        "f00034.jpg",
+        "f00036.jpg",
+        "f00038.jpg"
+      ],
+      "pci": 78,
+      "pci_exact": 78.04677578703512,
+      "n_defects": 9,
+      "sheet_id": "sheet_016",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_016_1.jpg",
+        "sheet_016_2.jpg",
+        "sheet_016_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 10,
+      "hood_fraction": 0.8111,
+      "start_m": 1000.0,
+      "end_m": 1100.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00193.jpg",
+        "f00195.jpg",
+        "f00197.jpg",
+        "f00200.jpg",
+        "f00202.jpg",
+        "f00204.jpg",
+        "f00207.jpg",
+        "f00209.jpg",
+        "f00211.jpg"
+      ],
+      "pci": 87,
+      "pci_exact": 87.39877499681866,
+      "n_defects": 13,
+      "sheet_id": "sheet_017",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_017_1.jpg",
+        "sheet_017_2.jpg",
+        "sheet_017_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 15,
+      "hood_fraction": 0.8111,
+      "start_m": 1500.0,
+      "end_m": 1600.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00290.jpg",
+        "f00292.jpg",
+        "f00294.jpg",
+        "f00296.jpg",
+        "f00298.jpg",
+        "f00301.jpg",
+        "f00303.jpg",
+        "f00305.jpg",
+        "f00307.jpg"
+      ],
+      "pci": 100,
+      "pci_exact": 99.69637784998426,
+      "n_defects": 0,
+      "sheet_id": "sheet_018",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_018_1.jpg",
+        "sheet_018_2.jpg",
+        "sheet_018_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 0,
+      "hood_fraction": 0.8111,
+      "start_m": 0.0,
+      "end_m": 100.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00000.jpg",
+        "f00002.jpg",
+        "f00004.jpg",
+        "f00007.jpg",
+        "f00009.jpg",
+        "f00011.jpg",
+        "f00014.jpg",
+        "f00016.jpg",
+        "f00018.jpg"
+      ],
+      "pci": 92,
+      "pci_exact": 91.81780549363724,
+      "n_defects": 1,
+      "sheet_id": "sheet_019",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_019_1.jpg",
+        "sheet_019_2.jpg",
+        "sheet_019_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 3,
+      "hood_fraction": 0.8111,
+      "start_m": 300.0,
+      "end_m": 400.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00058.jpg",
+        "f00060.jpg",
+        "f00062.jpg",
+        "f00065.jpg",
+        "f00067.jpg",
+        "f00069.jpg",
+        "f00072.jpg",
+        "f00074.jpg",
+        "f00076.jpg"
+      ],
+      "pci": 90,
+      "pci_exact": 90.48973512012824,
+      "n_defects": 1,
+      "sheet_id": "sheet_020",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_020_1.jpg",
+        "sheet_020_2.jpg",
+        "sheet_020_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 33,
+      "hood_fraction": 0.8111,
+      "start_m": 3300.0,
+      "end_m": 3400.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00638.jpg",
+        "f00640.jpg",
+        "f00642.jpg",
+        "f00645.jpg",
+        "f00647.jpg",
+        "f00649.jpg",
+        "f00652.jpg",
+        "f00654.jpg",
+        "f00656.jpg"
+      ],
+      "pci": 78,
+      "pci_exact": 78.46669263306576,
+      "n_defects": 26,
+      "sheet_id": "sheet_021",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_021_1.jpg",
+        "sheet_021_2.jpg",
+        "sheet_021_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 28,
+      "hood_fraction": 0.8111,
+      "start_m": 2800.0,
+      "end_m": 2900.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00544.jpg",
+        "f00546.jpg",
+        "f00549.jpg",
+        "f00551.jpg",
+        "f00554.jpg",
+        "f00556.jpg",
+        "f00558.jpg",
+        "f00561.jpg",
+        "f00563.jpg"
+      ],
+      "pci": 71,
+      "pci_exact": 70.89013497463203,
+      "n_defects": 15,
+      "sheet_id": "sheet_022",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_022_1.jpg",
+        "sheet_022_2.jpg",
+        "sheet_022_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 22,
+      "hood_fraction": 0.8111,
+      "start_m": 2200.0,
+      "end_m": 2300.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00432.jpg",
+        "f00434.jpg",
+        "f00436.jpg",
+        "f00439.jpg",
+        "f00441.jpg",
+        "f00443.jpg",
+        "f00446.jpg",
+        "f00448.jpg",
+        "f00450.jpg"
+      ],
+      "pci": 83,
+      "pci_exact": 83.0239097096994,
+      "n_defects": 12,
+      "sheet_id": "sheet_023",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_023_1.jpg",
+        "sheet_023_2.jpg",
+        "sheet_023_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 9,
+      "hood_fraction": 0.8111,
+      "start_m": 900.0,
+      "end_m": 1000.0,
+      "n_frames_in_segment": 16,
+      "frame_files": [
+        "f00177.jpg",
+        "f00179.jpg",
+        "f00181.jpg",
+        "f00183.jpg",
+        "f00185.jpg",
+        "f00186.jpg",
+        "f00188.jpg",
+        "f00190.jpg",
+        "f00192.jpg"
+      ],
+      "pci": 90,
+      "pci_exact": 90.37983778247599,
+      "n_defects": 8,
+      "sheet_id": "sheet_024",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_024_1.jpg",
+        "sheet_024_2.jpg",
+        "sheet_024_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 8,
+      "hood_fraction": 0.8111,
+      "start_m": 800.0,
+      "end_m": 900.0,
+      "n_frames_in_segment": 24,
+      "frame_files": [
+        "f00153.jpg",
+        "f00156.jpg",
+        "f00159.jpg",
+        "f00162.jpg",
+        "f00165.jpg",
+        "f00167.jpg",
+        "f00170.jpg",
+        "f00173.jpg",
+        "f00176.jpg"
+      ],
+      "pci": 90,
+      "pci_exact": 90.24102505100433,
+      "n_defects": 10,
+      "sheet_id": "sheet_025",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_025_1.jpg",
+        "sheet_025_2.jpg",
+        "sheet_025_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 6,
+      "hood_fraction": 0.6299,
+      "start_m": 600.0,
+      "end_m": 700.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00111.jpg",
+        "f00113.jpg",
+        "f00115.jpg",
+        "f00117.jpg",
+        "f00119.jpg",
+        "f00122.jpg",
+        "f00124.jpg",
+        "f00126.jpg",
+        "f00128.jpg"
+      ],
+      "pci": 84,
+      "pci_exact": 83.594505952242,
+      "n_defects": 15,
+      "sheet_id": "sheet_026",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_026_1.jpg",
+        "sheet_026_2.jpg",
+        "sheet_026_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 35,
+      "hood_fraction": 0.8111,
+      "start_m": 3500.0,
+      "end_m": 3571.423901930852,
+      "n_frames_in_segment": 17,
+      "frame_files": [
+        "f00676.jpg",
+        "f00678.jpg",
+        "f00680.jpg",
+        "f00682.jpg",
+        "f00684.jpg",
+        "f00686.jpg",
+        "f00688.jpg",
+        "f00690.jpg",
+        "f00692.jpg"
+      ],
+      "pci": 71,
+      "pci_exact": 71.19045535048802,
+      "n_defects": 15,
+      "sheet_id": "sheet_027",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_027_1.jpg",
+        "sheet_027_2.jpg",
+        "sheet_027_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 11,
+      "hood_fraction": 0.8111,
+      "start_m": 1100.0,
+      "end_m": 1200.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00212.jpg",
+        "f00214.jpg",
+        "f00216.jpg",
+        "f00218.jpg",
+        "f00220.jpg",
+        "f00223.jpg",
+        "f00225.jpg",
+        "f00227.jpg",
+        "f00229.jpg"
+      ],
+      "pci": 94,
+      "pci_exact": 94.45907516940807,
+      "n_defects": 7,
+      "sheet_id": "sheet_028",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_028_1.jpg",
+        "sheet_028_2.jpg",
+        "sheet_028_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 25,
+      "hood_fraction": 0.8111,
+      "start_m": 2500.0,
+      "end_m": 2600.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00488.jpg",
+        "f00490.jpg",
+        "f00492.jpg",
+        "f00494.jpg",
+        "f00496.jpg",
+        "f00499.jpg",
+        "f00501.jpg",
+        "f00503.jpg",
+        "f00505.jpg"
+      ],
+      "pci": 77,
+      "pci_exact": 77.3244157540443,
+      "n_defects": 7,
+      "sheet_id": "sheet_029",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_029_1.jpg",
+        "sheet_029_2.jpg",
+        "sheet_029_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 32,
+      "hood_fraction": 0.8111,
+      "start_m": 3200.0,
+      "end_m": 3300.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00619.jpg",
+        "f00621.jpg",
+        "f00623.jpg",
+        "f00626.jpg",
+        "f00628.jpg",
+        "f00630.jpg",
+        "f00633.jpg",
+        "f00635.jpg",
+        "f00637.jpg"
+      ],
+      "pci": 79,
+      "pci_exact": 79.27102303698842,
+      "n_defects": 25,
+      "sheet_id": "sheet_030",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_030_1.jpg",
+        "sheet_030_2.jpg",
+        "sheet_030_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 19,
+      "hood_fraction": 0.8111,
+      "start_m": 1900.0,
+      "end_m": 2000.0,
+      "n_frames_in_segment": 24,
+      "frame_files": [
+        "f00364.jpg",
+        "f00367.jpg",
+        "f00370.jpg",
+        "f00373.jpg",
+        "f00376.jpg",
+        "f00378.jpg",
+        "f00381.jpg",
+        "f00384.jpg",
+        "f00387.jpg"
+      ],
+      "pci": 70,
+      "pci_exact": 70.24784706438372,
+      "n_defects": 26,
+      "sheet_id": "sheet_031",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_031_1.jpg",
+        "sheet_031_2.jpg",
+        "sheet_031_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 6,
+      "hood_fraction": 0.8111,
+      "start_m": 600.0,
+      "end_m": 700.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00115.jpg",
+        "f00117.jpg",
+        "f00119.jpg",
+        "f00122.jpg",
+        "f00124.jpg",
+        "f00126.jpg",
+        "f00129.jpg",
+        "f00131.jpg",
+        "f00133.jpg"
+      ],
+      "pci": 99,
+      "pci_exact": 98.878007470417,
+      "n_defects": 1,
+      "sheet_id": "sheet_032",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_032_1.jpg",
+        "sheet_032_2.jpg",
+        "sheet_032_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 5,
+      "hood_fraction": 0.6299,
+      "start_m": 500.0,
+      "end_m": 600.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00091.jpg",
+        "f00093.jpg",
+        "f00096.jpg",
+        "f00098.jpg",
+        "f00101.jpg",
+        "f00103.jpg",
+        "f00105.jpg",
+        "f00108.jpg",
+        "f00110.jpg"
+      ],
+      "pci": 81,
+      "pci_exact": 80.62484273961374,
+      "n_defects": 24,
+      "sheet_id": "sheet_033",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_033_1.jpg",
+        "sheet_033_2.jpg",
+        "sheet_033_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 5,
+      "hood_fraction": 0.8111,
+      "start_m": 500.0,
+      "end_m": 600.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00096.jpg",
+        "f00098.jpg",
+        "f00100.jpg",
+        "f00103.jpg",
+        "f00105.jpg",
+        "f00107.jpg",
+        "f00110.jpg",
+        "f00112.jpg",
+        "f00114.jpg"
+      ],
+      "pci": 98,
+      "pci_exact": 97.91762824824596,
+      "n_defects": 1,
+      "sheet_id": "sheet_034",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_034_1.jpg",
+        "sheet_034_2.jpg",
+        "sheet_034_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 34,
+      "hood_fraction": 0.8111,
+      "start_m": 3400.0,
+      "end_m": 3500.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00657.jpg",
+        "f00659.jpg",
+        "f00661.jpg",
+        "f00664.jpg",
+        "f00666.jpg",
+        "f00668.jpg",
+        "f00671.jpg",
+        "f00673.jpg",
+        "f00675.jpg"
+      ],
+      "pci": 87,
+      "pci_exact": 87.47970719772819,
+      "n_defects": 15,
+      "sheet_id": "sheet_035",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_035_1.jpg",
+        "sheet_035_2.jpg",
+        "sheet_035_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 7,
+      "hood_fraction": 0.8111,
+      "start_m": 700.0,
+      "end_m": 800.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00134.jpg",
+        "f00136.jpg",
+        "f00138.jpg",
+        "f00141.jpg",
+        "f00143.jpg",
+        "f00145.jpg",
+        "f00148.jpg",
+        "f00150.jpg",
+        "f00152.jpg"
+      ],
+      "pci": 100,
+      "pci_exact": 99.65586247501682,
+      "n_defects": 0,
+      "sheet_id": "sheet_036",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_036_1.jpg",
+        "sheet_036_2.jpg",
+        "sheet_036_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 1,
+      "hood_fraction": 0.6299,
+      "start_m": 100.0,
+      "end_m": 200.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00017.jpg",
+        "f00019.jpg",
+        "f00021.jpg",
+        "f00023.jpg",
+        "f00025.jpg",
+        "f00028.jpg",
+        "f00030.jpg",
+        "f00032.jpg",
+        "f00034.jpg"
+      ],
+      "pci": 77,
+      "pci_exact": 77.0712536602469,
+      "n_defects": 18,
+      "sheet_id": "sheet_037",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_037_1.jpg",
+        "sheet_037_2.jpg",
+        "sheet_037_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 7,
+      "hood_fraction": 0.6299,
+      "start_m": 700.0,
+      "end_m": 733.1980014283579,
+      "n_frames_in_segment": 10,
+      "frame_files": [
+        "f00129.jpg",
+        "f00130.jpg",
+        "f00131.jpg",
+        "f00132.jpg",
+        "f00133.jpg",
+        "f00135.jpg",
+        "f00136.jpg",
+        "f00137.jpg",
+        "f00138.jpg"
+      ],
+      "pci": 69,
+      "pci_exact": 69.46873040358219,
+      "n_defects": 7,
+      "sheet_id": "sheet_038",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_038_1.jpg",
+        "sheet_038_2.jpg",
+        "sheet_038_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 24,
+      "hood_fraction": 0.8111,
+      "start_m": 2400.0,
+      "end_m": 2500.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00469.jpg",
+        "f00471.jpg",
+        "f00473.jpg",
+        "f00476.jpg",
+        "f00478.jpg",
+        "f00480.jpg",
+        "f00483.jpg",
+        "f00485.jpg",
+        "f00487.jpg"
+      ],
+      "pci": 78,
+      "pci_exact": 78.18969342317939,
+      "n_defects": 11,
+      "sheet_id": "sheet_039",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_039_1.jpg",
+        "sheet_039_2.jpg",
+        "sheet_039_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260816-011614_b5a1",
+      "segment_index": 4,
+      "hood_fraction": 0.6299,
+      "start_m": 400.0,
+      "end_m": 500.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00072.jpg",
+        "f00074.jpg",
+        "f00076.jpg",
+        "f00079.jpg",
+        "f00081.jpg",
+        "f00083.jpg",
+        "f00086.jpg",
+        "f00088.jpg",
+        "f00090.jpg"
+      ],
+      "pci": 76,
+      "pci_exact": 76.3679227714906,
+      "n_defects": 27,
+      "sheet_id": "sheet_040",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_040_1.jpg",
+        "sheet_040_2.jpg",
+        "sheet_040_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 31,
+      "hood_fraction": 0.8111,
+      "start_m": 3100.0,
+      "end_m": 3200.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00601.jpg",
+        "f00603.jpg",
+        "f00605.jpg",
+        "f00607.jpg",
+        "f00609.jpg",
+        "f00612.jpg",
+        "f00614.jpg",
+        "f00616.jpg",
+        "f00618.jpg"
+      ],
+      "pci": 80,
+      "pci_exact": 79.91773861470949,
+      "n_defects": 20,
+      "sheet_id": "sheet_041",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_041_1.jpg",
+        "sheet_041_2.jpg",
+        "sheet_041_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 1,
+      "hood_fraction": 0.8111,
+      "start_m": 100.0,
+      "end_m": 200.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00019.jpg",
+        "f00021.jpg",
+        "f00023.jpg",
+        "f00026.jpg",
+        "f00028.jpg",
+        "f00030.jpg",
+        "f00033.jpg",
+        "f00035.jpg",
+        "f00037.jpg"
+      ],
+      "pci": 76,
+      "pci_exact": 76.35190032575015,
+      "n_defects": 4,
+      "sheet_id": "sheet_042",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_042_1.jpg",
+        "sheet_042_2.jpg",
+        "sheet_042_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 14,
+      "hood_fraction": 0.8111,
+      "start_m": 1400.0,
+      "end_m": 1500.0,
+      "n_frames_in_segment": 21,
+      "frame_files": [
+        "f00269.jpg",
+        "f00271.jpg",
+        "f00274.jpg",
+        "f00277.jpg",
+        "f00279.jpg",
+        "f00281.jpg",
+        "f00284.jpg",
+        "f00287.jpg",
+        "f00289.jpg"
+      ],
+      "pci": 98,
+      "pci_exact": 97.5337902551143,
+      "n_defects": 3,
+      "sheet_id": "sheet_043",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_043_1.jpg",
+        "sheet_043_2.jpg",
+        "sheet_043_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 4,
+      "hood_fraction": 0.7264,
+      "start_m": 400.0,
+      "end_m": 500.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00073.jpg",
+        "f00075.jpg",
+        "f00077.jpg",
+        "f00080.jpg",
+        "f00082.jpg",
+        "f00084.jpg",
+        "f00087.jpg",
+        "f00089.jpg",
+        "f00091.jpg"
+      ],
+      "pci": 86,
+      "pci_exact": 86.17052549344758,
+      "n_defects": 6,
+      "sheet_id": "sheet_044",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_044_1.jpg",
+        "sheet_044_2.jpg",
+        "sheet_044_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 0,
+      "hood_fraction": 0.7264,
+      "start_m": 0.0,
+      "end_m": 100.0,
+      "n_frames_in_segment": 20,
+      "frame_files": [
+        "f00000.jpg",
+        "f00002.jpg",
+        "f00005.jpg",
+        "f00007.jpg",
+        "f00010.jpg",
+        "f00012.jpg",
+        "f00014.jpg",
+        "f00017.jpg",
+        "f00019.jpg"
+      ],
+      "pci": 87,
+      "pci_exact": 86.92787464271855,
+      "n_defects": 12,
+      "sheet_id": "sheet_045",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_045_1.jpg",
+        "sheet_045_2.jpg",
+        "sheet_045_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-232258_d767",
+      "segment_index": 6,
+      "hood_fraction": 0.7264,
+      "start_m": 600.0,
+      "end_m": 643.9520972393531,
+      "n_frames_in_segment": 11,
+      "frame_files": [
+        "f00113.jpg",
+        "f00114.jpg",
+        "f00115.jpg",
+        "f00117.jpg",
+        "f00118.jpg",
+        "f00119.jpg",
+        "f00121.jpg",
+        "f00122.jpg",
+        "f00123.jpg"
+      ],
+      "pci": 73,
+      "pci_exact": 72.94,
+      "n_defects": 6,
+      "sheet_id": "sheet_046",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_046_1.jpg",
+        "sheet_046_2.jpg",
+        "sheet_046_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 29,
+      "hood_fraction": 0.8111,
+      "start_m": 2900.0,
+      "end_m": 3000.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00564.jpg",
+        "f00566.jpg",
+        "f00568.jpg",
+        "f00570.jpg",
+        "f00572.jpg",
+        "f00575.jpg",
+        "f00577.jpg",
+        "f00579.jpg",
+        "f00581.jpg"
+      ],
+      "pci": 75,
+      "pci_exact": 74.7969535908821,
+      "n_defects": 23,
+      "sheet_id": "sheet_047",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_047_1.jpg",
+        "sheet_047_2.jpg",
+        "sheet_047_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 17,
+      "hood_fraction": 0.8111,
+      "start_m": 1700.0,
+      "end_m": 1800.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00328.jpg",
+        "f00330.jpg",
+        "f00332.jpg",
+        "f00334.jpg",
+        "f00336.jpg",
+        "f00339.jpg",
+        "f00341.jpg",
+        "f00343.jpg",
+        "f00345.jpg"
+      ],
+      "pci": 83,
+      "pci_exact": 82.76255554716744,
+      "n_defects": 14,
+      "sheet_id": "sheet_048",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_048_1.jpg",
+        "sheet_048_2.jpg",
+        "sheet_048_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 13,
+      "hood_fraction": 0.8111,
+      "start_m": 1300.0,
+      "end_m": 1400.0,
+      "n_frames_in_segment": 19,
+      "frame_files": [
+        "f00250.jpg",
+        "f00252.jpg",
+        "f00254.jpg",
+        "f00257.jpg",
+        "f00259.jpg",
+        "f00261.jpg",
+        "f00264.jpg",
+        "f00266.jpg",
+        "f00268.jpg"
+      ],
+      "pci": 92,
+      "pci_exact": 92.09162000811907,
+      "n_defects": 9,
+      "sheet_id": "sheet_049",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_049_1.jpg",
+        "sheet_049_2.jpg",
+        "sheet_049_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 21,
+      "hood_fraction": 0.8111,
+      "start_m": 2100.0,
+      "end_m": 2200.0,
+      "n_frames_in_segment": 25,
+      "frame_files": [
+        "f00407.jpg",
+        "f00410.jpg",
+        "f00413.jpg",
+        "f00416.jpg",
+        "f00419.jpg",
+        "f00422.jpg",
+        "f00425.jpg",
+        "f00428.jpg",
+        "f00431.jpg"
+      ],
+      "pci": 73,
+      "pci_exact": 73.28046526925907,
+      "n_defects": 23,
+      "sheet_id": "sheet_050",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_050_1.jpg",
+        "sheet_050_2.jpg",
+        "sheet_050_3.jpg"
+      ]
+    },
+    {
+      "scan": "scan_20260815-072223_404a",
+      "segment_index": 23,
+      "hood_fraction": 0.8111,
+      "start_m": 2300.0,
+      "end_m": 2400.0,
+      "n_frames_in_segment": 18,
+      "frame_files": [
+        "f00451.jpg",
+        "f00453.jpg",
+        "f00455.jpg",
+        "f00457.jpg",
+        "f00459.jpg",
+        "f00462.jpg",
+        "f00464.jpg",
+        "f00466.jpg",
+        "f00468.jpg"
+      ],
+      "pci": 83,
+      "pci_exact": 82.92740459386796,
+      "n_defects": 8,
+      "sheet_id": "sheet_051",
+      "n_frames_used": 9,
+      "strips": [
+        "sheet_051_1.jpg",
+        "sheet_051_2.jpg",
+        "sheet_051_3.jpg"
+      ]
+    }
+  ]
+}
