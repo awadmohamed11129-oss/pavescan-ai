@@ -1,0 +1,494 @@
+"""Street map-matching: run splitting, caching, fail-open, and segment assembly.
+
+The module talks to OpenStreetMap through osmnx, which is a runtime dependency
+of the shipped app but is deliberately NOT installed in the shared dev venv --
+two sibling lane sessions run their suites against that venv and adding a
+package under them is not worth the coverage. So the tests come in two halves.
+
+The first half needs no osmnx at all: it drives the pure geometry (run
+splitting, bbox padding, cache keys), the cache orchestration and the
+run-to-segment assembly through the two seams `_load_graph` and `_match_run`.
+The second half is guarded by `importorskip` and exercises the real
+`osmnx.distance.nearest_edges` against a hand-built three-street graph -- still
+with no network, because the fetch seam is patched to hand back that graph.
+
+Neither half ever touches Overpass.
+"""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from src.mapping import streets
+from src.mapping.streets import (
+    DEFAULT_MAX_SNAP_M,
+    EdgeHit,
+    StreetMatch,
+    bbox_key,
+    group_by_street,
+    match_frames,
+    run_bbox,
+    segments_by_street,
+    split_runs,
+)
+from src.reporting.pci import DEFAULT_FRAME_SPACING_M, effective_route_len
+from src.reporting.segments import build_chainage, network_pci, segment_pci
+
+# Scarborough-ish, the same part of the world the demo scan drives through.
+BASE_LAT = 43.7500
+BASE_LON = -79.3000
+# 0.000045 deg of latitude is ~5 m -- the scan's real frame spacing.
+STEP_LAT = 0.000045
+
+
+def _line(n: int, start_lat: float = BASE_LAT, lon: float = BASE_LON) -> dict:
+    """n frames marching north at ~5 m spacing: {frame_file: (lat, lon)}."""
+    return {f"f{i:05d}.jpg": (start_lat + i * STEP_LAT, lon) for i in range(n)}
+
+
+# --------------------------------------------------------------------------
+# Pure geometry -- no osmnx
+# --------------------------------------------------------------------------
+
+
+def test_split_runs_keeps_one_contiguous_drive_whole():
+    coords = _line(20)
+    assert split_runs(coords) == [list(coords)]
+
+
+def test_split_runs_splits_at_a_recording_break():
+    """A clip seam is a jump, not driven road -- it must start a new run.
+
+    Same 50 m rule build_chainage uses, so the two agree about what counts as
+    continuous driving.
+    """
+    coords = dict(_line(10))
+    far = {
+        f"g{i:05d}.jpg": (BASE_LAT + 0.02 + i * STEP_LAT, BASE_LON) for i in range(10)
+    }
+    coords.update(far)
+
+    runs = split_runs(coords)
+
+    assert len(runs) == 2
+    assert runs[0] == [f"f{i:05d}.jpg" for i in range(10)]
+    assert runs[1] == [f"g{i:05d}.jpg" for i in range(10)]
+
+
+def test_split_runs_ignores_frames_without_a_fix():
+    """OSD-OCR gaps leave lon=None; those frames have no position to match."""
+    coords = dict(_line(5))
+    coords["f00005.jpg"] = (BASE_LAT, None)
+    coords["f00006.jpg"] = (None, None)
+
+    assert split_runs(coords) == [[f"f{i:05d}.jpg" for i in range(5)]]
+
+
+def test_run_bbox_pads_the_extent_by_the_requested_metres():
+    coords = _line(3)
+    left, bottom, right, top = run_bbox(coords, list(coords), pad_m=100.0)
+
+    lats = [lat for lat, _ in coords.values()]
+    # 100 m of latitude is ~0.0009 deg; allow a little slack for the constant.
+    assert bottom == pytest.approx(min(lats) - 100.0 / 111_320.0, abs=1e-6)
+    assert top == pytest.approx(max(lats) + 100.0 / 111_320.0, abs=1e-6)
+    # Longitude padding must widen with latitude, not use the naive constant.
+    expected_lon_pad = 100.0 / (111_320.0 * math.cos(math.radians(BASE_LAT)))
+    assert right - BASE_LON == pytest.approx(expected_lon_pad, abs=1e-6)
+    assert BASE_LON - left == pytest.approx(expected_lon_pad, abs=1e-6)
+
+
+def test_run_bbox_returns_left_bottom_right_top():
+    """osmnx 2.x takes (left, bottom, right, top).
+
+    Getting this order wrong silently fetches the wrong part of the planet, so
+    pin it.
+    """
+    coords = _line(3)
+    left, bottom, right, top = run_bbox(coords, list(coords))
+    assert left < right
+    assert bottom < top
+
+
+def test_bbox_key_is_stable_and_filename_safe():
+    bbox = (-79.3, 43.74, -79.29, 43.76)
+    key = bbox_key(bbox)
+    assert key == bbox_key(bbox)
+    assert key.isalnum()
+    assert 8 <= len(key) <= 32
+
+
+def test_bbox_key_separates_different_boxes_and_network_types():
+    a = (-79.3, 43.74, -79.29, 43.76)
+    b = (-79.3, 43.74, -79.29, 43.77)
+    assert bbox_key(a) != bbox_key(b)
+    assert bbox_key(a) != bbox_key(a, network_type="all")
+
+
+# --------------------------------------------------------------------------
+# Cache orchestration -- the seams are patched, so no osmnx and no network
+# --------------------------------------------------------------------------
+
+
+def test_second_call_reads_the_cache_instead_of_fetching(monkeypatch, tmp_path):
+    """Gate B1.3: one Overpass round trip per bbox, ever."""
+    fetches = []
+    reads = []
+    written = {}
+
+    def fake_fetch(bbox):
+        fetches.append(bbox)
+        return f"graph-for-{bbox}"
+
+    def fake_write(graph, path):
+        written[path] = graph
+        path.write_text("graphml", encoding="utf-8")
+
+    def fake_read(path):
+        reads.append(path)
+        return written[path]
+
+    monkeypatch.setattr(streets, "_fetch_graph", fake_fetch)
+    monkeypatch.setattr(streets, "_write_graph", fake_write)
+    monkeypatch.setattr(streets, "_read_graph", fake_read)
+
+    bbox = (-79.3, 43.74, -79.29, 43.76)
+    first = streets._load_graph(bbox, tmp_path, allow_network=True)
+    second = streets._load_graph(bbox, tmp_path, allow_network=True)
+
+    assert first == second == f"graph-for-{bbox}"
+    assert len(fetches) == 1, "the cache did not stop the second fetch"
+    assert len(reads) == 1
+    assert list(tmp_path.glob("*.graphml")) != []
+
+
+def test_allow_network_false_never_fetches_on_a_cold_cache(monkeypatch, tmp_path):
+    """The app must be able to demand cache-only and get a clean miss."""
+
+    def boom(bbox):
+        raise AssertionError("fetched despite allow_network=False")
+
+    monkeypatch.setattr(streets, "_fetch_graph", boom)
+
+    with pytest.raises(streets.StreetDataUnavailable):
+        streets._load_graph(
+            (-79.3, 43.74, -79.29, 43.76), tmp_path, allow_network=False
+        )
+
+
+# --------------------------------------------------------------------------
+# Fail open -- gate B1.4
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "boom",
+    [
+        ImportError("No module named 'osmnx'"),
+        OSError("Overpass timed out"),
+        ValueError("empty graph"),
+    ],
+    ids=["osmnx-missing", "network-down", "garbage-response"],
+)
+def test_match_frames_fails_open_instead_of_raising(monkeypatch, boom):
+    def explode(*args, **kwargs):
+        raise boom
+
+    monkeypatch.setattr(streets, "_load_graph", explode)
+
+    coords = _line(6)
+    matches = match_frames(coords)
+
+    assert len(matches) == len(coords)
+    assert [m.name for m in matches] == [None] * len(coords)
+    assert [m.frame for m in matches] == list(coords)
+    # The coordinates still come back, so a caller can fall back cleanly.
+    assert matches[0].lat == pytest.approx(BASE_LAT)
+
+
+def test_segments_by_street_returns_empty_when_nothing_matched(monkeypatch):
+    """Empty list is the documented 'keep today's chainage labels' signal."""
+
+    def explode(*args, **kwargs):
+        raise ImportError("No module named 'osmnx'")
+
+    monkeypatch.setattr(streets, "_load_graph", explode)
+
+    scan = {"defects": [], "coords": _line(40)}
+    assert segments_by_street(scan) == []
+
+
+# --------------------------------------------------------------------------
+# Run grouping -- pure, operates on already-built matches
+# --------------------------------------------------------------------------
+
+
+def _matches(coords, names):
+    return [
+        StreetMatch(
+            frame=f,
+            lat=coords[f][0],
+            lon=coords[f][1],
+            name=n,
+            way_ids=(1,) if n else (),
+            u=1 if n else None,
+            v=2 if n else None,
+            dist_m=1.0 if n else None,
+        )
+        for f, n in zip(coords, names)
+    ]
+
+
+def test_group_by_street_groups_consecutive_frames():
+    coords = _line(20)
+    names = ["Main St"] * 10 + ["Oak Ave"] * 10
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=0.0)
+
+    assert [name for name, _ in runs] == ["Main St", "Oak Ave"]
+    assert [len(frames) for _, frames in runs] == [10, 10]
+
+
+def test_group_by_street_absorbs_a_single_frame_of_intersection_flicker():
+    """One frame snapping to the cross street mid-block must not split the run.
+
+    The data carries no heading, so a bearing filter is not available; a
+    minimum run length is what stands in for it.
+    """
+    coords = _line(21)
+    names = ["Main St"] * 10 + ["Cross Rd"] + ["Main St"] * 10
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=30.0)
+
+    assert [name for name, _ in runs] == ["Main St"]
+    assert len(runs[0][1]) == 21
+
+
+def test_group_by_street_keeps_a_genuinely_long_street():
+    coords = _line(30)
+    names = ["Main St"] * 10 + ["Cross Rd"] * 10 + ["Main St"] * 10
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=30.0)
+
+    assert [name for name, _ in runs] == ["Main St", "Cross Rd", "Main St"]
+
+
+def test_group_by_street_drops_unmatched_frames():
+    coords = _line(20)
+    names = ["Main St"] * 10 + [None] * 10
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=0.0)
+
+    assert [name for name, _ in runs] == ["Main St"]
+
+
+# --------------------------------------------------------------------------
+# Segment assembly -- the PCI must come from the existing scorer, unchanged
+# --------------------------------------------------------------------------
+
+
+def _patch_matcher(monkeypatch, names_by_index):
+    """Pretend osmnx matched frame i to names_by_index[i]."""
+
+    monkeypatch.setattr(streets, "_load_graph", lambda *a, **k: "graph")
+
+    def fake_match(graph, lats, lons, max_snap_m):
+        return [
+            EdgeHit(
+                name=names_by_index[i], way_ids=(100 + i,), u=i, v=i + 1, dist_m=2.0
+            )
+            if names_by_index[i]
+            else None
+            for i in range(len(lats))
+        ]
+
+    monkeypatch.setattr(streets, "_match_run", fake_match)
+
+
+def test_street_segments_tile_the_route_without_gaps(monkeypatch):
+    coords = _line(60)
+    names = ["Main St"] * 30 + ["Oak Ave"] * 30
+    _patch_matcher(monkeypatch, names)
+
+    segs = segments_by_street({"defects": [], "coords": coords})
+
+    assert [s.name for s in segs] == ["Main St", "Oak Ave"]
+    # Contiguous: each segment starts where the previous one ended.
+    assert segs[0].start_m == pytest.approx(0.0)
+    assert segs[1].start_m == pytest.approx(segs[0].end_m)
+    # The route ends where the Report's own scorer says it ends, so the two
+    # partitions cover exactly the same interval.
+    chainage = build_chainage(coords)
+    route_len = effective_route_len(max(chainage.values()), DEFAULT_FRAME_SPACING_M)
+    assert segs[-1].end_m == pytest.approx(route_len)
+
+
+def test_street_segments_carry_node_ids_and_way_ids(monkeypatch):
+    coords = _line(40)
+    names = ["Main St"] * 20 + ["Oak Ave"] * 20
+    _patch_matcher(monkeypatch, names)
+
+    segs = segments_by_street({"defects": [], "coords": coords})
+
+    main = segs[0]
+    assert main.from_node == 0
+    assert main.to_node == 20
+    assert 100 in main.way_ids
+    assert main.length_m > 0
+
+
+def test_street_pci_is_the_same_scorer_the_report_already_uses(monkeypatch):
+    """The network average must not move just because the boundaries did.
+
+    Street runs and 100 m segments partition the same route and read the same
+    fixed sample-unit grid, so their length-weighted means agree.
+    """
+    coords = _line(200)
+    names = ["Main St"] * 100 + ["Oak Ave"] * 100
+    _patch_matcher(monkeypatch, names)
+
+    frames = list(coords)
+    defects = [
+        {
+            "best_frame": frames[i],
+            "lat": coords[frames[i]][0],
+            "lon": coords[frames[i]][1],
+            "class_name": "Alligator_Crack",
+            "severity": "high",
+            "area_pixels": 40000,
+        }
+        for i in range(0, 200, 7)
+    ]
+    scan = {"defects": defects, "coords": coords}
+
+    street_segs = segments_by_street(scan)
+    assert street_segs, "expected street segments for a fully matched route"
+
+    as_dicts = [
+        {
+            "length_m": s.length_m,
+            "pci": s.pci,
+            "pci_exact": s.pci_exact,
+            "method": "density",
+        }
+        for s in street_segs
+    ]
+    by_street, _, _ = network_pci(as_dicts)
+    by_chainage, _, _ = network_pci(segment_pci(defects, coords))
+
+    assert by_street == by_chainage
+
+
+def test_street_segment_defect_counts_add_up_to_the_placed_defects(monkeypatch):
+    coords = _line(100)
+    names = ["Main St"] * 50 + ["Oak Ave"] * 50
+    _patch_matcher(monkeypatch, names)
+
+    frames = list(coords)
+    defects = [
+        {
+            "best_frame": frames[i],
+            "lat": coords[frames[i]][0],
+            "lon": coords[frames[i]][1],
+            "class_name": "Pothole",
+            "severity": "medium",
+            "area_pixels": 9000,
+        }
+        for i in range(0, 100, 5)
+    ]
+
+    segs = segments_by_street({"defects": defects, "coords": coords})
+
+    assert sum(s.n_defects for s in segs) == len(defects)
+
+
+# --------------------------------------------------------------------------
+# The real osmnx matcher -- still no network, the fetch seam hands over a
+# hand-built graph
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def three_street_graph():
+    """Two east-west streets and one north-south street joining them.
+
+    Main St  y=43.7500, x from -79.3000 to -79.2900
+    Elm Rd   y=43.7600, x from -79.3000 to -79.2900
+    Oak Ave  x=-79.2950, y from 43.7500 to 43.7600
+    """
+    nx = pytest.importorskip("networkx")
+    g = nx.MultiDiGraph(crs="EPSG:4326")
+    nodes = {
+        1: (-79.3000, 43.7500),
+        2: (-79.2900, 43.7500),
+        3: (-79.3000, 43.7600),
+        4: (-79.2900, 43.7600),
+        5: (-79.2950, 43.7500),
+        6: (-79.2950, 43.7600),
+    }
+    for n, (x, y) in nodes.items():
+        g.add_node(n, x=x, y=y)
+    g.add_edge(1, 2, 0, osmid=1001, name="Main St", length=805.0)
+    g.add_edge(3, 4, 0, osmid=1002, name="Elm Rd", length=805.0)
+    g.add_edge(5, 6, 0, osmid=1003, name="Oak Ave", length=1112.0)
+    return g
+
+
+def test_real_matcher_puts_each_point_on_the_right_street(three_street_graph):
+    pytest.importorskip("osmnx")
+
+    # A point a few metres off each street's centreline.
+    lats = [43.75002, 43.76002, 43.7550]
+    lons = [-79.2960, -79.2960, -79.29498]
+
+    hits = streets._match_run(three_street_graph, lats, lons, DEFAULT_MAX_SNAP_M)
+
+    assert [h.name for h in hits] == ["Main St", "Elm Rd", "Oak Ave"]
+    assert [h.way_ids for h in hits] == [(1001,), (1002,), (1003,)]
+    assert all(h.dist_m is not None and h.dist_m < DEFAULT_MAX_SNAP_M for h in hits)
+
+
+def test_real_matcher_rejects_a_point_too_far_from_any_street(three_street_graph):
+    pytest.importorskip("osmnx")
+
+    # ~1 km north of Elm Rd, nowhere near the little grid.
+    hits = streets._match_run(three_street_graph, [43.7700], [-79.2950], 25.0)
+
+    assert hits == [None]
+
+
+def test_graphml_round_trip_keeps_names_and_way_ids(three_street_graph, tmp_path):
+    pytest.importorskip("osmnx")
+
+    path = tmp_path / "grid.graphml"
+    streets._write_graph(three_street_graph, path)
+    reloaded = streets._read_graph(path)
+
+    names = {d.get("name") for _, _, d in reloaded.edges(data=True)}
+    assert names == {"Main St", "Elm Rd", "Oak Ave"}
+    hits = streets._match_run(reloaded, [43.75002], [-79.2960], DEFAULT_MAX_SNAP_M)
+    assert hits[0].name == "Main St"
+    assert hits[0].way_ids == (1001,)
+
+
+def test_match_frames_end_to_end_over_the_real_matcher(
+    monkeypatch, three_street_graph, tmp_path
+):
+    """Everything real except the Overpass call."""
+    pytest.importorskip("osmnx")
+
+    monkeypatch.setattr(streets, "_fetch_graph", lambda bbox: three_street_graph)
+
+    coords = {f"f{i:05d}.jpg": (43.75001, -79.2990 + i * 0.0002) for i in range(20)}
+    matches = match_frames(coords, cache_dir=tmp_path)
+
+    assert {m.name for m in matches} == {"Main St"}
+    assert all(m.u is not None and m.v is not None for m in matches)
+    # And the fetch was cached on the way through.
+    assert list(tmp_path.glob("*.graphml")) != []

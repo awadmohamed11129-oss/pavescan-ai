@@ -76,6 +76,20 @@ def _place(defects, chainage, coords):
         yield pos, d
 
 
+def defect_chainage(
+    defects: list[dict], coords: dict[str, tuple[float, float]]
+) -> list[tuple[float, dict]]:
+    """(chainage_m, defect) for every defect that can be positioned.
+
+    Public face of ``_place`` for callers that segment the route on some other
+    boundary than a fixed length -- src/mapping/streets.py splits it by street
+    instead, and must count defects the same way this module does rather than
+    inventing a second placement rule.
+    """
+    chainage = build_chainage(coords)
+    return list(_place(defects, chainage, coords))
+
+
 def build_sample_units(
     route_len_m: float,
     *,
@@ -158,6 +172,17 @@ def _overlap_mean(start_m: float, end_m: float, units: list[dict]) -> float | No
             num += u["pci"] * overlap
             den += overlap
     return num / den if den > 0 else None
+
+
+def span_pci(start_m: float, end_m: float, units: list[dict]) -> float | None:
+    """PCI for an arbitrary chainage span, read off an existing unit grid.
+
+    Public face of ``_overlap_mean``. Street-bounded segments score through
+    this so that they and the fixed-length segments read the SAME sample-unit
+    grid; the length-weighted network average is then identical whichever way
+    the route is cut, which is the property the density method exists for.
+    """
+    return _overlap_mean(start_m, end_m, units)
 
 
 def segment_pci(
