@@ -48,6 +48,7 @@ from src.detection.hood_calibration import estimate_hood_mask
 from src.reporting.pci import exclude_manhole_suspects
 from src.reporting.segments import build_chainage, segment_pci
 from src.validation.blind_rating import (
+    DUPLICATE_SCANS,
     FORBIDDEN_FRAME_SOURCE_DIR,
     FRAME_SOURCE_DIR,
     FRAMES_PER_SHEET_MAX,
@@ -58,18 +59,10 @@ from src.validation.blind_rating import (
     PROTOCOL_SEGMENT_LEN_M,
     RUBRIC_VERSION,
     SHUFFLE_SEED,
+    SOURCE_SCAN,
     crop_box,
     select_frame_indices,
 )
-
-# The three usable scans. scan_20260815-072223_cd0d is a broken run and
-# scan_20260815-072223_8213 is a duplicate of _404a; both are excluded by name
-# rather than by a filter, so the exclusion is visible and cannot drift.
-SCANS = [
-    "scan_20260815-072223_404a",
-    "scan_20260815-232258_d767",
-    "scan_20260816-011614_b5a1",
-]
 
 SCANS_DIR = REPO_ROOT / "data" / "scans"
 OUT_DIR = REPO_ROOT / "data" / "validation" / "blind_rating"
@@ -83,31 +76,43 @@ WEB_QUALITY = 55
 FULL_QUALITY = 90
 
 
-def hood_fraction(scan_dir: Path) -> tuple[float, bool]:
-    """Measure this scan's hood line with the shipped detector.
+def hood_by_clip(scan_dir: Path, clips: dict[int, list[str]]) -> dict[int, float]:
+    """Measure the hood line for each clip separately.
 
-    Returns (fraction_of_frame_height, measured). The detector is built to fail
-    open -- it returns None rather than inventing a mask -- so a failure falls
-    back to the most conservative of the three measured scans and says so.
+    Per clip, not per scan. The camera was re-mounted twice inside this scan, so
+    one figure for the whole scan leaves the hood -- and the burnt-in date, GPS
+    and speed bar underneath it -- sitting in the crop for the lower-mounted
+    clips. The detector fails open (returns None), and a clip too short to
+    estimate falls back to the most conservative measured line.
     """
-    files = sorted((scan_dir / FRAME_SOURCE_DIR).glob("*.jpg"))
-    step = max(1, len(files) // HOOD_SAMPLE_FRAMES)
-    picks = files[::step][:HOOD_SAMPLE_FRAMES]
-    mask = estimate_hood_mask([cv2.imread(str(p)) for p in picks])
-    if mask is None:
-        return HOOD_FALLBACK_FRACTION, False
-    rows = np.where(mask.any(axis=1))[0]
-    return float(rows.min() / mask.shape[0]), True
+    hoods = {}
+    for clip, files in sorted(clips.items()):
+        step = max(1, len(files) // HOOD_SAMPLE_FRAMES)
+        picks = files[::step][:HOOD_SAMPLE_FRAMES]
+        mask = estimate_hood_mask(
+            [cv2.imread(str(scan_dir / FRAME_SOURCE_DIR / p)) for p in picks]
+        )
+        if mask is None:
+            hoods[clip] = HOOD_FALLBACK_FRACTION
+        else:
+            rows = np.where(mask.any(axis=1))[0]
+            hoods[clip] = float(rows.min() / mask.shape[0])
+    return hoods
 
 
-def segment_frames(scan_dir: Path) -> tuple[dict[int, list[str]], list[dict]]:
-    """{segment index: [frame files in route order]} plus the scored segments.
+def segment_frames(
+    scan_dir: Path,
+) -> tuple[dict[int, list[str]], list[dict], dict[str, int]]:
+    """{segment index: [frame files in route order]}, the scored segments, and
+    {frame file: clip index}.
 
     The bucketing rule is the one src.reporting.segments.segment_pci uses on the
     same chainage, so a frame and the defects on it always land in the same
     segment. That file is Lane B's and is read, never touched.
     """
     results = json.loads((scan_dir / "results.json").read_text(encoding="utf-8"))
+    manifest = json.loads((scan_dir / "manifest.json").read_text(encoding="utf-8"))
+    clip_of = {f["file"]: f["clip"] for f in manifest["frames"]}
     coords = {f["file"]: (f["lat"], f["lon"]) for f in results["frames"]}
     chainage = build_chainage(coords)
     kept = exclude_manhole_suspects(results["defects"])
@@ -119,31 +124,42 @@ def segment_frames(scan_dir: Path) -> tuple[dict[int, list[str]], list[dict]]:
     for file, pos in chainage.items():
         idx = min(int(pos // PROTOCOL_SEGMENT_LEN_M), n_segments - 1)
         buckets.setdefault(idx, []).append(file)
-    return buckets, segments
+    return buckets, segments, clip_of
 
 
 def build_strips(
-    scan_dir: Path, frame_files: list[str], hood: float
+    scan_dir: Path,
+    frame_files: list[str],
+    hoods: dict[int, float],
+    clip_of: dict[str, int],
 ) -> list[Image.Image]:
-    """Render one segment's chosen frames as strips of FRAMES_PER_STRIP."""
-    picks = [frame_files[i] for i in select_frame_indices(len(frame_files))]
+    """Render one segment's chosen frames as strips of FRAMES_PER_STRIP.
+
+    Each frame is cropped with ITS OWN clip's hood line, so a segment that spans
+    a clip join still comes out hood-free on both sides of the join.
+    """
     cells = []
-    for name in picks:
+    for name in frame_files:
         path = scan_dir / FRAME_SOURCE_DIR / name
         # Belt and braces: the boxed renders live in annotated/ and would hand
         # the rater PaveScan's answer.
         assert FORBIDDEN_FRAME_SOURCE_DIR not in path.parts, path
         assert FRAME_SOURCE_DIR in path.parts, path
+        hood = hoods[clip_of[name]]
         with Image.open(path) as im:
             cells.append(im.crop(crop_box(im.width, im.height, hood)).copy())
 
+    # Cells from different clips have different crop heights. Pad to the tallest
+    # rather than stretching, so no frame's pavement is scaled differently from
+    # its neighbour's inside one sheet.
+    width = max(c.width for c in cells)
+    height = max(c.height for c in cells)
     strips = []
     for start in range(0, len(cells), FRAMES_PER_STRIP):
         group = cells[start : start + FRAMES_PER_STRIP]
-        w, h = group[0].size
-        strip = Image.new("RGB", (w, h * len(group)))
+        strip = Image.new("RGB", (width, height * len(group)), (0, 0, 0))
         for i, cell in enumerate(group):
-            strip.paste(cell, (0, i * h))
+            strip.paste(cell, (0, i * height))
         strips.append(strip)
     return strips
 
@@ -161,43 +177,56 @@ def main() -> int:
         print(f"refusing to overwrite {OUT_DIR} -- move it aside first")
         return 1
 
-    rows = []
-    print(f"segment length {PROTOCOL_SEGMENT_LEN_M:.0f} m, rubric {RUBRIC_VERSION}\n")
-    for scan in SCANS:
-        scan_dir = SCANS_DIR / scan
-        hood, measured = hood_fraction(scan_dir)
-        buckets, segments = segment_frames(scan_dir)
-        by_index = {s["index"]: s for s in segments}
+    print(f"segment length {PROTOCOL_SEGMENT_LEN_M:.0f} m, rubric {RUBRIC_VERSION}")
+    for scan, origin in DUPLICATE_SCANS.items():
+        print(f"  excluded {scan}: byte-identical to {origin}")
 
-        rateable = skipped = 0
-        for idx, files in sorted(buckets.items()):
-            seg = by_index.get(idx)
-            if seg is None or len(files) < MIN_FRAMES_TO_RATE:
-                skipped += 1
-                continue
-            rateable += 1
-            rows.append(
-                {
-                    "scan": scan,
-                    "segment_index": idx,
-                    "hood_fraction": round(hood, 4),
-                    "start_m": seg["start_m"],
-                    "end_m": seg["end_m"],
-                    "n_frames_in_segment": len(files),
-                    "frame_files": [files[i] for i in select_frame_indices(len(files))],
-                    "pci": seg["pci"],
-                    "pci_exact": seg.get("pci_exact"),
-                    "n_defects": seg["n_defects"],
-                }
-            )
-        note = "measured" if measured else "FALLBACK (detector declined)"
-        print(
-            f"{scan}: hood {hood:.3f} ({note}), "
-            f"{len(segments)} segments, {rateable} rateable, "
-            f"{skipped} skipped for < {MIN_FRAMES_TO_RATE} frames"
+    scan_dir = SCANS_DIR / SOURCE_SCAN
+    buckets, segments, clip_of = segment_frames(scan_dir)
+    by_index = {s["index"]: s for s in segments}
+    clips: dict[int, list[str]] = {}
+    for file, clip in clip_of.items():
+        clips.setdefault(clip, []).append(file)
+    hoods = hood_by_clip(scan_dir, clips)
+    print(f"\n{SOURCE_SCAN}: {len(clips)} clips, hood line per clip:")
+    for clip, hood in sorted(hoods.items()):
+        print(f"  clip {clip}: {len(clips[clip]):3d} frames, hood {hood:.3f}")
+
+    rows = []
+    skipped = 0
+    for idx, files in sorted(buckets.items()):
+        seg = by_index.get(idx)
+        if seg is None or len(files) < MIN_FRAMES_TO_RATE:
+            skipped += 1
+            continue
+        picks = [files[i] for i in select_frame_indices(len(files))]
+        seg_clips = sorted({clip_of[f] for f in picks})
+        rows.append(
+            {
+                "scan": SOURCE_SCAN,
+                "segment_index": idx,
+                "clips": seg_clips,
+                "multi_clip": len(seg_clips) > 1,
+                "hoods": {str(c): round(hoods[c], 4) for c in seg_clips},
+                "start_m": seg["start_m"],
+                "end_m": seg["end_m"],
+                "n_frames_in_segment": len(files),
+                "frame_files": picks,
+                "pci": seg["pci"],
+                "pci_exact": seg.get("pci_exact"),
+                "n_defects": seg["n_defects"],
+            }
         )
 
-    print(f"\nTOTAL rateable segments: {len(rows)}")
+    multi = sum(1 for r in rows if r["multi_clip"])
+    print(
+        f"\n{len(segments)} segments, {len(rows)} rateable, "
+        f"{skipped} skipped for < {MIN_FRAMES_TO_RATE} frames"
+    )
+    print(
+        f"  PRIMARY set:     {len(rows) - multi} single-clip segments\n"
+        f"  SENSITIVITY set: {len(rows)} (adds {multi} that straddle a clip join)"
+    )
     if args.dry_run:
         return 0
 
@@ -213,8 +242,7 @@ def main() -> int:
     (OUT_DIR / "web").mkdir(parents=True)
 
     for row in rows:
-        scan_dir = SCANS_DIR / row["scan"]
-        strips = build_strips(scan_dir, row["frame_files"], row["hood_fraction"])
+        strips = build_strips(scan_dir, row["frame_files"], hoods, clip_of)
         n_frames = len(row["frame_files"])
         assert FRAMES_PER_SHEET_MIN <= n_frames <= FRAMES_PER_SHEET_MAX, row
         row["n_frames_used"] = n_frames

@@ -14,14 +14,18 @@ from src.validation.blind_rating import (
     ALPHA,
     BOOTSTRAP_BLOCK_SEGMENTS,
     CROP_BAND_FRACTION,
+    DUPLICATE_SCANS,
     FRAMES_PER_SHEET_MAX,
     FRAMES_PER_SHEET_MIN,
     HOOD_FALLBACK_FRACTION,
+    HOOD_PER_CLIP,
     MIN_PER_AUC_GROUP,
     MIN_RATED_SEGMENTS,
     NULL_RESULT_TEMPLATE,
+    PRIMARY_EXCLUDES_MULTI_CLIP,
     PROTOCOL_SEGMENT_LEN_M,
     RATING_SCALE,
+    SOURCE_SCAN,
     STATED_LIMITATIONS,
     _block_indices,
     block_bootstrap_ci,
@@ -266,6 +270,32 @@ class TestInterRater:
         assert rho == pytest.approx(1.0)
 
 
+class TestFootageSelection:
+    def test_the_two_duplicate_scans_are_named_and_excluded(self):
+        # Both were measured byte-identical to clips inside the source scan.
+        # Rating them would have fed the same road to the correlation twice.
+        assert SOURCE_SCAN not in DUPLICATE_SCANS
+        assert set(DUPLICATE_SCANS) == {
+            "scan_20260815-232258_d767",
+            "scan_20260816-011614_b5a1",
+        }
+        for scan, origin in DUPLICATE_SCANS.items():
+            assert SOURCE_SCAN in origin, scan
+
+    def test_hood_is_measured_per_clip(self):
+        # The camera was re-mounted twice inside the source scan; one per-scan
+        # figure left hood and its GPS bar in the crop for three clips.
+        assert HOOD_PER_CLIP is True
+
+    def test_straddling_buckets_are_excluded_from_the_primary_not_hidden(self):
+        assert PRIMARY_EXCLUDES_MULTI_CLIP is True
+
+    def test_power_note_matches_the_real_sample(self):
+        # 31 single-clip segments primary, 36 with straddlers as sensitivity.
+        assert detectable_rho(31) == pytest.approx(0.50, abs=0.01)
+        assert detectable_rho(36) == pytest.approx(0.46, abs=0.01)
+
+
 class TestFraming:
     def test_the_null_writeup_exists_before_any_rating(self):
         assert "no rank agreement measured" in NULL_RESULT_TEMPLATE
@@ -275,6 +305,12 @@ class TestFraming:
         joined = " ".join(STATED_LIMITATIONS)
         assert "Seven manhole/utility cover sightings" in joined
         assert "Not PCI accuracy" in joined
+
+    def test_limitations_name_the_duplicate_scans_and_the_straddlers(self):
+        # Both cost the study sample size. Neither may be quietly omitted.
+        joined = " ".join(STATED_LIMITATIONS)
+        assert "byte-identical" in joined
+        assert "sensitivity check, never silently dropped" in joined
 
     def test_the_protocol_segment_length_is_the_pinned_one(self):
         assert PROTOCOL_SEGMENT_LEN_M == 100.0

@@ -140,6 +140,52 @@ FORBIDDEN_FRAME_SOURCE_DIR = "annotated"
 # whole-scan impression into individual segments.
 SHUFFLE_SEED = 20260828
 
+# ---------------------------------------------------------------------------
+# Which footage is in, and which is out (measured 2026-08-28, before any rating)
+# ---------------------------------------------------------------------------
+#
+# THE THREE "USABLE" SCANS ARE NOT THREE INDEPENDENT DRIVES. Measured directly:
+# scan_20260815-232258_d767 is byte-identical to clip 5 of scan_20260815-072223_404a
+# (124/124 frames, same GPS to 1e-7, same image bytes on every sampled frame), and
+# scan_20260816-011614_b5a1 is byte-identical to clip 6 of the same scan (139/139).
+# _404a's seven clips total 693 frames and already contain both.
+#
+# Rating all three would have put the same 263 frames in front of the rater twice
+# and then fed both copies to the correlation as independent observations --
+# inflating n, tightening the confidence interval for free, and manufacturing
+# agreement between a segment and its own duplicate. The exclusion list inherited
+# from Phase 0 named _cd0d (broken) and _8213 (duplicate); this pair was not known.
+#
+# So the footage is _404a alone, which is the union, and the other two scan
+# directories are dropped as duplicates rather than deduplicated frame by frame.
+SOURCE_SCAN = "scan_20260815-072223_404a"
+DUPLICATE_SCANS = {
+    "scan_20260815-232258_d767": "clip 5 of " + SOURCE_SCAN,
+    "scan_20260816-011614_b5a1": "clip 6 of " + SOURCE_SCAN,
+}
+
+# The hood is measured PER CLIP, not per scan. _404a was recorded across seven
+# clips and the camera was re-mounted twice inside it: hood lines come out at
+# 0.804, 0.804, 0.808, 0.726, (one-frame clip, no estimate), 0.726 and 0.630.
+# A single per-scan figure of 0.811 left the hood and its burnt-in GPS/time bar
+# sitting in the crop for the three lowest-mounted clips -- caught by looking at
+# the rendered sheets, which is the only place it was visible.
+HOOD_PER_CLIP = True
+
+# A 100 m segment whose frames come from more than one clip is not 100 m of road.
+# build_chainage credits a between-clip jump as 0 m, so consecutive clips are
+# butted together in chainage space and a bucket that spans the join holds two
+# pieces of road that can be kilometres apart. PaveScan scores those buckets and
+# the app ships them, so they are not simply discarded:
+#
+#   PRIMARY analysis  = single-clip segments only (real, contiguous 100 m of road)
+#   SENSITIVITY       = every segment, straddlers included
+#
+# Both are reported, always. A drop rule that is only ever shown in its "after"
+# state cannot be told apart from cherry-picking, and if the two disagree
+# materially then that disagreement is the finding.
+PRIMARY_EXCLUDES_MULTI_CLIP = True
+
 # The nine frames are rendered as three strips of three rather than one nine-up
 # grid. A single sheet has to carry all nine frames inside one image budget, and
 # at that size the near-field pavement is a few dozen pixels tall -- the rater
@@ -249,11 +295,15 @@ MIN_PER_AUC_GROUP = 5  # matches src/validation/stats.MIN_PER_CLASS
 
 # Power, computed rather than asserted: Fisher-z, two-sided alpha 0.05, power
 # 0.80, with the standard 1.06 variance inflation for Spearman over Pearson. At
-# n = 51 rated segments this test can detect rho ~ 0.39 and no smaller. That
-# figure is OPTIMISTIC -- it assumes independent segments, and these are
-# autocorrelated, so the true detectable effect is larger. A |rho| below it is
-# reported as "too small for this sample to resolve", never as a measured
-# absence.
+# n = 31 single-clip segments -- what survives once the duplicate scans and the
+# clip-straddling buckets are removed -- this test can detect rho ~ 0.50 and no
+# smaller, and rho ~ 0.46 on the 36-segment sensitivity set. That figure is
+# OPTIMISTIC: it assumes independent segments, and these are autocorrelated, so
+# the true detectable effect is larger. A |rho| below it is reported as "too
+# small for this sample to resolve", never as a measured absence.
+#
+# The de-duplication cost real power -- 51 apparent segments became 31 -- and
+# that is the correct trade. The 51 included the same road twice.
 ALPHA = 0.05
 POWER = 0.80
 
@@ -495,9 +545,9 @@ def verdict_for(
 NULL_RESULT_TEMPLATE = """\
 Blind-rating validation: no rank agreement measured.
 
-What was done. {n_rated} segments of 100 m were cut from {n_scans} dashcam scans
-already on disk. Each segment was shown as a contact sheet of {sheet_frames} raw
-frames with no detection boxes and no scores, in a shuffled order under an
+What was done. {n_rated} segments of 100 m were cut from {n_clips} clips of
+dashcam footage already on disk. Each segment was shown as three strips of three
+raw frames with no detection boxes and no scores, in a shuffled order under an
 anonymous ID. The rating rubric, the statistics, the pass bands and this
 paragraph were committed to git before the first sheet was built.
 
@@ -540,10 +590,22 @@ STATED_LIMITATIONS = [
         "Those seven push the two sides apart and are deliberately left in."
     ),
     (
-        "One vehicle, one camera, one city, three scans. Segments along a drive "
-        "are spatially autocorrelated, which is why the confidence interval is a "
-        "block bootstrap and why an underpowered result has its own verdict "
-        "instead of being read as a null."
+        "One vehicle, one city, one day, six usable clips of a single scan. Two "
+        "of the three scan directories on disk turned out to be byte-identical "
+        "copies of clips already inside the third and were dropped, which is why "
+        "the sample is 31 segments and not the 51 a naive count gives."
+    ),
+    (
+        "Segments along a drive are spatially autocorrelated, which is why the "
+        "confidence interval is a block bootstrap and why an underpowered result "
+        "has its own verdict instead of being read as a null. At this n the test "
+        "resolves rank agreement of about 0.50 and no weaker."
+    ),
+    (
+        "Five 100 m buckets span a join between two clips, where the chainage "
+        "credits the gap as zero metres, so they are not contiguous road. They "
+        "are excluded from the primary result and reported as a sensitivity "
+        "check, never silently dropped."
     ),
     (
         "A model-vision rater is not a certified pavement inspector. Its ratings "
