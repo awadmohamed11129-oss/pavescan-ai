@@ -30,7 +30,7 @@ from src.mapping.geo import (
     build_marker_data,
     compute_heatmap_data,
 )
-from src.reporting.pci import exclude_manhole_suspects
+from src.reporting.counts import defect_counts
 
 st.set_page_config(
     page_title="Map | PaveScan AI", page_icon=":material/road:", layout="wide"
@@ -153,8 +153,8 @@ else:
 # Utility covers are infrastructure, not damage — off the map and out of the
 # counts, exactly as the Report does it. A red CRITICAL pin dropped on a manhole
 # cover is the precise false alarm the cover judge exists to prevent.
-manholes_excluded = sum(1 for m in all_markers if m.get("manhole_suspect"))
-all_markers = exclude_manhole_suspects(all_markers)
+counts = defect_counts(all_markers)
+all_markers = counts.counted
 
 # Apply severity + priority filters
 markers = [
@@ -173,22 +173,13 @@ markers = [m for m in markers if m.get("lat") is not None and m.get("lon") is no
 # --- Summary metrics ---
 st.subheader("Summary")
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("Total Defects", len(all_markers))
-
-# Priority counts
-critical_count = len([m for m in all_markers if m.get("safety_priority") == "critical"])
-urgent_count = len([m for m in all_markers if m.get("safety_priority") == "urgent"])
-monitor_count = len([m for m in all_markers if m.get("safety_priority") == "monitor"])
-
-col2.metric("Critical", critical_count)
-col3.metric("Urgent", urgent_count)
-col4.metric(
-    "Monitor / Routine",
-    monitor_count + len(all_markers) - critical_count - urgent_count - monitor_count,
-)
-if manholes_excluded:
+col1.metric("Total Defects", counts.total)
+col2.metric("Critical", counts.critical)
+col3.metric("Urgent", counts.urgent)
+col4.metric("Monitor / Routine", counts.monitor_or_routine)
+if counts.manholes_excluded:
     st.caption(
-        f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+        f"{counts.manholes_excluded} detection(s) flagged as possible manhole/utility "
         "covers — excluded from the map and the counts above."
     )
 

@@ -15,9 +15,9 @@ from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.detection.pothole_filter import judge_status as _pothole_judge_status
 from src.mapping.geo import assign_coordinates_to_results
+from src.reporting.counts import defect_counts
 from src.reporting.generator import (
     compute_pci_score,
-    exclude_manhole_suspects,
     generate_report_html,
     html_to_pdf,
 )
@@ -109,9 +109,10 @@ else:
 # Manhole suspects are utility covers, not damage — keep them out of the whole
 # report (summary, PCI, segments, PDF). They stay reviewable on the Detection
 # page as dashed "possible manhole" boxes.
-manholes_excluded = sum(1 for d in all_detections if d.get("manhole_suspect"))
+counts = defect_counts(all_detections)
+manholes_excluded = counts.manholes_excluded
 if manholes_excluded:
-    all_detections = exclude_manhole_suspects(all_detections)
+    all_detections = counts.counted
     if scan_defects:
         scan_defects = all_detections
 summary = summarize_detections(all_detections)
@@ -156,22 +157,21 @@ with col_pci:
 
 with col_stats:
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Defects", summary["total_detections"])
+    c1.metric("Total Defects", counts.total)
     c2.metric("High Severity", summary["by_severity"]["high"])
     c3.metric("Medium Severity", summary["by_severity"]["medium"])
     c4.metric("Low Severity", summary["by_severity"]["low"])
 
     # Safety priority metrics
-    by_priority = summary.get("by_priority", {})
-    priority_tiles(by_priority)
+    priority_tiles(counts.by_priority)
 
     # Critical means confirmed. Say so, and say how many potholes are only
     # suspected, so the tiles cannot be read as certainty the detector lacks.
-    suspected = summary.get("suspected_potholes", 0)
-    if suspected:
+    if counts.suspected_potholes:
         st.caption(
-            f"{by_priority.get('critical', 0)} confirmed critical · "
-            f"{suspected} suspected pothole(s) awaiting field verification — "
+            f"{counts.critical} confirmed critical · "
+            f"{counts.suspected_potholes} suspected pothole(s) awaiting field "
+            "verification — "
             "a pothole is promoted to critical only once a trained classifier "
             + (
                 "confirms it."
