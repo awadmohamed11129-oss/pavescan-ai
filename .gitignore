@@ -4,6 +4,9 @@ data/processed/
 data/results/
 data/scans/
 data/ground_truth/
+# OSM street graphs cached per bbox by src/mapping/streets.py;
+# refetchable from Overpass, and the app fails open without them.
+data/osm_cache/
 *.tif
 *.tiff
 

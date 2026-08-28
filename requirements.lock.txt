@@ -58,6 +58,7 @@ numpy==2.4.4
 onnxruntime==1.28.0
 opencv-python==4.11.0.86
 opencv-python-headless==4.11.0.86
+osmnx==2.1.1
 oscrypto==1.3.0
 packaging==26.2
 pandas==3.0.2

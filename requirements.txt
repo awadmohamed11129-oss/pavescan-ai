@@ -22,6 +22,15 @@ pyproj==3.7.2
 # gets installed regardless; the pin is what keeps that version reproducible
 # instead of whatever sahi resolves to.
 shapely==2.1.2
+# osmnx turns the frame track into OSM street names (src/mapping/streets.py), so
+# a segment reads "Neilson Road" instead of "1200-1300 m". It is imported LAZILY,
+# inside that module's functions only -- tests/test_mapping_imports.py fails if it
+# ever reaches module scope, because the app boot and the photo path must not pay
+# for it. Costs 0.35 MB and one new name on this list: every one of its six
+# dependencies (geopandas, networkx, numpy, pandas, requests, shapely) is already
+# installed here. Install it bare, never osmnx[all] -- the extras drag in
+# scikit-learn, matplotlib and rasterio for features we do not use.
+osmnx==2.1.1
 folium==0.20.0
 
 # Dashboard
