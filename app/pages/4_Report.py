@@ -280,10 +280,12 @@ if street_segments:
         ]
     )
     st.caption(
-        "Segments are cut where the driven route changes street, and scored on "
-        "the same sample-unit grid as the segments above, so the network PCI is "
-        "the same either way the route is cut. Stretches no street could be "
-        "matched to are not credited to one."
+        "Rows are cut where the driven route changes street, and again at every "
+        "recording break, so a row is one street in one place; a street driven in "
+        "two clips gets one row per clip. They are scored on the same sample-unit "
+        "grid as the segments above, so the network PCI is the same either way the "
+        "route is cut. A short stretch that matched no street is carried by the "
+        "row before it."
     )
 
 # --- GIS export -----------------------------------------------------------

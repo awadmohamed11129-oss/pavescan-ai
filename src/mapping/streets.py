@@ -527,6 +527,13 @@ def segments_by_street(
             end = starts[i + 1]
         else:
             end = clip_end.get(clips[i], start)
+        # The last row of a clip owns the metre mark its clip ends on. Every
+        # other row is half-open, so no defect is counted twice; without this
+        # the defect photographed on a clip's final frame falls between two
+        # rows -- the next clip's row will not take it either, because the
+        # frame is not from that clip. Two of the demo scan's 377 vanished
+        # exactly there, and a third sat on the end of the route itself.
+        last_of_clip = end >= clip_end.get(clips[i], end)
         if end >= route_end:
             # The scorer extends a one-frame route so it still images some
             # road; whichever row reaches the end of the drive carries that
@@ -549,7 +556,13 @@ def segments_by_street(
                 pci_exact=exact,
                 rating=rating,
                 color=color,
-                n_defects=sum(1 for pos, _, _ in placed if start <= pos < end),
+                n_defects=sum(
+                    1
+                    for pos, frame, _ in placed
+                    if clip_of.get(frame) == clips[i]
+                    and start <= pos
+                    and (pos < end or (last_of_clip and pos <= end))
+                ),
                 start_m=start,
                 end_m=end,
                 frames=tuple(m.frame for m in frames),

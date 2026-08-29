@@ -457,6 +457,57 @@ def test_street_pci_is_the_same_scorer_the_report_already_uses(monkeypatch):
     assert by_street == by_chainage
 
 
+def test_a_defect_on_the_last_frame_of_a_clip_is_counted_by_that_clips_row(
+    monkeypatch,
+):
+    """Nothing may fall between two rows because it sat exactly on the seam.
+
+    A row ends where its clip ends, and `start <= pos < end` then drops the
+    defect photographed on that final frame -- the next clip's row will not
+    take it either, because the frame is not from that clip. On the demo scan
+    two of 377 vanished this way, and the 377th sat on the route's own end.
+    """
+    coords = _two_clips(n_each=30)
+    _patch_matcher(monkeypatch, ["Main St"] * 30)
+    seam_frame = "f00029.jpg"
+    defects = [
+        {
+            "best_frame": seam_frame,
+            "lat": coords[seam_frame][0],
+            "lon": coords[seam_frame][1],
+            "class_name": "Pothole",
+            "severity": "medium",
+            "area_pixels": 9000,
+        }
+    ]
+
+    segs = segments_by_street({"defects": defects, "coords": coords})
+
+    assert [s.n_defects for s in segs] == [1, 0]
+
+
+def test_street_segment_defect_counts_add_up_across_a_clip_boundary(monkeypatch):
+    """Every placed defect lands in exactly one row, seam frames included."""
+    coords = _two_clips(n_each=30)
+    _patch_matcher(monkeypatch, ["Main St"] * 30)
+    frames = list(coords)
+    defects = [
+        {
+            "best_frame": frames[i],
+            "lat": coords[frames[i]][0],
+            "lon": coords[frames[i]][1],
+            "class_name": "Pothole",
+            "severity": "medium",
+            "area_pixels": 9000,
+        }
+        for i in range(0, 60, 3)
+    ]
+
+    segs = segments_by_street({"defects": defects, "coords": coords})
+
+    assert sum(s.n_defects for s in segs) == len(defects)
+
+
 def test_street_segment_defect_counts_add_up_to_the_placed_defects(monkeypatch):
     coords = _line(100)
     names = ["Main St"] * 50 + ["Oak Ave"] * 50

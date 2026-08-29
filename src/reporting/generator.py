@@ -445,10 +445,12 @@ def _build_street_table_html(street_segments: list[dict]) -> str:
         f'<th style="{cell}">Rating</th><th style="{cell}">Defects</th></tr>'
         + "".join(rows)
         + "</table>"
-        + '<p style="font-size: 9px; color: #555555;">Segments are cut where the '
-        "driven route changes street. Stretches no street could be matched to are "
-        "not credited to one, so the street lengths need not sum to the full "
-        "surveyed route.</p>"
+        + '<p style="font-size: 9px; color: #555555;">Rows are cut where the '
+        "driven route changes street, and again at every recording break, so a "
+        "row is one street in one place; a street driven in two clips gets one "
+        "row per clip, each labelled with its own chainage. A short stretch that "
+        "matched no street is carried by the row before it, so the row lengths "
+        "sum to the whole driven route.</p>"
     )
 
 
