@@ -138,6 +138,59 @@ check "V4 ensemble + road gating finds damage in a sample photo" \
     test "${INFER_COUNT:-0}" -ge 1
 
 # --------------------------------------------------------------------------
+printf '\nThe demo Report renders, and its street cache is warm\n'
+# --------------------------------------------------------------------------
+#
+# Six OSM graphs ship with the repo so the bundled demo can name its streets
+# offline. Rendering the Report here does two jobs: it proves the street path
+# works on this box, and it warms any bbox the commit does not cover BEFORE a
+# visitor arrives. A cold Overpass fetch is ~94 s and Streamlit renders
+# synchronously, so the alternative is the first visitor watching a blank page
+# for a minute and a half. The network is left on for exactly that reason.
+
+printf '  [....] rendering the bundled demo Report\n'
+DEMO="$(as_app "${APP_DIR}/.venv/bin/python" - <<PY 2>/dev/null
+import json
+import sys
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+sys.path.insert(0, "${APP_DIR}")
+from src.mapping.streets import segments_by_street
+from src.reporting.counts import defect_counts
+from src.reporting.generator import generate_report_html
+from src.reporting.segments import network_pci, segment_pci
+from src.video.jobs import rehydrate
+
+scan = Path("${APP_DIR}/data/demo/demo_scan")
+results = json.loads((scan / "results.json").read_text(encoding="utf-8"))
+_, coords = rehydrate(results)
+counted = defect_counts(results["defects"]).counted
+
+started = time.time()
+streets = segments_by_street({"defects": counted, "coords": coords})
+segments = segment_pci(counted, coords, 100.0)
+html = generate_report_html(
+    [],
+    None,
+    {"project_name": "Demo"},
+    detections_override=counted,
+    pci_override=network_pci(segments),
+    segments=segments,
+    street_segments=[asdict(s) for s in streets],
+)
+print(f'{len(streets)} {len(html)} {time.time() - started:.0f}')
+PY
+)"
+DEMO_STREETS="$(printf '%s' "${DEMO}" | awk '{print $1}')"
+DEMO_HTML="$(printf '%s' "${DEMO}" | awk '{print $2}')"
+DEMO_SECS="$(printf '%s' "${DEMO}" | awk '{print $3}')"
+check "demo Report renders with named streets" \
+    "${DEMO_STREETS:-0} street segment(s), ${DEMO_HTML:-0} bytes of HTML in ${DEMO_SECS:-?} s" \
+    test "${DEMO_STREETS:-0}" -ge 1 -a "${DEMO_HTML:-0}" -gt 1000
+
+# --------------------------------------------------------------------------
 
 printf '\n'
 if [ "${FAILURES}" -eq 0 ]; then
