@@ -534,3 +534,44 @@ def segments_by_street(
             )
         )
     return segments
+
+
+# --------------------------------------------------------------------------
+# Reading a finished segment list
+# --------------------------------------------------------------------------
+#
+# Both take segments that have already been computed, so neither touches
+# osmnx, the cache or the network. They exist so that the Map page, the Report
+# page and the GIS export all answer "which street is this?" the same way,
+# rather than each rolling its own lookup -- the drift `src/reporting/counts.py`
+# was written to stop.
+
+
+def street_by_frame(segments: Sequence[StreetSegment]) -> dict[str, str]:
+    """`{frame_file: street name}` over every frame the segments claim.
+
+    Frames on unmatched stretches are simply absent, so a caller looks a name
+    up with `.get()` and shows nothing when there is none.
+    """
+    return {frame: s.name for s in segments for frame in s.frames}
+
+
+def label_for_span(
+    segments: Sequence[StreetSegment], start_m: float, end_m: float
+) -> str | None:
+    """The street covering the most of `[start_m, end_m)`, or None.
+
+    Max overlap rather than the span's midpoint: a 100 m reporting segment can
+    straddle an intersection, and its midpoint can land on the street it barely
+    enters. Ties go to the earlier segment, which is route order.
+
+    Abutting is not overlapping -- a span starting exactly where a street ends
+    scores zero against it, so a zero-width touch cannot name a segment.
+    """
+    best_name: str | None = None
+    best_overlap = 0.0
+    for s in segments:
+        overlap = min(end_m, s.end_m) - max(start_m, s.start_m)
+        if overlap > best_overlap:
+            best_name, best_overlap = s.name, overlap
+    return best_name

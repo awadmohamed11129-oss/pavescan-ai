@@ -492,3 +492,79 @@ def test_match_frames_end_to_end_over_the_real_matcher(
     assert all(m.u is not None and m.v is not None for m in matches)
     # And the fetch was cached on the way through.
     assert list(tmp_path.glob("*.graphml")) != []
+
+
+# --------------------------------------------------------------------------
+# Reading a finished segment list -- pure, no osmnx, no network
+# --------------------------------------------------------------------------
+
+
+def _seg(name, start_m, end_m, frames=(), pci=80):
+    """A StreetSegment with only the fields these helpers read."""
+    rating, color = None, None
+    return streets.StreetSegment(
+        name=name,
+        from_node=None,
+        to_node=None,
+        way_ids=(),
+        length_m=end_m - start_m,
+        pci=pci,
+        pci_exact=float(pci),
+        rating=rating,
+        color=color,
+        n_defects=0,
+        start_m=start_m,
+        end_m=end_m,
+        frames=tuple(frames),
+    )
+
+
+def test_street_by_frame_names_every_frame_a_segment_claims():
+    segs = [
+        _seg("Main St", 0, 100, frames=("a.jpg", "b.jpg")),
+        _seg("Oak Ave", 100, 200, frames=("c.jpg",)),
+    ]
+
+    assert streets.street_by_frame(segs) == {
+        "a.jpg": "Main St",
+        "b.jpg": "Main St",
+        "c.jpg": "Oak Ave",
+    }
+
+
+def test_street_by_frame_is_empty_when_nothing_matched():
+    """`[]` is the documented fail-open signal; it must not become a KeyError."""
+    assert streets.street_by_frame([]) == {}
+
+
+def test_label_for_span_picks_the_street_covering_most_of_it():
+    """Max overlap, not midpoint.
+
+    A 100 m reporting segment can straddle an intersection. Its midpoint can
+    sit on the shorter of the two streets it touches, which would label the
+    whole segment after the street it barely enters.
+    """
+    segs = [_seg("Main St", 0, 140), _seg("Oak Ave", 140, 400)]
+
+    # 100-200 carries 40 m of Main and 60 m of Oak.
+    assert streets.label_for_span(segs, 100, 200) == "Oak Ave"
+    assert streets.label_for_span(segs, 0, 100) == "Main St"
+
+
+def test_label_for_span_prefers_the_longer_overlap_over_the_midpoint():
+    segs = [_seg("Main St", 0, 55), _seg("Oak Ave", 55, 400)]
+
+    # 40-140 carries 15 m of Main and 85 m of Oak.
+    assert streets.label_for_span(segs, 40, 140) == "Oak Ave"
+    # 0-60: 55 m Main, 5 m Oak -> Main, even though the span ends on Oak.
+    assert streets.label_for_span(segs, 0, 60) == "Main St"
+
+
+def test_label_for_span_returns_none_when_the_span_touches_no_street():
+    segs = [_seg("Main St", 0, 100)]
+
+    assert streets.label_for_span(segs, 500, 600) is None
+    # Touching end-to-end is not overlap -- a zero-width intersection would
+    # otherwise name a segment after the street it merely abuts.
+    assert streets.label_for_span(segs, 100, 200) is None
+    assert streets.label_for_span([], 0, 100) is None

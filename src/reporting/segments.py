@@ -354,3 +354,37 @@ def unplaceable_defects(
         if d.get("lat") is None or d.get("lon") is None:
             n += 1
     return n
+
+
+def condition_bands(segments: list[dict]) -> list[dict]:
+    """How much of the surveyed length sits in each condition band.
+
+    Returns ``[{"rating", "length_m", "share_pct"}]``, **worst band first** --
+    an asset-management summary leads with the road that needs money, not with
+    the road that is fine.
+
+    Bands no segment landed in are left out rather than printed as 0%, and a
+    segment the scorer could not rate contributes no length to any band, so the
+    shares always describe road that was actually scored.
+    """
+    total = sum(s["length_m"] for s in segments if s.get("rating"))
+    if total <= 0:
+        return []
+
+    metres: dict[str, float] = {}
+    for s in segments:
+        rating = s.get("rating")
+        if rating:
+            metres[rating] = metres.get(rating, 0.0) + s["length_m"]
+
+    # PCI_RATINGS_D6433 runs best -> worst; the summary reads the other way.
+    order = [label for _, label, _ in reversed(PCI_RATINGS_D6433)]
+    return [
+        {
+            "rating": label,
+            "length_m": metres[label],
+            "share_pct": metres[label] / total * 100.0,
+        }
+        for label in order
+        if label in metres
+    ]

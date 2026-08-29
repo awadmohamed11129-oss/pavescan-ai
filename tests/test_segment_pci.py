@@ -250,3 +250,73 @@ def test_fully_located_scan_is_unaffected_by_the_guard():
     segs = segment_pci(defects, coords, 100.0)
     assert sum(s["n_defects"] for s in segs) == 4
     assert unplaceable_defects(defects, coords) == 0
+
+
+# --------------------------------------------------------------------------
+# condition_bands -- how much of the surveyed road sits in each rating band
+# --------------------------------------------------------------------------
+
+
+def _rated(rating, length_m):
+    return {"rating": rating, "length_m": length_m}
+
+
+def test_condition_bands_shares_add_up_to_the_whole_survey():
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands(
+        [_rated("Good", 300.0), _rated("Fair", 100.0), _rated("Good", 100.0)]
+    )
+
+    assert {b["rating"]: b["length_m"] for b in bands} == {"Good": 400.0, "Fair": 100.0}
+    assert sum(b["share_pct"] for b in bands) == pytest.approx(100.0)
+    assert [b["share_pct"] for b in bands] == pytest.approx([20.0, 80.0])
+
+
+def test_condition_bands_are_ordered_worst_first():
+    """An asset-management summary leads with the road that needs money."""
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands(
+        [
+            _rated("Good", 100.0),
+            _rated("Failed", 100.0),
+            _rated("Satisfactory", 100.0),
+            _rated("Poor", 100.0),
+        ]
+    )
+
+    assert [b["rating"] for b in bands] == ["Failed", "Poor", "Satisfactory", "Good"]
+
+
+def test_condition_bands_omits_bands_no_segment_landed_in():
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands([_rated("Good", 500.0)])
+
+    assert [b["rating"] for b in bands] == ["Good"]
+    assert bands[0]["share_pct"] == pytest.approx(100.0)
+
+
+def test_condition_bands_is_empty_when_there_is_nothing_to_survey():
+    from src.reporting.segments import condition_bands
+
+    assert condition_bands([]) == []
+    assert condition_bands([_rated("Good", 0.0)]) == []
+    # A segment the scorer could not rate contributes no length to any band.
+    assert condition_bands([_rated(None, 100.0)]) == []
+
+
+def test_condition_bands_reads_the_real_scorers_output():
+    """Not a hand-built fixture: the shape segment_pci actually returns."""
+    from src.reporting.segments import condition_bands
+
+    coords = _coords(40)
+    segs = segment_pci([], coords, 100.0)
+    bands = condition_bands(segs)
+
+    assert bands
+    assert sum(b["share_pct"] for b in bands) == pytest.approx(100.0)
+    assert sum(b["length_m"] for b in bands) == pytest.approx(
+        sum(s["length_m"] for s in segs)
+    )
