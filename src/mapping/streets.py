@@ -503,7 +503,7 @@ def segments_by_street(
                 pci_exact=exact,
                 rating=rating,
                 color=color,
-                n_defects=sum(1 for pos, _ in placed if start <= pos < end),
+                n_defects=sum(1 for pos, _, _ in placed if start <= pos < end),
                 start_m=start,
                 end_m=end,
                 frames=tuple(m.frame for m in frames),

@@ -386,6 +386,34 @@ def test_no_segment_straddles_a_clip_boundary():
     assert not straddling, straddling
 
 
+def test_a_defect_on_the_last_frame_of_a_clip_stays_in_that_clip():
+    """The seam tie: two places share one metre mark, and one frame owns it.
+
+    `start <= pos < end` hands the shared mark to the LATER segment, so a
+    defect photographed at the end of one clip was credited to the start of
+    the next -- on the demo scan, to a street kilometres away.
+    """
+    coords = _two_clips()
+    seam = build_chainage(coords)["a039.jpg"]
+
+    segs = segment_pci([_defect("a039.jpg")], coords, 100.0)
+
+    holder = next(s for s in segs if s["n_defects"])
+    assert holder["end_m"] == pytest.approx(seam)
+    assert holder["start_m"] < seam
+
+
+def test_a_defect_on_the_first_frame_of_a_clip_stays_in_that_clip():
+    """The other half of the tie: the later clip keeps its own first frame."""
+    coords = _two_clips()
+    seam = build_chainage(coords)["b000.jpg"]
+
+    segs = segment_pci([_defect("b000.jpg")], coords, 100.0)
+
+    holder = next(s for s in segs if s["n_defects"])
+    assert holder["start_m"] == pytest.approx(seam)
+
+
 def test_a_clip_boundary_starts_a_new_segment_exactly_there():
     from src.reporting.segments import run_bounds
 

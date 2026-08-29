@@ -63,30 +63,39 @@ def build_chainage(
 
 
 def _place(defects, chainage, coords):
-    """Yield (chainage_m, defect) for every defect that can be positioned."""
+    """Yield (chainage_m, frame, defect) for every defect that can be positioned.
+
+    The frame is carried alongside the metre mark because the metre mark alone
+    is ambiguous at a clip seam: the next clip's first frame sits at exactly the
+    chainage of the previous clip's last, and the two are kilometres apart.
+    Which frame the defect was photographed on is the only thing that says
+    which of those two places it belongs to.
+    """
     for d in defects:
-        pos = chainage.get(d.get("best_frame"))
+        frame = d.get("best_frame")
+        pos = chainage.get(frame)
         if pos is None:
             lat, lon = d.get("lat"), d.get("lon")
             if lat is None or lon is None:
                 continue
-            nearest = min(
+            frame = min(
                 chainage,
                 key=lambda f: haversine(lat, lon, coords[f][0], coords[f][1]),
             )
-            pos = chainage[nearest]
-        yield pos, d
+            pos = chainage[frame]
+        yield pos, frame, d
 
 
 def defect_chainage(
     defects: list[dict], coords: dict[str, tuple[float, float]]
-) -> list[tuple[float, dict]]:
-    """(chainage_m, defect) for every defect that can be positioned.
+) -> list[tuple[float, str, dict]]:
+    """(chainage_m, frame, defect) for every defect that can be positioned.
 
     Public face of ``_place`` for callers that segment the route on some other
     boundary than a fixed length -- src/mapping/streets.py splits it by street
     instead, and must count defects the same way this module does rather than
-    inventing a second placement rule.
+    inventing a second placement rule. That includes the seam tie-break, which
+    is why the frame comes back with the position.
     """
     chainage = build_chainage(coords)
     return list(_place(defects, chainage, coords))
@@ -147,7 +156,7 @@ def score_sample_units(
         return []
     unit_len = units[0]["length_m"]
     buckets: list[list[dict]] = [[] for _ in units]
-    for pos, d in _place(defects, chainage, coords):
+    for pos, _, d in _place(defects, chainage, coords):
         buckets[min(int(pos // unit_len), len(units) - 1)].append(d)
     for unit, bucket in zip(units, buckets):
         scored = sample_unit_pci(
@@ -288,26 +297,70 @@ def segment_bounds(
     keeps the length-weighted network average identical to the uncut version --
     the density scorer's whole point is that where you cut cannot move it.
     """
+    return [
+        (lo, hi)
+        for lo, hi, _ in _bounds_with_runs(
+            coords, segment_len_m, route_len_m, max_gap_m
+        )
+    ]
+
+
+def _bounds_with_runs(
+    coords: dict[str, tuple[float, float]],
+    segment_len_m: float,
+    route_len_m: float,
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> list[tuple[float, float, int]]:
+    """``segment_bounds``, each bound tagged with the run it was cut from.
+
+    Which run a segment came from is not recoverable from its metres alone --
+    at a seam the run before ends on the same mark the run after begins on --
+    so it is recorded here rather than guessed at afterwards.
+    """
     runs = run_bounds(coords, max_gap_m)
     if not runs:
         # A route with no measurable length -- one frame, or every frame at the
         # same spot. The old arithmetic still emitted one segment here, and the
         # two methods' agreement on that case depends on it.
-        return [(0.0, route_len_m)]
+        return [(0.0, route_len_m, 0)]
 
     # The scorer extends a short route so one frame still images some road;
     # that extension belongs to the last run.
     runs[-1] = (runs[-1][0], max(runs[-1][1], route_len_m))
 
-    bounds: list[tuple[float, float]] = []
-    for start, end in runs:
+    bounds: list[tuple[float, float, int]] = []
+    for r, (start, end) in enumerate(runs):
         n = max(1, math.ceil((end - start) / segment_len_m))
         for i in range(n):
             lo = start + i * segment_len_m
             hi = min(start + (i + 1) * segment_len_m, end)
             if hi > lo:
-                bounds.append((lo, hi))
+                bounds.append((lo, hi, r))
     return bounds
+
+
+def _run_index_of_frame(
+    coords: Mapping[str, tuple[float | None, float | None]],
+    chainage: Mapping[str, float],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> dict[str, int]:
+    """`{frame: index into run_bounds}` -- zero-length runs dropped alike.
+
+    ``split_runs`` keeps a single orphan frame between two jumps as a run of
+    its own; ``run_bounds`` drops it, because a zero-length interval is not a
+    stretch of road. Both are right, but their indices only line up if the same
+    runs are dropped here too.
+    """
+    out: dict[str, int] = {}
+    r = 0
+    for frames in split_runs(coords, max_gap_m):
+        placed = [f for f in frames if f in chainage]
+        if not placed or chainage[placed[-1]] <= chainage[placed[0]]:
+            continue
+        for f in placed:
+            out[f] = r
+        r += 1
+    return out
 
 
 def _bucket_of(pos: float, starts: list[float]) -> int:
@@ -319,6 +372,41 @@ def _bucket_of(pos: float, starts: list[float]) -> int:
     """
     i = bisect.bisect_right(starts, pos) - 1
     return max(0, min(i, len(starts) - 1))
+
+
+def _bucketer(
+    bounds: list[tuple[float, float, int]],
+    coords: Mapping[str, tuple[float | None, float | None]],
+    chainage: Mapping[str, float],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+):
+    """`(pos, frame) -> segment index`, with the seam tie broken by the frame.
+
+    A clip seam puts two places on one metre mark, and every ordinary lookup
+    hands that mark to the later of the two. So a defect photographed on the
+    last frame of one clip was credited to the first segment of the next -- on
+    the demo scan, to a street kilometres away, under someone else's PCI.
+
+    The search is therefore confined to the segments cut from the defect's own
+    run. A frame whose run produced no segments at all (a zero-length orphan
+    between two jumps) falls back to the flat search, which is what it got
+    before and is still the best available answer for it.
+    """
+    run_of = _run_index_of_frame(coords, chainage, max_gap_m)
+    flat = [lo for lo, _, _ in bounds]
+    offset: dict[int, int] = {}
+    run_starts: dict[int, list[float]] = {}
+    for i, (lo, _, r) in enumerate(bounds):
+        offset.setdefault(r, i)
+        run_starts.setdefault(r, []).append(lo)
+
+    def bucket(pos: float, frame: str | None) -> int:
+        r = run_of.get(frame)
+        if r is None or r not in offset:
+            return _bucket_of(pos, flat)
+        return offset[r] + _bucket_of(pos, run_starts[r])
+
+    return bucket
 
 
 def segment_pci(
@@ -377,10 +465,11 @@ def segment_pci(
         # degenerate case one frame's worth of road so both methods agree.
         route_len = effective_route_len(route_len, frame_spacing_m)
 
-    bounds = segment_bounds(coords, segment_len_m, route_len, max_gap_m)
-    if not bounds:
+    tagged = _bounds_with_runs(coords, segment_len_m, route_len, max_gap_m)
+    if not tagged:
         return []
-    starts = [b[0] for b in bounds]
+    bounds = [(lo, hi) for lo, hi, _ in tagged]
+    bucket = _bucketer(tagged, coords, chainage, max_gap_m)
 
     if method == "density":
         units = score_sample_units(
@@ -394,8 +483,8 @@ def segment_pci(
         if not units:
             return []
         counts = [0] * len(bounds)
-        for pos, _ in _place(defects, chainage, coords):
-            counts[_bucket_of(pos, starts)] += 1
+        for pos, frame, _ in _place(defects, chainage, coords):
+            counts[bucket(pos, frame)] += 1
         segments = []
         for i, (start, end) in enumerate(bounds):
             exact = _overlap_mean(start, end, units)
@@ -421,8 +510,8 @@ def segment_pci(
         return segments
 
     buckets: list[list[dict]] = [[] for _ in bounds]
-    for pos, d in _place(defects, chainage, coords):
-        buckets[_bucket_of(pos, starts)].append(d)
+    for pos, frame, d in _place(defects, chainage, coords):
+        buckets[bucket(pos, frame)].append(d)
 
     segments = []
     for i, (start, end) in enumerate(bounds):
