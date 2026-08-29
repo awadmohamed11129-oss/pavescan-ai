@@ -459,7 +459,6 @@ def _build_asset_summary_html(
     street_segments: list[dict] | None,
     pci_score: int,
     pci_rating: str,
-    route_len_m: float | None,
 ) -> str:
     """The section an asset management plan can quote, rather than read.
 
@@ -482,16 +481,20 @@ def _build_asset_summary_html(
 
     cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
 
+    # The length the segments below actually tile, which is the only one the
+    # condition profile in this section can be read against. The ingest
+    # manifest records a different figure -- 3,489 m against 3,571 m on the
+    # demo scan, 82 m apart -- and printing that one above a profile summing to
+    # this one put both in the section and let the reader pick. Which of the
+    # two is right is B-Phase 5's question; until it is answered the section
+    # states the one it can stand behind, and says which one that is.
+    scored_len_m = sum(float(s.get("length_m", 0.0)) for s in segments)
     tiles = [
         (f"{pci_score}", "Network PCI"),
         (esc(str(pci_rating)), "Condition"),
+        (f"{scored_len_m:,.0f} m", "Scored length"),
         (f"{len(segments)}", "Segments scored"),
     ]
-    if route_len_m:
-        # The ingest manifest's cumulative distance, the same number the Scans
-        # page shows. build_chainage recomputes a slightly different one from
-        # the haversine track, and a report must not carry both.
-        tiles.insert(2, (f"{route_len_m:,.0f} m", "Surveyed length"))
     tile_html = "".join(
         f'<td><div class="stat-value">{value}</div>'
         f'<div class="stat-label">{label}</div></td>'
@@ -587,9 +590,11 @@ def generate_report_html(
             fail-open state -- the report then carries chainage alone, exactly
             as it did before street matching existed.
         route_len_m: Surveyed length in metres, from the ingest manifest's
-            cumulative distance. None when there is no manifest to read, in
-            which case the summary simply omits the figure rather than
-            substituting the recomputed haversine length, which differs.
+            cumulative distance. Accepted and deliberately not printed: it
+            disagrees with the length the segments tile by 82 m on the demo
+            scan, and the asset summary quotes the scored length instead so
+            that its condition profile can be read against its own total.
+            B-Phase 5 reconciles the two and decides which one survives.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
@@ -659,7 +664,7 @@ def generate_report_html(
     )
 
     asset_summary_html = _build_asset_summary_html(
-        segments or [], street_segments, pci_score, pci_rating, route_len_m
+        segments or [], street_segments, pci_score, pci_rating
     )
 
     # Build methodology

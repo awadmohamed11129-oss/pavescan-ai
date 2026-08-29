@@ -96,20 +96,36 @@ def test_summary_omits_bands_no_road_landed_in():
     assert "Serious" not in section
 
 
-def test_summary_quotes_the_surveyed_length_it_was_given():
+def test_summary_quotes_the_length_it_actually_scored():
+    """The tile has to be the number the condition profile below it adds up to.
+
+    Four 100 m segments, so 400 m -- whatever the ingest manifest says the
+    drive was.
+    """
     html = _render(route_len_m=3489.2)
 
-    assert "3,489" in html or "3489" in html
+    section = html[
+        html.index("Asset Management Summary") : html.index("Safety Priority Summary")
+    ]
+    assert "Scored length" in section
+    assert "400 m" in section
 
 
-def test_summary_leaves_the_length_out_when_there_is_none():
-    """The manifest is the only honest source; no manifest, no claim."""
-    html = _render(route_len_m=None)
+def test_summary_never_carries_two_route_lengths():
+    """The manifest's distance and the length the segments tile differ by 82 m.
+
+    Printing "3,489 m Surveyed length" above a condition profile that sums to
+    3,571 m put both in one section and let the reader pick. Until B-Phase 5
+    reconciles them, the section states only the one it can stand behind.
+    """
+    html = _render(route_len_m=3489.2)
 
     section = html[
         html.index("Asset Management Summary") : html.index("Safety Priority Summary")
     ]
     assert "Surveyed length" not in section
+    assert "3,489" not in section
+    assert section.count("Scored length") == 1
 
 
 def test_summary_lists_the_worst_streets_worst_first():
