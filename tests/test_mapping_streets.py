@@ -48,6 +48,23 @@ def _line(n: int, start_lat: float = BASE_LAT, lon: float = BASE_LON) -> dict:
     return {f"f{i:05d}.jpg": (start_lat + i * STEP_LAT, lon) for i in range(n)}
 
 
+def _two_clips(n_each: int = 30, jump_deg: float = 0.05) -> dict:
+    """Two runs with a ~5.5 km jump between them no drive could have made.
+
+    build_chainage credits the jump as 0 m, so on the chainage axis the second
+    clip begins exactly where the first ended -- which is what makes every
+    boundary here a tie rather than a gap.
+    """
+    coords = _line(n_each)
+    coords.update(
+        {
+            f"b{i:05d}.jpg": (BASE_LAT + jump_deg + i * STEP_LAT, BASE_LON)
+            for i in range(n_each)
+        }
+    )
+    return coords
+
+
 # --------------------------------------------------------------------------
 # Pure geometry -- no osmnx
 # --------------------------------------------------------------------------
@@ -288,6 +305,43 @@ def test_group_by_street_drops_unmatched_frames():
     assert [name for name, _ in runs] == ["Main St"]
 
 
+def test_group_by_street_starts_a_new_row_at_a_clip_boundary():
+    """A row is one street in one place, and two clips are two places.
+
+    Grouping the whole match list as one sequence merges the street a clip
+    ends on with the street the next clip opens on, however far apart they
+    are. On the demo scan that produced "Sheppard Ave E 883-1909 m", a single
+    row with 891 undriven metres inside it under one PCI.
+    """
+    coords = _two_clips(n_each=10)
+    names = ["Main St"] * 20  # the same street name in both clips
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=0.0)
+
+    assert [name for name, _ in runs] == ["Main St", "Main St"]
+    assert [f.frame for f in runs[0][1]] == [f for f in coords if f.startswith("f")]
+
+
+def test_group_by_street_never_absorbs_a_short_run_across_a_clip_boundary():
+    """The demo bug: three frames of Kennedy, after a 2.7 km jump, on Lawrence.
+
+    A run under `min_run_m` is intersection flicker and belongs to its
+    neighbour -- but only to a neighbour on the same stretch of road. Across a
+    seam the "neighbour" is somewhere else entirely, and absorbing into it puts
+    a work order on the wrong street.
+    """
+    coords = _two_clips(n_each=10)
+    names = ["Lawrence Ave"] * 10 + ["Kennedy Rd"] * 3 + ["Ellesmere Rd"] * 7
+    chainage = build_chainage(coords)
+
+    runs = group_by_street(_matches(coords, names), chainage, min_run_m=30.0)
+
+    lawrence = [frames for name, frames in runs if name == "Lawrence Ave"]
+    assert len(lawrence) == 1
+    assert all(m.frame.startswith("f") for m in lawrence[0])
+
+
 # --------------------------------------------------------------------------
 # Segment assembly -- the PCI must come from the existing scorer, unchanged
 # --------------------------------------------------------------------------
@@ -327,6 +381,24 @@ def test_street_segments_tile_the_route_without_gaps(monkeypatch):
     chainage = build_chainage(coords)
     route_len = effective_route_len(max(chainage.values()), DEFAULT_FRAME_SPACING_M)
     assert segs[-1].end_m == pytest.approx(route_len)
+
+
+def test_street_segments_are_cut_at_every_clip_boundary(monkeypatch):
+    """One street driven in two clips is two rows, each labelled with its range.
+
+    A row that spans the seam claims metres nobody drove: on the demo scan
+    Sheppard Ave E carried 891 undriven metres inside one PCI.
+    """
+    coords = _two_clips(n_each=30)
+    _patch_matcher(monkeypatch, ["Main St"] * 30)
+
+    segs = segments_by_street({"defects": [], "coords": coords})
+
+    chainage = build_chainage(coords)
+    seam = chainage["f00029.jpg"]
+    assert [s.name for s in segs] == ["Main St", "Main St"]
+    assert segs[0].end_m == pytest.approx(seam)
+    assert segs[1].start_m == pytest.approx(seam)
 
 
 def test_street_segments_carry_node_ids_and_way_ids(monkeypatch):

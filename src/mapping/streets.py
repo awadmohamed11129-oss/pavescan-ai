@@ -51,6 +51,7 @@ from src.reporting.segments import (
     DEFAULT_MAX_GAP_M,
     build_chainage,
     defect_chainage,
+    run_of_frame,
     score_sample_units,
     span_pci,
     split_runs,
@@ -372,21 +373,39 @@ def group_by_street(
 ) -> list[tuple[str, list[StreetMatch]]]:
     """Consecutive matched frames grouped into (street name, frames) runs.
 
+    A run is one street **in one clip**. Grouping the whole match list as a
+    single sequence merges the street a clip ends on with the street the next
+    clip opens on, however far apart the two are -- on the demo scan that gave
+    "Sheppard Ave E 883-1909 m", one row with 891 undriven metres inside it
+    under one PCI. A street the drive returns to in a later clip is therefore
+    two runs, each carrying its own chainage range.
+
     Runs shorter than `min_run_m` are absorbed into their neighbour, which is
     what stops one frame catching the cross street at an intersection from
-    cutting a block in three.
+    cutting a block in three -- but only into a neighbour in the same clip.
     """
+    clip_of = {
+        frame: i
+        for i, frames in enumerate(
+            split_runs({m.frame: (m.lat, m.lon) for m in matches})
+        )
+        for frame in frames
+    }
+
     runs: list[list] = []
     for m in matches:
         if m.name is None or m.frame not in chainage:
             continue
-        if runs and runs[-1][0] == m.name:
+        clip = clip_of.get(m.frame)
+        if runs and runs[-1][0] == m.name and runs[-1][2] == clip:
             runs[-1][1].append(m)
         else:
-            runs.append([m.name, [m]])
+            runs.append([m.name, [m], clip])
 
-    runs = _absorb_short_runs(runs, chainage, min_run_m)
-    return [(name, frames) for name, frames in runs]
+    return [
+        (name, frames)
+        for name, frames, _ in _absorb_short_runs(runs, chainage, min_run_m)
+    ]
 
 
 def _span_of(frames: Sequence[StreetMatch], chainage: Mapping[str, float]) -> float:
@@ -394,13 +413,13 @@ def _span_of(frames: Sequence[StreetMatch], chainage: Mapping[str, float]) -> fl
 
 
 def _coalesce(runs: list[list]) -> list[list]:
-    """Merge adjacent runs that ended up with the same street name."""
+    """Merge adjacent runs with the same street name in the same clip."""
     out: list[list] = []
-    for name, frames in runs:
-        if out and out[-1][0] == name:
+    for name, frames, clip in runs:
+        if out and out[-1][0] == name and out[-1][2] == clip:
             out[-1][1].extend(frames)
         else:
-            out.append([name, list(frames)])
+            out.append([name, list(frames), clip])
     return out
 
 
@@ -408,15 +427,21 @@ def _absorb_short_runs(
     runs: list[list], chainage: Mapping[str, float], min_run_m: float
 ) -> list[list]:
     while len(runs) > 1:
-        for i, (_, frames) in enumerate(runs):
+        for i, (_, frames, clip) in enumerate(runs):
             if _span_of(frames, chainage) >= min_run_m:
                 continue
             # Absorb into the previous run where there is one, so the frames
-            # stay in route order; the first run has only a successor.
-            if i > 0:
+            # stay in route order; the first run has only a successor. Either
+            # way the neighbour has to be in the same clip: across a seam it is
+            # somewhere else entirely, and the demo scan glued three frames of
+            # Kennedy onto Lawrence over a 2.7 km jump doing exactly this. A
+            # short run with no same-clip neighbour is left alone.
+            if i > 0 and runs[i - 1][2] == clip:
                 runs[i - 1][1].extend(frames)
-            else:
+            elif i + 1 < len(runs) and runs[i + 1][2] == clip:
                 runs[i + 1][1][:0] = frames
+            else:
+                continue
             del runs[i]
             runs = _coalesce(runs)
             break
@@ -478,14 +503,35 @@ def segments_by_street(
 
     # The same interval segment_pci scores, so the two cuts of the route are
     # comparable and the length-weighted network average is unchanged.
-    route_len = effective_route_len(max(chainage.values()), frame_spacing_m)
+    route_end = max(chainage.values())
+    route_len = effective_route_len(route_end, frame_spacing_m)
     placed = defect_chainage(defects, coords)
 
-    bounds = [chainage[frames[0].frame] for _, frames in runs] + [route_len]
+    # Where each clip ends on the chainage axis. A street row runs to the next
+    # street's first frame, but never past the end of its own clip: the metres
+    # between two clips were not driven, and a row that swallowed them claimed
+    # a PCI for road nobody looked at.
+    clip_of = run_of_frame(coords)
+    clip_end: dict[int, float] = {}
+    for frame, clip in clip_of.items():
+        if frame in chainage:
+            clip_end[clip] = max(clip_end.get(clip, 0.0), chainage[frame])
+
+    starts = [chainage[frames[0].frame] for _, frames in runs]
+    clips = [clip_of.get(frames[0].frame) for _, frames in runs]
 
     segments: list[StreetSegment] = []
     for i, (name, frames) in enumerate(runs):
-        start, end = bounds[i], bounds[i + 1]
+        start = starts[i]
+        if i + 1 < len(runs) and clips[i + 1] == clips[i]:
+            end = starts[i + 1]
+        else:
+            end = clip_end.get(clips[i], start)
+        if end >= route_end:
+            # The scorer extends a one-frame route so it still images some
+            # road; whichever row reaches the end of the drive carries that
+            # extension, as it always has.
+            end = max(end, route_len)
         exact = span_pci(start, end, units)
         if exact is None:
             continue  # zero-length sliver; crediting it 100 would be a lie
