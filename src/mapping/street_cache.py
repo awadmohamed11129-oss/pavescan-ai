@@ -21,7 +21,9 @@ are not part of the cache key -- Streamlit skips arguments whose name starts wit
 because hashing several hundred defects on every rerun would cost more than
 the lookup it protects. `scan_key` carries the identity instead: the scan's
 path plus the size of what was handed over, so re-running a scan in place is a
-different key rather than a stale hit.
+different key rather than a stale hit. The entry expires after `CACHE_TTL_S`,
+because "no streets" is also what a hung Overpass looks like and that answer
+must not outlive the outage.
 
 **Nothing here can raise.** Street naming is a nicety; the Report page is not.
 """
@@ -39,7 +41,22 @@ from src.reporting.counts import defect_counts
 log = logging.getLogger(__name__)
 
 
-@st.cache_data(show_spinner="Matching the route to street names...", max_entries=4)
+# A miss expires instead of lasting the life of the process. `[]` is a
+# legitimate return value here -- osmnx missing, nothing matched -- and it is
+# also what one hung Overpass request produces, and the two are
+# indistinguishable from the outside. Without a TTL the second kind of `[]`
+# meant no street names on that scan until the server was restarted. Ten
+# minutes is short enough that a reload after a hiccup gets streets back, and
+# long enough that a genuinely unavailable Overpass is not re-queried per page
+# view. A hit costs about a second on the committed graph cache.
+CACHE_TTL_S = 600
+
+
+@st.cache_data(
+    show_spinner="Matching the route to street names...",
+    max_entries=4,
+    ttl=CACHE_TTL_S,
+)
 def street_segments_for_scan(
     _defects: list[dict],
     _coords: Mapping[str, tuple[float | None, float | None]],

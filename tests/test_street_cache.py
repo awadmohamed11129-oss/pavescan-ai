@@ -96,6 +96,25 @@ def test_a_failure_anywhere_comes_back_as_no_street_data(monkeypatch):
     assert street_cache.street_segments_for_scan([_defect("f00000.jpg")], _COORDS) == []
 
 
+def test_a_transient_miss_is_not_remembered_until_the_process_restarts():
+    """One Overpass hiccup must not hide streets for the rest of the session.
+
+    The usual answer -- move the try/except outside the cached function,
+    because exceptions are not cached -- does nothing here: segments_by_street
+    fails OPEN, swallowing its own exception and returning `[]`, so the empty
+    list arrives as an ordinary return value and is stored like any other.
+    Only a finite TTL makes that miss temporary.
+
+    Reaching into `_info` is Streamlit's private surface, and deliberate: it is
+    the one way to assert the cache is actually configured this way rather than
+    to assert a constant we also wrote.
+    """
+    ttl = street_cache.street_segments_for_scan._info.ttl
+
+    assert ttl is not None, "an empty street result would be cached forever"
+    assert 0 < ttl <= 3600
+
+
 def test_session_helper_is_empty_when_no_scan_is_open():
     """Bare mode has no session state, which is the same as no scan open."""
     assert street_cache.street_segments_for_session() == []
