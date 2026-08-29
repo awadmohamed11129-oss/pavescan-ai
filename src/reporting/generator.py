@@ -410,6 +410,47 @@ def _build_segment_table_html(segments: list[dict]) -> str:
     )
 
 
+def _build_street_table_html(street_segments: list[dict]) -> str:
+    """Per-street PCI, the table a road-needs study is actually built from.
+
+    The segment table above is cut every 100 m from wherever the drive started,
+    which locates a repair but does not name it. This one is cut where the
+    driven route changes street, so each row is something a city can put on a
+    work order. Both are scored on the same sample-unit grid, so the network
+    average is the same whichever way the route is cut.
+
+    Worst first: a maintenance budget is spent from the bottom of the list up.
+    """
+    cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
+    rows = []
+    for s in sorted(street_segments, key=lambda s: s["pci"]):
+        text_color = "#333333" if s["pci"] >= 55 else "#FFFFFF"
+        rows.append(
+            "<tr>"
+            f'<td style="{cell} text-align: left;">{esc(str(s["name"]))}</td>'
+            f'<td style="{cell}">{s["start_m"]:.0f}&ndash;{s["end_m"]:.0f} m</td>'
+            f'<td style="{cell}">{s["length_m"]:.0f} m</td>'
+            f'<td style="{cell} background-color: {s["color"]}; '
+            f'color: {text_color}; font-weight: bold;">{s["pci"]}</td>'
+            f'<td style="{cell}">{s["rating"]}</td>'
+            f'<td style="{cell}">{s["n_defects"]}</td>'
+            "</tr>"
+        )
+    return (
+        '<h3 style="margin-top: 14px;">Street PCI</h3>'
+        '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
+        f'<tr><th style="{cell}">Street</th><th style="{cell}">Chainage</th>'
+        f'<th style="{cell}">Length</th><th style="{cell}">PCI</th>'
+        f'<th style="{cell}">Rating</th><th style="{cell}">Defects</th></tr>'
+        + "".join(rows)
+        + "</table>"
+        + '<p style="font-size: 9px; color: #555555;">Segments are cut where the '
+        "driven route changes street. Stretches no street could be matched to are "
+        "not credited to one, so the street lengths need not sum to the full "
+        "surveyed route.</p>"
+    )
+
+
 def generate_report_html(
     detection_results: list[dict],
     geo_results: list[dict] | None,
@@ -417,6 +458,7 @@ def generate_report_html(
     detections_override: list[dict] | None = None,
     pci_override: tuple[int, str, str] | None = None,
     segments: list[dict] | None = None,
+    street_segments: list[dict] | None = None,
 ) -> str:
     """Generate the full HTML report with safety-priority assessment.
 
@@ -432,6 +474,11 @@ def generate_report_html(
             the length-weighted network PCI); None -> compute from detections.
         segments: Per-segment PCI rows from src.reporting.segments.segment_pci;
             when given, a Segment PCI table is added to the PCI section.
+        street_segments: Street-bounded rows from
+            src.mapping.streets.segments_by_street, as dicts. Empty or None
+            whenever street data was unavailable, which is the documented
+            fail-open state -- the report then carries chainage alone, exactly
+            as it did before street matching existed.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
@@ -466,6 +513,8 @@ def generate_report_html(
                 "road segments (type-weighted deducts per segment)"
             )
         segment_table_html = _build_segment_table_html(segments)
+        if street_segments:
+            segment_table_html += _build_street_table_html(street_segments)
     else:
         pci_subtitle = (
             "Based on ASTM D6433 type-weighted deduct values with CDV correction"

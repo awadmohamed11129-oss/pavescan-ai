@@ -81,6 +81,7 @@ def _open_scan(scan_path: str) -> None:
         "compare_labels",
         "report_html",
         "report_pdf",
+        "gis_export",
     ):
         st.session_state.pop(k, None)
     st.session_state["priority_overrides"] = {}

@@ -223,9 +223,12 @@ def build_geopackage(
 
         # Non-spatial: an attributes-only GeoPackage table, which is where a
         # count like "8 excluded" can live. GeoJSON and CSV have nowhere to put
-        # it, which is most of why the GeoPackage is offered at all.
+        # it, which is most of why the GeoPackage is offered at all. A None has
+        # nothing to write and would land its column in object dtype, so the
+        # field is left out instead -- which says the same thing.
+        row = {k: v for k, v in metadata.items() if v is not None}
         pyogrio.write_dataframe(
-            pd.DataFrame([dict(metadata)]),
+            pd.DataFrame([row]),
             path,
             layer="metadata",
             driver="GPKG",

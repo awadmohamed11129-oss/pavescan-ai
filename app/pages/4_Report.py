@@ -1,6 +1,7 @@
 """Report page — generate professional PDF inspection reports."""
 
 import sys
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -15,11 +16,20 @@ from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.detection.pothole_filter import judge_status as _pothole_judge_status
 from src.mapping.geo import assign_coordinates_to_results
+from src.mapping.street_cache import street_segments_for_session
+from src.mapping.streets import label_for_span, street_by_frame
 from src.reporting.counts import defect_counts
 from src.reporting.generator import (
     compute_pci_score,
     generate_report_html,
     html_to_pdf,
+)
+from src.reporting.gis_export import (
+    build_csv,
+    build_geojson,
+    build_geopackage,
+    defect_features,
+    segment_features,
 )
 from src.reporting.segments import (
     DEFAULT_SEGMENT_LEN_M,
@@ -27,6 +37,7 @@ from src.reporting.segments import (
     segment_pci,
     unplaceable_defects,
 )
+from src.video import scan_store
 
 st.set_page_config(
     page_title="Report | PaveScan AI", page_icon=":material/road:", layout="wide"
@@ -204,13 +215,38 @@ if unplaceable:
         )
     )
 
+# A chainage span is metres from wherever this particular drive started, which
+# is not something a city can dispatch a crew to. Street segments come back []
+# whenever OpenStreetMap is unreachable or nothing matched, and [] is the
+# documented signal to keep the chainage labels exactly as they were.
+street_segments = street_segments_for_session() if segments else []
+
+# Surveyed length comes from the ingest manifest, the same place the Scans page
+# reads it. build_chainage recomputes a slightly different number from the
+# haversine track; quoting that one here would put two route lengths in front
+# of the same user.
+active_scan = st.session_state.get("active_scan")
+route_len_m = None
+if active_scan:
+    _manifest = scan_store.read_manifest(Path(active_scan)) or {}
+    if _manifest.get("frames"):
+        route_len_m = round(float(_manifest["frames"][-1]["cum_dist_m"]), 1)
+
 if segments:
     worst = sorted(segments, key=lambda s: s["pci"])[:5]
     st.markdown("**Worst segments**")
     st.table(
         [
             {
-                "Chainage": f"{s['start_m']:.0f}–{s['end_m']:.0f} m",
+                "Location": (
+                    f"{name} ({s['start_m']:.0f}–{s['end_m']:.0f} m)"
+                    if (
+                        name := label_for_span(
+                            street_segments, s["start_m"], s["end_m"]
+                        )
+                    )
+                    else f"{s['start_m']:.0f}–{s['end_m']:.0f} m"
+                ),
                 "PCI": s["pci"],
                 "Rating": s["rating"],
                 "Defects": s["n_defects"],
@@ -218,6 +254,109 @@ if segments:
             for s in worst
         ]
     )
+
+if street_segments:
+    st.markdown("**Street condition**")
+    st.table(
+        [
+            {
+                "Street": s.name,
+                "Chainage": f"{s.start_m:.0f}–{s.end_m:.0f} m",
+                "Length": f"{s.length_m:.0f} m",
+                "PCI": s.pci,
+                "Rating": s.rating,
+                "Defects": s.n_defects,
+            }
+            for s in sorted(street_segments, key=lambda s: s.pci)
+        ]
+    )
+    st.caption(
+        "Segments are cut where the driven route changes street, and scored on "
+        "the same sample-unit grid as the segments above, so the network PCI is "
+        "the same either way the route is cut. Stretches no street could be "
+        "matched to are not credited to one."
+    )
+
+# --- GIS export -----------------------------------------------------------
+#
+# A PDF is what a city reads; a GIS layer is what it works with. Built only on
+# demand: a GeoPackage means importing geopandas and writing a SQLite file, and
+# nobody should pay for that on a render they did not ask for. Same shape as
+# the PDF button right below.
+if segments and scan_defects and scan_coords:
+    st.markdown("---")
+    st.subheader("Export for GIS")
+    st.caption(
+        f"{counts.total} scored defect(s)"
+        + (
+            f" · {manholes_excluded} flagged as covers and excluded"
+            if manholes_excluded
+            else ""
+        )
+        + " · EPSG:4326. The GeoPackage also carries the segment lines and "
+        "a metadata row recording these counts, which GeoJSON and CSV have "
+        "nowhere to put."
+    )
+
+    if st.button("Prepare GIS export"):
+        with st.spinner("Building GIS layers..."):
+            features = defect_features(all_detections, street_by_frame(street_segments))
+            # Street segments where they exist, the fixed-length reporting
+            # segments otherwise -- the same fallback the labels above take.
+            segment_rows = [asdict(s) for s in street_segments] or segments
+            st.session_state["gis_export"] = {
+                "stamp": datetime.now().astimezone().strftime("%Y%m%d_%H%M%S"),
+                "geojson": build_geojson(features),
+                "csv": build_csv(features),
+                "gpkg": build_geopackage(
+                    features,
+                    segment_features(segment_rows, scan_coords),
+                    {
+                        "source": "PaveScan AI",
+                        "scan_id": Path(active_scan).name if active_scan else "",
+                        "generated_at": datetime.now()
+                        .astimezone()
+                        .isoformat(timespec="seconds"),
+                        "n_scored": counts.total,
+                        "n_located": len(features),
+                        "n_excluded": manholes_excluded,
+                        "network_pci": int(pci_score),
+                        "rating": pci_rating,
+                        "route_len_m": route_len_m,
+                        "n_segments": len(segments),
+                        "n_streets": len(street_segments),
+                        "segment_len_m": float(segment_len_m),
+                        "method": "D6433-informed density scoring over a fixed "
+                        "sample-unit grid",
+                    },
+                ),
+            }
+
+    if "gis_export" in st.session_state:
+        blobs = st.session_state["gis_export"]
+        stamp = blobs["stamp"]
+        g1, g2, g3 = st.columns(3)
+        g1.download_button(
+            "GeoJSON (points)",
+            data=blobs["geojson"],
+            file_name=f"pavescan_defects_{stamp}.geojson",
+            mime="application/geo+json",
+            width="stretch",
+        )
+        g2.download_button(
+            "CSV (table)",
+            data=blobs["csv"],
+            file_name=f"pavescan_defects_{stamp}.csv",
+            mime="text/csv",
+            width="stretch",
+        )
+        g3.download_button(
+            "GeoPackage (all layers)",
+            data=blobs["gpkg"],
+            file_name=f"pavescan_{stamp}.gpkg",
+            mime="application/geopackage+sqlite3",
+            width="stretch",
+        )
 
 st.markdown("---")
 
@@ -250,6 +389,7 @@ if st.button("Generate PDF Report", type="primary"):
             detections_override=scan_defects or None,
             pci_override=(pci_score, pci_rating, pci_color) if segments else None,
             segments=segments,
+            street_segments=[asdict(s) for s in street_segments],
         )
         pdf_bytes = html_to_pdf(html)
 

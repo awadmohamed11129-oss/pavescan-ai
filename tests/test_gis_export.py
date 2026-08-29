@@ -221,3 +221,146 @@ def test_geopackage_without_segments_still_writes_the_defect_layer(tmp_path):
     path.write_bytes(blob)
 
     assert len(gpd.read_file(path, layer="defects")) == 1
+
+
+def test_geopackage_metadata_is_exactly_one_row(tmp_path):
+    """One scan, one metadata row -- however many spatial layers came with it."""
+    gpd = pytest.importorskip("geopandas")
+
+    blob = build_geopackage(
+        defect_features([_defect(f) for f in list(_COORDS)[:3]]),
+        segment_features([_segment(0.0, 50.0)], _COORDS),
+        {"n_scored": 3, "n_excluded": 8},
+    )
+    path = tmp_path / "scan.gpkg"
+    path.write_bytes(blob)
+
+    assert len(gpd.read_file(path, layer="metadata")) == 1
+
+
+def test_geopackage_drops_metadata_fields_with_no_value(tmp_path):
+    """A None column would land the whole table in object dtype."""
+    gpd = pytest.importorskip("geopandas")
+
+    blob = build_geopackage(
+        defect_features([_defect("f00000.jpg")]),
+        [],
+        {"n_scored": 1, "route_len_m": None},
+    )
+    path = tmp_path / "scan.gpkg"
+    path.write_bytes(blob)
+
+    meta = gpd.read_file(path, layer="metadata")
+    assert "route_len_m" not in meta.columns
+    assert meta.iloc[0]["n_scored"] == 1
+
+
+# --------------------------------------------------------------------------
+# The Street PCI table the PDF grows when street data is available
+# --------------------------------------------------------------------------
+
+
+def _street_row(name, pci, **over):
+    row = {
+        "name": name,
+        "start_m": 0.0,
+        "end_m": 500.0,
+        "length_m": 500.0,
+        "pci": pci,
+        "pci_exact": float(pci),
+        "rating": "Good" if pci >= 85 else "Fair",
+        "color": "#00C853",
+        "n_defects": 4,
+    }
+    row.update(over)
+    return row
+
+
+def test_report_grows_a_street_table_only_when_streets_were_matched():
+    from src.reporting.generator import generate_report_html
+
+    segments = [
+        {
+            "index": 0,
+            "start_m": 0.0,
+            "end_m": 100.0,
+            "length_m": 100.0,
+            "pci": 90,
+            "pci_exact": 90.0,
+            "rating": "Good",
+            "color": "#00C853",
+            "n_defects": 1,
+            "method": "density",
+        }
+    ]
+
+    without = generate_report_html([], None, {}, segments=segments)
+    with_streets = generate_report_html(
+        [],
+        None,
+        {},
+        segments=segments,
+        street_segments=[_street_row("Neilson Road", 90)],
+    )
+
+    assert "Street PCI" not in without
+    assert "Street PCI" in with_streets
+    assert "Neilson Road" in with_streets
+
+
+def test_street_table_leads_with_the_worst_street():
+    """A maintenance budget is spent from the bottom of the list up."""
+    from src.reporting.generator import generate_report_html
+
+    html = generate_report_html(
+        [],
+        None,
+        {},
+        segments=[
+            {
+                "index": 0,
+                "start_m": 0.0,
+                "end_m": 100.0,
+                "length_m": 100.0,
+                "pci": 90,
+                "rating": "Good",
+                "color": "#00C853",
+                "n_defects": 0,
+                "method": "density",
+            }
+        ],
+        street_segments=[
+            _street_row("Neilson Road", 90),
+            _street_row("Leslie Street", 69),
+        ],
+    )
+
+    assert html.index("Leslie Street") < html.index("Neilson Road")
+
+
+def test_street_names_are_escaped_before_they_reach_the_pdf():
+    """Street names come from OpenStreetMap, which anyone can edit."""
+    from src.reporting.generator import generate_report_html
+
+    html = generate_report_html(
+        [],
+        None,
+        {},
+        segments=[
+            {
+                "index": 0,
+                "start_m": 0.0,
+                "end_m": 100.0,
+                "length_m": 100.0,
+                "pci": 90,
+                "rating": "Good",
+                "color": "#00C853",
+                "n_defects": 0,
+                "method": "density",
+            }
+        ],
+        street_segments=[_street_row("<script>alert(1)</script>", 40)],
+    )
+
+    assert "<script>alert(1)</script>" not in html
+    assert "&lt;script&gt;" in html

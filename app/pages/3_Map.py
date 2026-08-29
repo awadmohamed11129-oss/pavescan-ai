@@ -30,6 +30,8 @@ from src.mapping.geo import (
     build_marker_data,
     compute_heatmap_data,
 )
+from src.mapping.street_cache import street_segments_for_session
+from src.mapping.streets import street_by_frame
 from src.reporting.counts import defect_counts
 
 st.set_page_config(
@@ -215,6 +217,13 @@ m.get_root().header.add_child(
 # Marker sizing by priority: critical = largest and most visible
 PRIORITY_RADIUS = {"critical": 14, "urgent": 10, "monitor": 6, "routine": 4}
 
+# "f00447.jpg" is not an address. The same cached lookup the Report page uses,
+# so the two pages cannot name the same frame differently -- and so opening the
+# Map after the Report costs a cache hit rather than a second Overpass fetch.
+# Empty for the photo path, for an unreachable OpenStreetMap, and for any frame
+# on a stretch no street was matched to; each of those just means no line.
+street_names = street_by_frame(street_segments_for_session())
+
 # Add priority-colored circle markers with enriched popups
 for marker in markers:
     priority_key = marker.get("safety_priority", "routine")
@@ -235,6 +244,11 @@ for marker in markers:
         <b>Confidence:</b> {marker["confidence"]:.1%}<br>
         <b>Severity:</b> {severity.upper()} ({marker.get("severity_score", 0):.2f})<br>
         <b>File:</b> {esc(str(marker["filename"]))}<br>
+    """
+    street = street_names.get(marker["filename"])
+    if street:
+        popup_html += f"<b>Street:</b> {esc(street)}<br>"
+    popup_html += f"""
         <b>Area:</b> {marker["area_pixels"]:,} px<br>
     """
     if marker.get("width_pixels", 0) > 0:
