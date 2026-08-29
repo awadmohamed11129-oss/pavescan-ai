@@ -183,6 +183,9 @@ header h1 {
 main { padding: 0 0 200px; }
 
 .sheet { display: flex; flex-direction: column; gap: 0; }
+/* An author `display` beats the browser's own `[hidden]` rule, so without this
+   line every sheet stays on screen and the rater sees the whole road at once. */
+.sheet[hidden] { display: none; }
 .sheet-id {
   padding: 12px 14px 8px;
   font-size: 13px;
@@ -363,7 +366,16 @@ def build_html(sheets: list[dict]) -> str:
 
     ids = json.dumps([s["sheet_id"] for s in sheets])
 
-    return f"""<title>Blind Pavement Rating</title>
+    # The viewport meta is not decoration: without it a phone lays the page out
+    # at 980 CSS px and scales it down, which shrinks the strips below the size
+    # the rubric assumes and the buttons below a thumb. A published Artifact
+    # wraps this file in its own head, so the doctype is a harmless duplicate
+    # there (a DOCTYPE token in body is ignored) -- it is here so the file is
+    # also correct opened straight off disk.
+    return f"""<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Pavement Rating</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">

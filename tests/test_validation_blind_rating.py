@@ -521,6 +521,35 @@ class TestRatingPage:
         index = json.loads(brp.INDEX_PATH.read_text(encoding="utf-8"))
         return brp, brp.build_html(index["sheets"])
 
+    def test_the_page_declares_a_phone_viewport(self):
+        # Without these three lines a phone lays the page out at 980 CSS px and
+        # shrinks it to fit, so the strips arrive too small to rate and the
+        # buttons too small to hit. A desktop browser resized to 390 px does NOT
+        # reproduce that -- it honours the window, which is why the first check
+        # of this page passed while the page was still broken on a phone.
+        _, html = self._page()
+        assert html.startswith("<!doctype html>\n")
+        assert '<meta charset="utf-8">' in html
+        assert (
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            in html
+        )
+
+    def test_hiding_a_sheet_survives_the_pages_own_display_rule(self):
+        # `.sheet { display: flex }` is an author rule and the browser's
+        # `[hidden] { display: none }` is a user-agent rule, so the author one
+        # wins and the hidden attribute does nothing. Served as a plain file the
+        # page then shows all 36 sheets stacked, and the rate buttons apply to
+        # whichever sheet the script thinks is current rather than the one being
+        # looked at -- one rater seeing every stretch at once is not a blind
+        # rating of one stretch. It only looked right inside an Artifact, whose
+        # injected reset carries `[hidden]{display:none!important}`.
+        _, html = self._page()
+        css = html[html.index("<style>") : html.index("</style>")]
+        assert ".sheet[hidden]" in css
+        rule = css[css.index(".sheet[hidden]") :]
+        assert "display: none" in rule[: rule.index("}")]
+
     def test_no_key_only_field_reaches_the_markup(self):
         # sheet_key.json carries the scan, the segment index, the chainage and
         # PaveScan's PCI. Any of those in the page would un-blind the rater, and
