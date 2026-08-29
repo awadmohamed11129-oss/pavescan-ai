@@ -395,7 +395,13 @@ def test_density_is_the_default_and_legacy_is_still_reachable():
 
     legacy_rows = segment_pci(defects, coords, 100.0, method="legacy")
     assert all("method" not in row for row in legacy_rows)
-    assert network_pci(legacy_rows)[0] == 68  # what it showed before the flip
+    # 68 until segments started breaking at clip boundaries, 69 after. The
+    # density row above did not move by a point, and that asymmetry is this
+    # file's whole thesis: legacy scores each bucket on its own, so ANY change
+    # to where the cuts fall changes its answer, while density reads a fixed
+    # sample-unit grid and cannot. Neither number is quotable -- legacy is the
+    # dead scorer, kept only as the demonstration.
+    assert network_pci(legacy_rows)[0] == 69
 
 
 def test_the_segment_length_control_no_longer_moves_the_headline():

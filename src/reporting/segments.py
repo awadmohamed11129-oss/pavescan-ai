@@ -14,6 +14,7 @@ route length alone, which takes that spread to 0.
 
 from __future__ import annotations
 
+import bisect
 import math
 
 from src.mission import haversine
@@ -185,6 +186,97 @@ def span_pci(start_m: float, end_m: float, units: list[dict]) -> float | None:
     return _overlap_mean(start_m, end_m, units)
 
 
+def run_bounds(
+    coords: dict[str, tuple[float, float]], max_gap_m: float = DEFAULT_MAX_GAP_M
+) -> list[tuple[float, float]]:
+    """(start_m, end_m) per contiguous driven run, on the chainage axis.
+
+    ``build_chainage`` credits a recording break as 0 m, which is right -- the
+    alternative manufactures phantom perfect-PCI road across a gap nobody
+    drove. But it also means the axis is a *concatenation*: the next clip's
+    first frame sits exactly where the previous clip's last frame ended, and
+    nothing in the numbers says the two are 10 km apart.
+
+    These bounds are where that seam is, so a caller can avoid reporting one
+    segment that is really two places.
+
+    Runs abut by construction (run k ends where run k+1 begins), so they
+    partition the whole route with no gap and no overlap. Zero-length runs --
+    a single orphan frame between two jumps, which the demo scan has -- are
+    dropped rather than emitted as a degenerate interval.
+    """
+    chainage = build_chainage(coords, max_gap_m)
+    if not chainage:
+        return []
+
+    bounds: list[tuple[float, float]] = []
+    start: float | None = None
+    prev: tuple[float, float] | None = None
+    for file, (lat, lon) in coords.items():
+        if lat is None or lon is None:
+            continue
+        pos = chainage[file]
+        if prev is not None and haversine(prev[0], prev[1], lat, lon) > max_gap_m:
+            bounds.append((start, pos))
+            start = pos
+        elif start is None:
+            start = pos
+        prev = (lat, lon)
+    bounds.append((start, max(chainage.values())))
+    return [(a, b) for a, b in bounds if b > a]
+
+
+def segment_bounds(
+    coords: dict[str, tuple[float, float]],
+    segment_len_m: float,
+    route_len_m: float,
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> list[tuple[float, float]]:
+    """Reporting segments as (start_m, end_m), cut at every clip boundary.
+
+    A segment is a claim about one stretch of road: "this 100 m is Fair". A
+    bucket laid down blind across the whole concatenated axis can straddle a
+    recording break and average two places that are kilometres apart, which is
+    a work order pointing at the wrong street. So the grid restarts at each
+    run, and each run's last segment is whatever remains of it.
+
+    The segments still partition exactly ``[0, route_len_m]``, which is what
+    keeps the length-weighted network average identical to the uncut version --
+    the density scorer's whole point is that where you cut cannot move it.
+    """
+    runs = run_bounds(coords, max_gap_m)
+    if not runs:
+        # A route with no measurable length -- one frame, or every frame at the
+        # same spot. The old arithmetic still emitted one segment here, and the
+        # two methods' agreement on that case depends on it.
+        return [(0.0, route_len_m)]
+
+    # The scorer extends a short route so one frame still images some road;
+    # that extension belongs to the last run.
+    runs[-1] = (runs[-1][0], max(runs[-1][1], route_len_m))
+
+    bounds: list[tuple[float, float]] = []
+    for start, end in runs:
+        n = max(1, math.ceil((end - start) / segment_len_m))
+        for i in range(n):
+            lo = start + i * segment_len_m
+            hi = min(start + (i + 1) * segment_len_m, end)
+            if hi > lo:
+                bounds.append((lo, hi))
+    return bounds
+
+
+def _bucket_of(pos: float, starts: list[float]) -> int:
+    """Index of the segment holding `pos` -- the last one that starts at or below it.
+
+    Clamping at both ends reproduces what the old floor-and-clamp arithmetic
+    did for a defect sitting exactly on the final frame, which would otherwise
+    fall outside every half-open interval and quietly stop being counted.
+    """
+    i = bisect.bisect_right(starts, pos) - 1
+    return max(0, min(i, len(starts) - 1))
+
+
 def segment_pci(
     defects: list[dict],
     coords: dict[str, tuple[float, float]],
@@ -195,12 +287,19 @@ def segment_pci(
     lane_width_m: float = DEFAULT_LANE_WIDTH_M,
     frame_spacing_m: float = DEFAULT_FRAME_SPACING_M,
     extent_scale: float = 1.0,
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
 ) -> list[dict]:
-    """Split the driven route into fixed-length segments and score each one.
+    """Split the driven route into segments and score each one.
 
     defects: deduped scan defects (positioned by best_frame, falling back to
     the nearest frame by lat/lon). coords: ordered {frame_file: (lat, lon)}
     in route order (the session's scan_coords).
+
+    Segments are ``segment_len_m`` long and **restart at every clip boundary**,
+    so each one describes a single continuous stretch of road; a run's last
+    segment is the remainder. Cutting blind across the whole route instead put
+    four of the demo scan's 36 segments across a recording break, one of them
+    averaging two places 10 km apart under a single PCI.
 
     method="legacy" scores each segment directly with compute_pci_score, and so
     inherits its dependence on the segment length: on the reference scan the
@@ -214,17 +313,17 @@ def segment_pci(
     Because the grid depends only on route length, the multiset of unit scores
     is the same whatever the segment length, and the length-weighted network
     mean over a partition of the same interval is therefore identical -- the
-    control cancels algebraically rather than merely coming out close. Segment
-    rows then also carry pci_exact, the unrounded value, so that per-segment
-    rounding cannot reintroduce a point of drift.
+    control cancels algebraically rather than merely coming out close. That is
+    also why cutting at clip boundaries leaves the network PCI where it was.
+    Segment rows then also carry pci_exact, the unrounded value, so that
+    per-segment rounding cannot reintroduce a point of drift.
     """
     if method not in ("legacy", "density"):
         raise ValueError(f"unknown PCI method {method!r}")
-    chainage = build_chainage(coords)
+    chainage = build_chainage(coords, max_gap_m)
     if not chainage:
         return []
     route_len = max(chainage.values())
-    n_segments = max(1, math.ceil(route_len / segment_len_m))
 
     if method == "density":
         # A one-frame route measures zero length, but a frame images a patch of
@@ -233,6 +332,13 @@ def segment_pci(
         # at all" and answers with the legacy network-wide score instead. Give the
         # degenerate case one frame's worth of road so both methods agree.
         route_len = effective_route_len(route_len, frame_spacing_m)
+
+    bounds = segment_bounds(coords, segment_len_m, route_len, max_gap_m)
+    if not bounds:
+        return []
+    starts = [b[0] for b in bounds]
+
+    if method == "density":
         units = score_sample_units(
             defects,
             coords,
@@ -243,13 +349,11 @@ def segment_pci(
         )
         if not units:
             return []
-        counts = [0] * n_segments
+        counts = [0] * len(bounds)
         for pos, _ in _place(defects, chainage, coords):
-            counts[min(int(pos // segment_len_m), n_segments - 1)] += 1
+            counts[_bucket_of(pos, starts)] += 1
         segments = []
-        for i in range(n_segments):
-            start = i * segment_len_m
-            end = min((i + 1) * segment_len_m, route_len)
+        for i, (start, end) in enumerate(bounds):
             exact = _overlap_mean(start, end, units)
             if exact is None:
                 continue  # zero-length trailing sliver; do not credit it 100
@@ -257,7 +361,7 @@ def segment_pci(
             rating, color = rating_for(score, PCI_RATINGS_D6433)
             segments.append(
                 {
-                    "index": i,
+                    "index": len(segments),
                     "start_m": start,
                     "end_m": end,
                     "length_m": max(end - start, 0.0),
@@ -272,34 +376,13 @@ def segment_pci(
             )
         return segments
 
-    buckets: list[list[dict]] = [[] for _ in range(n_segments)]
-    for d in defects:
-        pos = chainage.get(d.get("best_frame"))
-        if pos is None:
-            lat, lon = d.get("lat"), d.get("lon")
-            if lat is None or lon is None:
-                # Unlocatable: it belongs to no segment. Attributing it to one
-                # would corrupt that segment's PCI and the network average.
-                # Count it with unplaceable_defects(), do not invent a spot.
-                continue
-            else:
-                # Search only frames that HAVE a chainage entry. coords may
-                # hold frames with a partial fix (lon=None on OSD-OCR gaps) —
-                # build_chainage skips those, so feeding them to haversine
-                # raises TypeError and takes the whole Report page down.
-                nearest = min(
-                    chainage,
-                    key=lambda f: haversine(lat, lon, coords[f][0], coords[f][1]),
-                )
-                pos = chainage[nearest]
-        idx = min(int(pos // segment_len_m), n_segments - 1)
-        buckets[idx].append(d)
+    buckets: list[list[dict]] = [[] for _ in bounds]
+    for pos, d in _place(defects, chainage, coords):
+        buckets[_bucket_of(pos, starts)].append(d)
 
     segments = []
-    for i, bucket in enumerate(buckets):
-        start = i * segment_len_m
-        end = min((i + 1) * segment_len_m, route_len) if route_len > 0 else 0.0
-        score, rating, color = compute_pci_score(bucket)
+    for i, (start, end) in enumerate(bounds):
+        score, rating, color = compute_pci_score(buckets[i])
         segments.append(
             {
                 "index": i,
@@ -309,7 +392,7 @@ def segment_pci(
                 "pci": score,
                 "rating": rating,
                 "color": color,
-                "n_defects": len(bucket),
+                "n_defects": len(buckets[i]),
             }
         )
     return segments

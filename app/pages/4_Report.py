@@ -150,6 +150,15 @@ else:
 # --- PCI Score preview ---
 st.markdown("---")
 
+# Segments restart at every recording break, so a run's last one is whatever
+# remained of it. Saying "N segments of 100 m" would be wrong for those.
+_segment_caption = (
+    f"{len(segments)} segments, {segment_len_m:.0f} m or the remainder "
+    "where a clip ends"
+    if segments
+    else ""
+)
+
 col_pci, col_stats = st.columns([1, 2])
 
 with col_pci:
@@ -158,9 +167,9 @@ with col_pci:
         pci_rating,
         (
             "Distress density over a fixed sample-unit grid &middot; shown "
-            f"across {len(segments)} segments of {segment_len_m:.0f} m"
+            f"across {_segment_caption}"
             if any(s.get("method") == "density" for s in segments)
-            else f"{len(segments)} segments of {segment_len_m:.0f} m"
+            else _segment_caption
         )
         if segments
         else "Pavement Condition Index",
