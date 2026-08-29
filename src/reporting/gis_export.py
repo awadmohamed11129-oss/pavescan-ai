@@ -37,7 +37,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from src.reporting.segments import build_chainage
+from src.reporting.segments import build_chainage, split_runs
 
 # Order matters: it is the CSV's column order and the GeoPackage's field order,
 # and both are read by people. Identity first, then how bad, then where.
@@ -121,34 +121,65 @@ def segment_features(
     segments: Sequence[Mapping[str, Any]],
     coords: Mapping[str, tuple[float | None, float | None]],
 ) -> list[dict]:
-    """One GeoJSON LineString per segment, drawn along the frames it covers.
+    """One GeoJSON line per segment, drawn along the frames it covers.
 
     Works for both cuts of the route. Street segments and the fixed-length
-    reporting segments share one chainage axis, so a segment's frames are
-    simply the located frames whose chainage falls inside `[start_m, end_m)` --
-    no branch on which kind of segment it is, and the line follows the road
-    that was actually driven rather than a straight chord.
+    reporting segments share one chainage axis, so the line follows the road
+    that was actually driven rather than a straight chord -- with one catch
+    that has to be handled or the chord comes back far worse.
 
-    A segment with fewer than two located frames is skipped: one point is not a
-    line, and a degenerate geometry breaks readers that a missing row does not.
+    That axis is a *concatenation*. `build_chainage` credits a recording break
+    as 0 m, so the next clip's first frame sits at exactly the same metre mark
+    as the previous clip's last, and the two can be kilometres apart. Selecting
+    frames by chainage alone therefore hands a segment a point from the wrong
+    clip: on the demo scan four 100 m rows drew 989, 2837, 7766 and 10385 m,
+    and one 286 m street drew 10570 m straight across the city.
+
+    So frames are collected **by run**, not by chainage equality. A run that
+    merely abuts this segment contributes nothing (abutting is not
+    overlapping); a segment genuinely spanning a seam -- a street the drive
+    returns to in a later clip -- becomes a MultiLineString of the stretches it
+    really covers, with no line drawn between them.
+
+    Within a run the interval is closed at both ends, so neighbouring segments
+    meet at their shared frame and each draws its full claimed length.
+
+    A segment with fewer than two located frames in any run is skipped: one
+    point is not a line, and a degenerate geometry breaks readers that a
+    missing row does not.
     """
     chainage = build_chainage(coords)
-    ordered = list(chainage.items())
+    runs = [
+        placed
+        for frames in split_runs(coords)
+        if (placed := [(f, chainage[f]) for f in frames if f in chainage])
+    ]
 
     features = []
     for i, s in enumerate(segments):
         start, end = float(s["start_m"]), float(s["end_m"])
-        line = [
-            [float(coords[f][1]), float(coords[f][0])]
-            for f, pos in ordered
-            if start <= pos < end
-        ]
-        if len(line) < 2:
+        parts = []
+        for run in runs:
+            if min(end, run[-1][1]) - max(start, run[0][1]) <= 0:
+                continue
+            part = [
+                [float(coords[f][1]), float(coords[f][0])]
+                for f, pos in run
+                if start <= pos <= end
+            ]
+            if len(part) >= 2:
+                parts.append(part)
+        if not parts:
             continue
+        geometry = (
+            {"type": "LineString", "coordinates": parts[0]}
+            if len(parts) == 1
+            else {"type": "MultiLineString", "coordinates": parts}
+        )
         pci_exact = s.get("pci_exact")
         features.append(
             _feature(
-                {"type": "LineString", "coordinates": line},
+                geometry,
                 {
                     "segment_id": int(s.get("index", i)) + 1,
                     "street": s.get("name"),

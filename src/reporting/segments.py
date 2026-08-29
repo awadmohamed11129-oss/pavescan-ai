@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import bisect
 import math
+from collections.abc import Mapping
 
 from src.mission import haversine
 from src.reporting.pci import (
@@ -184,6 +185,49 @@ def span_pci(start_m: float, end_m: float, units: list[dict]) -> float | None:
     the route is cut, which is the property the density method exists for.
     """
     return _overlap_mean(start_m, end_m, units)
+
+
+def split_runs(
+    coords: Mapping[str, tuple[float | None, float | None]],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> list[list[str]]:
+    """Frame files grouped into contiguous driven runs, in route order.
+
+    Splits on the same gap ``build_chainage`` refuses to credit, so everything
+    that reads the chainage axis agrees about where driving stopped and a clip
+    seam began. Frames with an incomplete fix carry no position and belong to
+    no run.
+
+    This is the membership half of what ``run_bounds`` measures, and it lives
+    here rather than in src/mapping/streets.py because three modules need it:
+    the street matcher fetches one graph per run, the GIS export draws one line
+    per run, and the bucketing below breaks its seam ties by run. A frame's run
+    is the only thing that distinguishes the two places sharing a seam's metre
+    mark.
+    """
+    runs: list[list[str]] = []
+    prev: tuple[float, float] | None = None
+    for file, (lat, lon) in coords.items():
+        if lat is None or lon is None:
+            continue
+        if prev is None or haversine(prev[0], prev[1], lat, lon) > max_gap_m:
+            runs.append([file])
+        else:
+            runs[-1].append(file)
+        prev = (lat, lon)
+    return runs
+
+
+def run_of_frame(
+    coords: Mapping[str, tuple[float | None, float | None]],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> dict[str, int]:
+    """`{frame_file: index of the run it belongs to}`, for tie-breaking."""
+    return {
+        file: i
+        for i, frames in enumerate(split_runs(coords, max_gap_m))
+        for file in frames
+    }
 
 
 def run_bounds(

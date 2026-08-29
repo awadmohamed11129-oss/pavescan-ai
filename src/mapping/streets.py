@@ -53,6 +53,7 @@ from src.reporting.segments import (
     defect_chainage,
     score_sample_units,
     span_pci,
+    split_runs,
 )
 
 if TYPE_CHECKING:
@@ -138,31 +139,6 @@ class StreetSegment:
 # --------------------------------------------------------------------------
 # Pure geometry
 # --------------------------------------------------------------------------
-
-
-def split_runs(
-    coords: Mapping[str, tuple[float | None, float | None]],
-    max_gap_m: float = DEFAULT_MAX_GAP_M,
-) -> list[list[str]]:
-    """Frame files grouped into contiguous driven runs, in route order.
-
-    Splits on the same gap `build_chainage` refuses to credit, so the two
-    modules agree about where driving stopped and a clip seam began. Frames
-    with an incomplete fix carry no position and belong to no run.
-    """
-    from src.mission import haversine
-
-    runs: list[list[str]] = []
-    prev: tuple[float, float] | None = None
-    for file, (lat, lon) in coords.items():
-        if lat is None or lon is None:
-            continue
-        if prev is None or haversine(prev[0], prev[1], lat, lon) > max_gap_m:
-            runs.append([file])
-        else:
-            runs[-1].append(file)
-        prev = (lat, lon)
-    return runs
 
 
 def run_bbox(

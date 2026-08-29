@@ -14,9 +14,11 @@ from __future__ import annotations
 import csv
 import io
 import json
+from itertools import pairwise
 
 import pytest
 
+from src.mission import haversine
 from src.reporting.gis_export import (
     build_csv,
     build_geojson,
@@ -24,9 +26,34 @@ from src.reporting.gis_export import (
     defect_features,
     segment_features,
 )
+from src.reporting.segments import build_chainage
 
 # ~5 m apart, heading north, in the part of Scarborough the demo scan drives.
 _COORDS = {f"f{i:05d}.jpg": (43.7500 + i * 0.000045, -79.3000) for i in range(20)}
+
+# Two clips ~2.2 km apart on ONE chainage axis. build_chainage refuses to credit
+# the jump, so the second clip's first frame sits at exactly the same chainage as
+# the first clip's last frame -- which is the tie every `start <= pos < end`
+# lookup in this codebase used to get wrong.
+_SEAM_COORDS = {
+    **{f"a{i:05d}.jpg": (43.7500 + i * 0.000045, -79.3000) for i in range(20)},
+    **{f"b{i:05d}.jpg": (43.7700 + i * 0.000045, -79.3000) for i in range(20)},
+}
+
+
+def _drawn_length_m(feature) -> float:
+    """Metres the feature actually draws on a map, LineString or Multi."""
+    geom = feature["geometry"]
+    parts = (
+        geom["coordinates"]
+        if geom["type"] == "MultiLineString"
+        else [geom["coordinates"]]
+    )
+    return sum(
+        haversine(lat1, lon1, lat2, lon2)
+        for part in parts
+        for (lon1, lat1), (lon2, lat2) in pairwise(part)
+    )
 
 
 def _defect(frame, **over):
@@ -137,12 +164,57 @@ def test_segment_features_are_linestrings_along_the_driven_route():
 
 
 def test_segment_features_split_the_route_between_them():
-    """Each segment draws its own stretch, and no frame is drawn twice."""
-    feats = segment_features([_segment(0.0, 40.0), _segment(40.0, 100.0)], _COORDS)
+    """Each segment draws its own stretch, meeting at the boundary and nowhere else.
 
-    drawn = [len(f["geometry"]["coordinates"]) for f in feats]
+    Counting points and asserting the total is no larger than the route was
+    tautological -- almost any bug satisfies it, including drawing a chord
+    across a clip seam.
+    """
+    chainage = build_chainage(_COORDS)
+    cut = chainage["f00008.jpg"]
+    feats = segment_features([_segment(0.0, cut), _segment(cut, 200.0)], _COORDS)
+
     assert len(feats) == 2
-    assert sum(drawn) <= len(_COORDS)
+    first = {tuple(c) for c in feats[0]["geometry"]["coordinates"]}
+    second = {tuple(c) for c in feats[1]["geometry"]["coordinates"]}
+
+    # They abut, so they share the boundary frame -- and only that one, or a
+    # segment is drawing road that belongs to its neighbour.
+    assert len(first & second) == 1
+    assert len(first | second) == len(_COORDS)
+
+
+def test_a_segment_never_draws_a_chord_across_a_clip_seam():
+    """What is drawn has to be the length the row claims, at every seam.
+
+    The chainage axis is a concatenation: the next clip's first frame sits at
+    the same metre mark as the previous clip's last. Selecting a segment's
+    frames by chainage alone therefore hands the second segment a point 2 km
+    away, and the map draws a straight line across the city that no one drove.
+    On the demo scan that was 100 m rows drawing 989, 2837, 7766 and 10385 m.
+    """
+    chainage = build_chainage(_SEAM_COORDS)
+    seam, end = chainage["a00019.jpg"], chainage["b00019.jpg"]
+
+    feats = segment_features([_segment(0.0, seam), _segment(seam, end)], _SEAM_COORDS)
+
+    assert len(feats) == 2
+    for f in feats:
+        assert _drawn_length_m(f) == pytest.approx(
+            f["properties"]["length_m"], rel=0.05
+        )
+
+
+def test_a_segment_straddling_a_seam_draws_both_stretches_and_no_chord():
+    """A street row that recurs in two clips is two places, not one line."""
+    chainage = build_chainage(_SEAM_COORDS)
+    feat = segment_features([_segment(0.0, chainage["b00019.jpg"])], _SEAM_COORDS)[0]
+
+    assert feat["geometry"]["type"] == "MultiLineString"
+    assert len(feat["geometry"]["coordinates"]) == 2
+    assert _drawn_length_m(feat) == pytest.approx(
+        feat["properties"]["length_m"], rel=0.05
+    )
 
 
 def test_segment_features_carry_the_street_name_when_there_is_one():
