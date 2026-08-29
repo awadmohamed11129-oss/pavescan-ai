@@ -7,8 +7,12 @@ starts failing after a rating exists, the protocol moved after the fact -- which
 is the exact failure the pre-registration is there to prevent.
 """
 
+import functools
+import importlib
 import json
+import pathlib
 import re
+import tempfile
 
 import numpy as np
 import pytest
@@ -718,15 +722,41 @@ class TestResultArtifact:
             assert claim not in body
 
 
+@functools.lru_cache(maxsize=1)
+def _rating_page():
+    """The rendered page, built against the real strips when they are on disk
+    and grey stand-ins when they are not.
+
+    The strips are git-ignored, so on a fresh clone every check below used to
+    skip -- silently, and including the ones that keep the page blind. A page
+    built from placeholder strips exercises identical markup, so there is no
+    reason for these to be conditional on a build product.
+    """
+    brp = importlib.import_module("scripts.build_rating_page")
+    if brp.WEB_DIR.exists() and brp.INDEX_PATH.exists():
+        index = json.loads(brp.INDEX_PATH.read_text(encoding="utf-8"))
+        return brp, brp.build_html(index["sheets"])
+
+    from PIL import Image
+
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="blind-rating-web-"))
+    sheets = []
+    for n in range(1, 4):
+        sheet_id = f"sheet_{n:03d}"
+        strips = []
+        for i in range(1, 4):
+            name = f"{sheet_id}_{i}.jpg"
+            Image.new("RGB", (760, 300), (107, 109, 112)).save(tmp / name, quality=55)
+            strips.append(name)
+        sheets.append({"sheet_id": sheet_id, "strips": strips})
+    return brp, brp.build_html(sheets, web_dir=tmp)
+
+
 class TestRatingPage:
     """The phone page. Its one safety-critical property is that it stays blind."""
 
     def _page(self):
-        brp = pytest.importorskip("scripts.build_rating_page")
-        if not brp.WEB_DIR.exists():
-            pytest.skip("web strips are git-ignored and absent")
-        index = json.loads(brp.INDEX_PATH.read_text(encoding="utf-8"))
-        return brp, brp.build_html(index["sheets"])
+        return _rating_page()
 
     def test_the_page_declares_a_phone_viewport(self):
         # Without these three lines a phone lays the page out at 980 CSS px and

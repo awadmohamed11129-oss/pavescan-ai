@@ -2,9 +2,14 @@
 
 One self-contained HTML file: the pre-registered instructions, the pre-registered
 1-5 scale, the 36 contact sheets, and a copy button that emits the one line
-`scripts/analyze_blind_ratings.py --from-paste` expects. No login, no server, no
-network -- every image is embedded, because a published Artifact cannot reach a
-local file or an outside host.
+`scripts/analyze_blind_ratings.py --from-paste` expects. No login and no server:
+every image is embedded as a data URI, because a published Artifact cannot reach
+a local file or an outside host, and every rating stays in the browser.
+
+The page makes exactly ONE outbound request, for the IBM Plex webfont from
+Google Fonts. It degrades to the declared fallback stack offline, and nothing
+about the rating depends on it -- but "no network" would be false, and a rater
+on a metered phone deserves the true statement.
 
     VIRTUAL_ENV=...\\pavescan-ai\\.venv uv run --no-project python \\
         scripts/build_rating_page.py --out <path>.html
@@ -328,7 +333,12 @@ def data_uri(path: Path) -> str:
     )
 
 
-def build_html(sheets: list[dict]) -> str:
+def build_html(sheets: list[dict], web_dir: Path | None = None) -> str:
+    """Render the page. `web_dir` overrides WEB_DIR so tests can build against
+    stand-in strips -- the real ones are git-ignored and absent on a fresh
+    clone, which used to skip every check on this page including the blinding
+    ones."""
+    web = web_dir or WEB_DIR
     scale_rows = "\n".join(
         f"      <dt>{n}</dt><dd>{text}</dd>" for n, text in sorted(RATING_SCALE.items())
     )
@@ -344,7 +354,7 @@ def build_html(sheets: list[dict]) -> str:
     sections = []
     for i, sheet in enumerate(sheets):
         imgs = "\n".join(
-            f'        <img src="{data_uri(WEB_DIR / name)}" alt="road surface, '
+            f'        <img src="{data_uri(web / name)}" alt="road surface, '
             f'strip {k} of {len(sheet["strips"])}" loading="lazy" decoding="async">'
             for k, name in enumerate(sheet["strips"], start=1)
         )
