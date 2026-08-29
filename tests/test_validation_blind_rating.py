@@ -8,6 +8,7 @@ is the exact failure the pre-registration is there to prevent.
 """
 
 import json
+import re
 
 import numpy as np
 import pytest
@@ -16,6 +17,7 @@ from scripts import analyze_blind_ratings as abr
 from src.validation.blind_rating import (
     ALPHA,
     BOOTSTRAP_BLOCK_SEGMENTS,
+    CANNOT_RATE,
     CROP_BAND_FRACTION,
     DUPLICATE_SCANS,
     FRAMES_PER_SHEET_MAX,
@@ -27,7 +29,9 @@ from src.validation.blind_rating import (
     NULL_RESULT_TEMPLATE,
     PRIMARY_EXCLUDES_MULTI_CLIP,
     PROTOCOL_SEGMENT_LEN_M,
+    RATING_INSTRUCTIONS,
     RATING_SCALE,
+    RUBRIC_VERSION,
     SOURCE_SCAN,
     STATED_LIMITATIONS,
     _block_indices,
@@ -505,3 +509,48 @@ class TestAgainstTheRealCommittedFiles:
         rows = abr.read_ratings(abr.RATINGS_DIR / "ratings_claude.jsonl")
         joined, _ = abr.join(rows, key)
         assert len(abr.primary_set(joined)) >= MIN_RATED_SEGMENTS
+
+
+class TestRatingPage:
+    """The phone page. Its one safety-critical property is that it stays blind."""
+
+    def _page(self):
+        brp = pytest.importorskip("scripts.build_rating_page")
+        if not brp.WEB_DIR.exists():
+            pytest.skip("web strips are git-ignored and absent")
+        index = json.loads(brp.INDEX_PATH.read_text(encoding="utf-8"))
+        return brp, brp.build_html(index["sheets"])
+
+    def test_no_key_only_field_reaches_the_markup(self):
+        # sheet_key.json carries the scan, the segment index, the chainage and
+        # PaveScan's PCI. Any of those in the page would un-blind the rater, and
+        # "View source" is one tap away on a phone.
+        brp, html = self._page()
+        markup = re.sub(r"data:image/jpeg;base64,[A-Za-z0-9+/=]+", "", html).lower()
+        for word in brp.FORBIDDEN_IN_MARKUP:
+            assert word not in markup, word
+
+    def test_the_page_emits_the_string_the_analyser_parses(self):
+        # These two scripts are joined only by a format neither one owns. If the
+        # page's prefix and the parser's expectation drift, a rating session is
+        # lost with no error until someone reads the traceback.
+        _, html = self._page()
+        assert f'var RUBRIC = "{RUBRIC_VERSION}";' in html
+        assert abr.parse_pasted(f"{RUBRIC_VERSION} sheet_001=3")[0]["rating"] == 3
+
+    def test_the_scale_buttons_carry_no_severity_colour(self):
+        # A green 1 and a red 5 would tell the rater which end is bad before
+        # they looked at the road. The rubric deliberately carries no PCI
+        # numbers for the same reason; colouring the buttons would put the
+        # anchor back.
+        _, html = self._page()
+        css = html[html.index("<style>") : html.index("</style>")]
+        rate_rule = css[css.index(".rate {") : css.index('.rate[aria-pressed="true"]')]
+        assert "--ground" in rate_rule
+        for value in list(RATING_SCALE) + [CANNOT_RATE]:
+            assert f'.rate[data-value="{value}"]' not in css
+
+    def test_the_instructions_are_the_pre_registered_ones_not_a_retype(self):
+        _, html = self._page()
+        for sentence in RATING_INSTRUCTIONS.strip().split("\n\n"):
+            assert sentence.strip().split("\n")[0][:40] in html
