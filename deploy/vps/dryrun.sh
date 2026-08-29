@@ -174,13 +174,17 @@ else
     # claimed the SegFormer ONNX was not attached to the release and that the
     # kit would need an scp from the development machine. This check is what
     # disproved that, so it is worth keeping rather than assuming either way.
-    WEIGHT_URLS="$(cd "${REPO_ROOT}" && python -c "
+    # `uv run --no-project python`, not bare `python`: on a default Git Bash
+    # the latter is the Windows Store stub, which exits 49 and makes this
+    # report "could not read the weights manifest" for a reason that has
+    # nothing to do with the weights.
+    WEIGHT_URLS="$(cd "${REPO_ROOT}" && uv run --no-project python -c "
 from scripts.fetch_weights import EXPECTED_WEIGHTS, WEIGHTS_BASE_URL
 for name in EXPECTED_WEIGHTS:
     print(f'{WEIGHTS_BASE_URL}/{name}')
 " 2>/dev/null | tr -d '\r')"
     if [ -z "${WEIGHT_URLS}" ]; then
-        check "could read the weights manifest" "python could not import scripts.fetch_weights" false
+        check "could read the weights manifest" "uv run python could not import scripts.fetch_weights" false
     else
         for url in ${WEIGHT_URLS}; do
             check "release asset $(basename "${url}")" "" \

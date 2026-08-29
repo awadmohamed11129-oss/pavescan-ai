@@ -129,6 +129,24 @@ def test_run_bbox_returns_left_bottom_right_top():
     assert bottom < top
 
 
+def test_the_osm_cache_dir_does_not_depend_on_the_working_directory(
+    monkeypatch, tmp_path
+):
+    """The six committed graphs have to be findable from anywhere.
+
+    `Path("data/osm_cache")` resolved against the caller's cwd. That happened
+    to be the repo root every time it was run locally, and is not on the box:
+    smoke.sh never cd's, so the deploy missed the committed cache entirely and
+    paid ~94 s of Overpass to end up with no streets at all.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    assert streets.DEFAULT_CACHE_DIR.is_absolute()
+    assert list(streets.DEFAULT_CACHE_DIR.glob("*.graphml")), (
+        "the committed demo graphs are not visible through DEFAULT_CACHE_DIR"
+    )
+
+
 def test_bbox_key_is_stable_and_filename_safe():
     bbox = (-79.3, 43.74, -79.29, 43.76)
     key = bbox_key(bbox)

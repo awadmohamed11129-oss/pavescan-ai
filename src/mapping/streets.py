@@ -62,7 +62,12 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-DEFAULT_CACHE_DIR = Path("data/osm_cache")
+# Anchored to the repo, not to the caller's working directory. The six demo
+# graphs are committed, and a cwd-relative default found them only because
+# everything local runs from the repo root. On the VPS the service starts
+# wherever systemd left it: the cache was invisible, Overpass was queried for
+# ~94 s, and the deploy's smoke test reported no streets.
+DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "osm_cache"
 
 # Only drivable public road. Footpaths and driveways would win the nearest-edge
 # search on a residential street and name the segment after a laneway.

@@ -19,6 +19,11 @@ APP_DIR="${APP_DIR:-${APP_HOME}/app}"
 PORT="${PORT:-8501}"
 SAMPLE="${SAMPLE:-${APP_DIR}/data/demo/samples/01_street_pothole.jpg}"
 
+# Run from the checkout. Anything the app resolves against the working
+# directory -- data/, models/ -- would otherwise be looked for wherever this
+# was invoked from, which on the server is root's home.
+cd "${APP_DIR}" || exit 1
+
 if [ $# -ge 1 ]; then
     URL="$1"
 else

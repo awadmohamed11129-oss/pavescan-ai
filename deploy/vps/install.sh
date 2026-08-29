@@ -131,6 +131,13 @@ else
 fi
 mkdir -p "${APP_HOME}"
 
+# The clone below runs as root and the tree is then chowned to ${APP_USER}, so
+# every later root-run `git -C "${APP_DIR}"` -- here on a re-run, and in
+# smoke.sh -- meets a repository it does not own. Git 2.35.2 and newer refuse
+# that outright ("dubious ownership"), which made smoke.sh's checkout check
+# FAIL and killed a second install.sh under `set -e`.
+git config --system --add safe.directory "${APP_DIR}" 2>/dev/null || true
+
 if [ -d "${APP_DIR}/.git" ]; then
     say "Updating the existing checkout to ${REPO_REF}"
     git -C "${APP_DIR}" fetch --depth 1 origin "${REPO_REF}"
