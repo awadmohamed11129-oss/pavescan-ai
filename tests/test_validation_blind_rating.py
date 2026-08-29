@@ -7,9 +7,12 @@ starts failing after a rating exists, the protocol moved after the fact -- which
 is the exact failure the pre-registration is there to prevent.
 """
 
+import json
+
 import numpy as np
 import pytest
 
+from scripts import analyze_blind_ratings as abr
 from src.validation.blind_rating import (
     ALPHA,
     BOOTSTRAP_BLOCK_SEGMENTS,
@@ -314,3 +317,191 @@ class TestFraming:
 
     def test_the_protocol_segment_length_is_the_pinned_one(self):
         assert PROTOCOL_SEGMENT_LEN_M == 100.0
+
+
+# ---------------------------------------------------------------------------
+# The analysis script. These pin the join and the reporting rules, not the
+# arithmetic -- the arithmetic is pinned above, on the pre-registration itself.
+# ---------------------------------------------------------------------------
+
+
+class TestRatingParsing:
+    def test_jsonl_rows_round_trip(self, tmp_path):
+        p = tmp_path / "ratings_x.jsonl"
+        p.write_text(
+            '{"sheet_id":"sheet_001","rating":2,"note":"a"}\n'
+            '{"sheet_id":"sheet_002","rating":"X","note":"b"}\n',
+            encoding="utf-8",
+        )
+        rows = abr.read_ratings(p)
+        assert [r["sheet_id"] for r in rows] == ["sheet_001", "sheet_002"]
+        assert rows[1]["rating"] == abr.CANNOT_RATE
+
+    def test_the_phone_page_string_parses_to_the_same_rows(self):
+        rows = abr.parse_pasted("blind-rating-1.0 sheet_001=2 sheet_002=X sheet_003=5")
+        assert rows == [
+            {"sheet_id": "sheet_001", "rating": 2, "note": ""},
+            {"sheet_id": "sheet_002", "rating": abr.CANNOT_RATE, "note": ""},
+            {"sheet_id": "sheet_003", "rating": 5, "note": ""},
+        ]
+
+    def test_a_string_from_a_different_rubric_version_is_refused(self):
+        # A pasted string is the one input a human can produce by hand. If the
+        # rubric moves, an old paste must not be silently analysed under the new
+        # scale.
+        with pytest.raises(ValueError, match="rubric"):
+            abr.parse_pasted("blind-rating-0.9 sheet_001=2")
+
+    def test_a_rating_outside_the_scale_is_refused_not_clamped(self):
+        with pytest.raises(ValueError, match="sheet_001"):
+            abr.parse_pasted("blind-rating-1.0 sheet_001=7")
+
+
+def _key(*specs):
+    """specs = (segment_index, clips, pci_exact, [pci_int]) -> a sheet_key payload."""
+    sheets = []
+    for i, spec in enumerate(specs, start=1):
+        idx, clips, pci = spec[0], spec[1], spec[2]
+        sheets.append(
+            {
+                "sheet_id": f"sheet_{i:03d}",
+                "scan": "scan_test",
+                "segment_index": idx,
+                "clips": list(clips),
+                "multi_clip": len(clips) > 1,
+                "pci": spec[3] if len(spec) > 3 else round(pci),
+                "pci_exact": pci,
+            }
+        )
+    return {"rubric_version": abr.RUBRIC_VERSION, "sheets": sheets}
+
+
+def _rows(*numbers):
+    return [{"sheet_id": f"sheet_{i:03d}", "rating": 2} for i in numbers]
+
+
+class TestJoin:
+    def test_cannot_rate_rows_are_dropped_and_counted_never_coerced(self):
+        key = _key((0, [0], 90.0), (1, [0], 80.0))
+        rows = [
+            {"sheet_id": "sheet_001", "rating": 2},
+            {"sheet_id": "sheet_002", "rating": abr.CANNOT_RATE},
+        ]
+        joined, n_x = abr.join(rows, key)
+        assert n_x == 1
+        assert [j.sheet_id for j in joined] == ["sheet_001"]
+
+    def test_rows_come_back_in_route_order_not_sheet_id_order(self):
+        # Sheet IDs are shuffled by design, so file order is not route order.
+        # The block bootstrap resamples runs of CONSECUTIVE segments, so feeding
+        # it sheet-ID order would resample unrelated stretches together and
+        # silently undo the block.
+        key = _key((7, [0], 90.0), (2, [0], 80.0), (4, [0], 70.0))
+        joined, _ = abr.join(_rows(1, 2, 3), key)
+        assert [j.segment_index for j in joined] == [2, 4, 7]
+
+    def test_an_unknown_sheet_id_is_an_error_not_a_silent_skip(self):
+        key = _key((0, [0], 90.0))
+        with pytest.raises(KeyError, match="sheet_999"):
+            abr.join([{"sheet_id": "sheet_999", "rating": 2}], key)
+
+    def test_a_missing_rating_is_an_error_not_a_shorter_sample(self):
+        key = _key((0, [0], 90.0), (1, [0], 80.0))
+        with pytest.raises(ValueError, match="sheet_002"):
+            abr.join(_rows(1), key)
+
+    def test_the_exact_pci_is_used_not_the_rounded_display_value(self):
+        key = _key((0, [0], 92.517, 93))
+        joined, _ = abr.join(_rows(1), key)
+        assert joined[0].pci == pytest.approx(92.517)
+        assert joined[0].pci_rounded == 93
+
+    def test_condition_score_flips_the_rater_scale(self):
+        key = _key((0, [0], 90.0))
+        joined, _ = abr.join([{"sheet_id": "sheet_001", "rating": 4}], key)
+        assert joined[0].cond == condition_score(4)
+
+
+class TestPrimaryAndSensitivitySets:
+    def test_primary_drops_clip_straddlers_and_sensitivity_keeps_them(self):
+        key = _key((0, [0], 90.0), (1, [0, 1], 80.0), (2, [1], 70.0))
+        joined, _ = abr.join(_rows(1, 2, 3), key)
+        assert len(abr.sensitivity_set(joined)) == 3
+        assert [j.segment_index for j in abr.primary_set(joined)] == [0, 2]
+
+    def test_the_split_is_the_pre_registered_one(self):
+        # If PRIMARY_EXCLUDES_MULTI_CLIP were ever flipped off, the primary set
+        # would silently become the sensitivity set.
+        assert PRIMARY_EXCLUDES_MULTI_CLIP is True
+
+
+class TestGrouping:
+    def test_scan_grouping_is_the_pre_registered_literal(self):
+        key = _key((0, [0], 90.0), (1, [1], 80.0))
+        joined, _ = abr.join(_rows(1, 2), key)
+        assert abr.group_keys(joined, "scan") == ["scan_test", "scan_test"]
+
+    def test_clip_grouping_separates_the_re_mounts(self):
+        key = _key((0, [0], 90.0), (1, [1], 80.0), (2, [1, 2], 70.0))
+        joined, _ = abr.join(_rows(1, 2, 3), key)
+        assert abr.group_keys(joined, "clip") == ["clip 0", "clip 1", "clip 1"]
+
+    def test_an_unknown_grouping_is_refused(self):
+        with pytest.raises(ValueError, match="grouping"):
+            abr.group_keys([], "ward")
+
+
+class TestAucReporting:
+    def test_too_few_clearly_bad_segments_reports_not_computed_with_the_counts(self):
+        # The real sample has 22 good and 1 bad against a floor of 5. Printing
+        # nothing would read as an omission; printing a number would mean the
+        # split had been moved to manufacture one.
+        line = abr.auc_line([90.0] * 22 + [60.0], [1] * 22 + [4])
+        assert "not computed" in line
+        assert "22 good" in line and "1 bad" in line
+        assert f"floor {MIN_PER_AUC_GROUP}" in line
+
+    def test_a_computable_auc_is_reported_as_a_number(self):
+        pci = [95.0, 94.0, 93.0, 92.0, 91.0, 50.0, 51.0, 52.0, 53.0, 54.0]
+        ratings = [1] * 5 + [5] * 5
+        line = abr.auc_line(pci, ratings)
+        assert "not computed" not in line
+        assert "1.00" in line
+
+
+class TestReportFraming:
+    def test_a_single_rater_reports_inter_rater_as_unavailable(self):
+        # Silence here would read as "we did not need it". Inter-rater agreement
+        # is the ceiling on what any method could score on this footage, so its
+        # absence is a limitation that has to be said out loud.
+        text = abr.inter_rater_section({"claude": []})
+        assert "not available" in text.lower()
+        assert "one rater" in text.lower()
+
+    def test_two_raters_get_a_real_inter_rater_number(self):
+        a = [1, 2, 3, 4, 5, 4, 3, 2]
+        text = abr.inter_rater_section({"a": a, "b": list(a)})
+        assert "+1.00" in text
+
+    def test_the_framing_line_says_rank_agreement_not_accuracy(self):
+        assert "rank agreement" in abr.FRAMING.lower()
+        assert "not pci accuracy" in abr.FRAMING.lower()
+
+
+class TestAgainstTheRealCommittedFiles:
+    """The join must work on the files on the branch, not just on fixtures."""
+
+    def test_every_committed_rating_joins_to_the_key(self):
+        key = json.loads(abr.KEY_PATH.read_text(encoding="utf-8"))
+        rows = abr.read_ratings(abr.RATINGS_DIR / "ratings_claude.jsonl")
+        joined, n_x = abr.join(rows, key)
+        assert len(rows) == len(key["sheets"]) == 36
+        assert n_x == 0
+        assert len(abr.primary_set(joined)) == 31
+        assert len(abr.sensitivity_set(joined)) == 36
+
+    def test_the_primary_set_clears_the_pre_registered_minimum(self):
+        key = json.loads(abr.KEY_PATH.read_text(encoding="utf-8"))
+        rows = abr.read_ratings(abr.RATINGS_DIR / "ratings_claude.jsonl")
+        joined, _ = abr.join(rows, key)
+        assert len(abr.primary_set(joined)) >= MIN_RATED_SEGMENTS
