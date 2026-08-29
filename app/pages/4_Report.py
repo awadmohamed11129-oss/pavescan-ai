@@ -399,6 +399,7 @@ if st.button("Generate PDF Report", type="primary"):
             pci_override=(pci_score, pci_rating, pci_color) if segments else None,
             segments=segments,
             street_segments=[asdict(s) for s in street_segments],
+            route_len_m=route_len_m,
         )
         pdf_bytes = html_to_pdf(html)
 
