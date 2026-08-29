@@ -113,9 +113,15 @@ class TestPower:
     def test_detectable_effect_shrinks_as_the_sample_grows(self):
         assert detectable_rho(100) < detectable_rho(51) < detectable_rho(20)
 
-    def test_the_preregistered_figure_for_this_sample(self):
-        # 51 rated segments is what the three usable scans yield.
-        assert detectable_rho(51) == pytest.approx(0.39, abs=0.01)
+    def test_the_figures_for_the_sample_that_actually_exists(self):
+        # 51 was the count before commit 4a354ff found two of the three scan
+        # directories to be byte-identical copies of clips already inside the
+        # third. The real population is 36 rated sheets, 31 of them single-clip
+        # (PRIMARY). Both floors are above the +0.41 that was measured, which is
+        # the whole reason the result reads as underpowered rather than as a
+        # null -- so a stale 51 here would have quietly overstated the power.
+        assert detectable_rho(31) == pytest.approx(0.50, abs=0.01)
+        assert detectable_rho(36) == pytest.approx(0.46, abs=0.01)
 
     def test_undefined_below_four_observations(self):
         assert np.isnan(detectable_rho(3))
@@ -522,6 +528,32 @@ def _joined(clips_and_pci, ratings):
     ]
     joined, _ = abr.join(rows, key)
     return joined
+
+
+class TestDuplicateRatings:
+    def test_the_same_sheet_rated_twice_is_refused_not_counted_twice(self):
+        # Two pastes concatenated, or a file appended to instead of rewritten,
+        # would silently inflate n and narrow every interval -- and the existing
+        # "every sheet has a rating" check cannot see it, because a duplicate
+        # plus a missing sheet still balances.
+        key = _key((0, [0], 90.0), (1, [0], 80.0))
+        rows = [
+            {"sheet_id": "sheet_001", "rating": 2},
+            {"sheet_id": "sheet_002", "rating": 3},
+            {"sheet_id": "sheet_001", "rating": 4},
+        ]
+        with pytest.raises(ValueError, match="rated more than once"):
+            abr.join(rows, key)
+
+    def test_a_duplicate_marked_X_is_refused_too(self):
+        key = _key((0, [0], 90.0), (1, [0], 80.0))
+        rows = [
+            {"sheet_id": "sheet_001", "rating": 2},
+            {"sheet_id": "sheet_002", "rating": 3},
+            {"sheet_id": "sheet_002", "rating": abr.CANNOT_RATE},
+        ]
+        with pytest.raises(ValueError, match="rated more than once"):
+            abr.join(rows, key)
 
 
 class TestSheetWriteOrder:

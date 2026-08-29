@@ -322,6 +322,15 @@ def join(rows: list[dict], key: dict) -> tuple[list[Joined], int]:
             raise KeyError(
                 f"{sheet_id} is not in the key -- rated against a different sheet set?"
             )
+        if sheet_id in seen:
+            # Two pastes concatenated, or a file appended to rather than
+            # rewritten. Counting the sheet twice would inflate n and narrow
+            # every interval, and the missing-rating check below cannot catch it
+            # because a duplicate plus a missing sheet still balances.
+            raise ValueError(
+                f"{sheet_id} is rated more than once. A sheet counted twice "
+                "inflates n and narrows every interval."
+            )
         seen.add(sheet_id)
         if row["rating"] == CANNOT_RATE:
             n_cannot_rate += 1
