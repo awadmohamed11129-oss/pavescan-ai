@@ -511,6 +511,161 @@ class TestAgainstTheRealCommittedFiles:
         assert len(abr.primary_set(joined)) >= MIN_RATED_SEGMENTS
 
 
+def _joined(clips_and_pci, ratings):
+    """(clip, pci) pairs + ratings -> the Joined rows the analyser works on."""
+    key = _key(
+        *[(i, [c], pci) for i, (c, pci) in enumerate(clips_and_pci)],
+    )
+    rows = [
+        {"sheet_id": f"sheet_{i:03d}", "rating": r}
+        for i, r in enumerate(ratings, start=1)
+    ]
+    joined, _ = abr.join(rows, key)
+    return joined
+
+
+class TestPostHocRobustness:
+    """The caveats carry numbers, so the numbers have to be computed."""
+
+    def test_within_clip_separates_corridor_agreement_from_stretch_agreement(self):
+        # Three clips. Between clips the ordering is perfect -- clip 0 is the
+        # good corridor, clip 2 the bad one -- while INSIDE every clip the PCI
+        # and the rating run in opposite directions. A raw Spearman still reads
+        # positive off the corridor ordering alone; the within-clip statistic is
+        # what shows there is no agreement about stretches, which is exactly the
+        # effective-n caveat.
+        rows = _joined(
+            [
+                (0, 90.0),
+                (0, 92.0),
+                (0, 94.0),
+                (1, 75.0),
+                (1, 77.0),
+                (1, 79.0),
+                (2, 60.0),
+                (2, 62.0),
+                (2, 64.0),
+            ],
+            [1, 2, 3, 2, 3, 4, 3, 4, 5],  # rating 1 = best road
+        )
+        raw, _ = abr.spearman_rho([j.pci for j in rows], [j.cond for j in rows])
+        within, _, n = abr.within_clip_rho(rows)
+        means, _, n_clips = abr.clip_means_rho(rows)
+        assert raw > 0.3  # the corridor ordering alone carries it
+        assert within < 0  # inside a clip the two disagree outright
+        assert n == 9 and n_clips == 3
+        assert means == pytest.approx(1.0)
+
+    def test_a_clip_with_one_segment_cannot_be_centred_and_is_left_out(self):
+        rows = _joined(
+            [(0, 95.0), (0, 90.0), (0, 85.0), (0, 80.0), (1, 70.0)], [1, 2, 3, 4, 5]
+        )
+        _, _, n = abr.within_clip_rho(rows)
+        assert n == 4
+
+    def test_leave_one_clip_out_is_reported_worst_first(self):
+        rows = _joined(
+            [(0, 95.0), (0, 90.0), (1, 80.0), (1, 70.0), (2, 60.0), (2, 50.0)],
+            [1, 2, 2, 3, 4, 5],
+        )
+        loo = abr.leave_one_clip_out(rows)
+        # Worst first: the caveat quotes the most damaging drop, so a reader is
+        # never handed the flattering one by accident.
+        assert [r["rho"] for r in loo] == sorted(r["rho"] for r in loo)
+        assert {r["dropped_clip"] for r in loo} == {0, 1, 2}
+
+    def test_the_sweep_reports_the_preregistered_block_unchanged(self):
+        # The sweep must not become a way to re-choose the block length: the
+        # pre-registered one has to appear in it with the value the verdict used.
+        rows = _joined([(0, 95.0 - 5 * i) for i in range(8)], [1, 1, 2, 2, 3, 3, 4, 5])
+        sweep = abr.block_length_sweep(rows)
+        assert str(BOOTSTRAP_BLOCK_SEGMENTS) in sweep
+        expected = block_bootstrap_ci(
+            [j.pci for j in rows], [j.cond for j in rows], abr.group_keys(rows, "scan")
+        )
+        assert sweep[str(BOOTSTRAP_BLOCK_SEGMENTS)] == pytest.approx(list(expected))
+
+
+class TestResultArtifact:
+    """The one artifact every other surface quotes instead of recomputing."""
+
+    @pytest.fixture(scope="class")
+    @staticmethod
+    def built(tmp_path_factory):
+        # Class-scoped: robustness runs 23 bootstraps of 5000 rounds, and four
+        # tests asking the same question do not need four of them.
+        tmp_path = tmp_path_factory.mktemp("result")
+        rows = _joined(
+            [(c, 95.0 - 4 * i) for i, c in enumerate([0, 0, 0, 1, 1, 1, 2, 2, 2])],
+            [1, 2, 2, 3, 3, 4, 4, 5, 5],
+        )
+        primary = abr.analyse(rows, "PRIMARY (single-clip segments)")
+        sens = abr.analyse(rows, "SENSITIVITY (adds clip-straddlers)")
+        ratings = tmp_path / "ratings_claude.jsonl"
+        ratings.write_text("{}\n", encoding="utf-8")
+        key = tmp_path / "sheet_key.json"
+        key.write_text("{}\n", encoding="utf-8")
+        return primary, abr.build_result(
+            primary,
+            sens,
+            abr.robustness(rows),
+            rater="claude",
+            ratings_path=ratings,
+            key_path=key,
+            inter_rater_text="none",
+        )
+
+    def test_the_json_carries_the_same_numbers_the_run_printed(self, built):
+        # A separate surface that recomputes the result is a separate surface
+        # that can disagree with it. These must come from one run.
+        primary, result = built
+        assert result["primary"]["rho"] == primary["rho"]
+        assert result["primary"]["n"] == primary["n"]
+        assert result["primary"]["ci_95"] == list(primary["cis"]["scan"])
+        assert result["primary"]["permutation_p"] == primary["permutation_p"]
+        assert result["verdict"] == primary["verdict"]
+        json.dumps(result)  # must survive serialisation as-is
+
+    def test_the_quotable_sentence_makes_no_claim_the_data_cannot_carry(self, built):
+        _, result = built
+        sentence = result["quotable_sentence"].lower()
+        for claim in ("validated", "accurate", "proves", "compliant"):
+            assert claim not in sentence
+        assert "not pci accuracy" in sentence
+
+    def test_the_caveats_say_the_blinding_was_self_attested(self, built):
+        _, result = built
+        joined = " ".join(result["caveats"]).lower()
+        assert "self-attested" in joined
+        assert "l2" in joined  # the mtime leak travels with the number
+
+    def test_the_split_is_recorded_as_a_pre_rating_amendment(self, built):
+        # The PRIMARY/SENSITIVITY split was NOT in the 15:43 registration. A
+        # reader who is told otherwise cannot check the one thing that matters.
+        _, result = built
+        amendment = [
+            c for c in result["pre_registration"]["commits"] if c["hash"] == "4a354ff"
+        ]
+        assert amendment and "PRIMARY/SENSITIVITY split" in amendment[0]["what"]
+        assert "15:43" in result["pre_registration"]["note"]
+
+    def test_the_committed_result_is_the_one_the_pipeline_produced(self):
+        # Pins the artifact itself, not a recomputation of it.
+        path = abr.RATINGS_DIR / "result_phase1.json"
+        if not path.exists():
+            pytest.skip("result_phase1.json is written by --json; not built yet")
+        result = json.loads(path.read_text(encoding="utf-8"))
+        assert result["schema"] == "pavescan.blind_rating.result/1"
+        assert result["primary"]["n"] == 31
+        assert result["sensitivity"]["n"] == 36
+        assert result["primary"]["verdict"].startswith("NO AGREEMENT")
+        assert result["rubric_version"] == RUBRIC_VERSION
+        # Everything except the artifact's own list of words it must never use.
+        body = json.dumps({k: v for k, v in result.items() if k != "never_say"}).lower()
+        for claim in ("validated", "validates", "compliant", "accuracy of"):
+            assert claim not in body
+
+
 class TestRatingPage:
     """The phone page. Its one safety-critical property is that it stays blind."""
 

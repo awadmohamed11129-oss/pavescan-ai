@@ -37,7 +37,9 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
+from statistics import fmean
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -46,6 +48,7 @@ from src.validation.blind_rating import (
     ALPHA,
     BOOTSTRAP_BLOCK_SEGMENTS,
     BOOTSTRAP_ROUNDS,
+    BOOTSTRAP_SEED,
     CANNOT_RATE,
     MIN_PER_AUC_GROUP,
     NULL_RESULT_TEMPLATE,
@@ -77,6 +80,145 @@ FRAMING = (
 
 GROUPINGS = ("scan", "clip")
 VERDICT_GROUPING = "scan"  # the pre-registered literal
+
+# --------------------------------------------------------------------------
+# POST-HOC, added after the round-4 review of 2026-08-29.
+#
+# Everything above this line renders the pre-registration. Everything below it
+# was written AFTER the result existed, and is marked as such wherever it is
+# printed or serialised. None of it feeds a statistic, a band or a verdict --
+# it reports how fragile the pre-registered number is, and says out loud what
+# the pre-registration could not know to say. The pre-registration file itself
+# (src/validation/blind_rating.py) is not touched: its commit timestamp is the
+# only thing making the result credible, and editing it after the fact would
+# spend exactly that.
+# --------------------------------------------------------------------------
+
+POST_HOC_PROVENANCE = (
+    "post-hoc round-4 review 2026-08-29; never an input to any pre-registered "
+    "statistic, band or verdict"
+)
+
+SEED_STABILITY_ROUNDS = 20
+BLOCK_SWEEP = (1, 3, 5)
+
+QUOTABLE_TEMPLATE = (
+    "On {n} blind-rated {seg_len:.0f} m segments from one drive, PaveScan's segment "
+    "order had Spearman {rho:+.2f} with a single model-vision rater "
+    "(95% block-bootstrap CI {lo:+.2f} to {hi:+.2f}, permutation p {perm:.2f}); "
+    "this did not meet the pre-registered agreement bar. Rank agreement on the "
+    "same footage, not PCI accuracy."
+)
+
+CAVEAT_TEMPLATES = (
+    (
+        "Effective sample size is closer to {n_clips} than to {n}. One rater, one "
+        "drive, {n_clips} clips: Spearman of the clip means is {clip_means:+.2f} "
+        "while the Spearman within clips, after each clip's own mean is removed, "
+        "is {within_clip:+.2f}. Dropping the single most influential clip ({worst_clip}) "
+        "moves the primary rho to {loo_rho:+.2f} (p {loo_p:.2f}). Most of the "
+        "agreement is between corridors, not between stretches of the same corridor."
+    ),
+    (
+        "Blindness is SELF-ATTESTED, not enforced. The un-blinding key was written "
+        "at {key_mtime} and the ratings file at {ratings_mtime}, in one session, so "
+        "the key sat readable on disk for the ~{blind_gap_min:.0f} minutes the rating "
+        "took. Commit order proves the ratings were committed before the key was "
+        "opened in git; it proves nothing about the rater. The within-clip rho of "
+        "{within_clip:+.2f} and notes that are purely visual make peeking unlikely, "
+        "not impossible."
+    ),
+    (
+        "The sign of the interval's lower bound turns on the pre-registered block "
+        "length, not on the seed: {sweep}. Across {n_seeds} bootstrap seeds at the "
+        "pre-registered block of {block}, the lower bound stays within {seed_lo:+.3f} "
+        "to {seed_hi:+.3f}. Report the sweep with the interval."
+    ),
+    (
+        "The printed null write-up is the pre-registered template and overstates its "
+        "case on this result. Read it with the C2 correction below, never alone."
+    ),
+    (
+        "Sheets for this run were written to disk in route order, so their file "
+        "timestamps recover which stretches are adjacent (limitation L2). The rater's "
+        "notes show cross-sheet recognition of corridors. Fixed for future builds; "
+        "it cannot be undone for this one."
+    ),
+)
+
+NULL_CORRECTION_C2 = (
+    "C2 correction, which must be quoted wherever the null write-up above is "
+    "quoted: its fixed sentence -- 'could not be distinguished from an arbitrary "
+    "ordering by this test' -- was drafted for a clean null and does not fit this "
+    "result, whose permutation control came back significant. The two negative "
+    "controls disagree, and that disagreement is itself the finding: the "
+    "permutation test treats the segments as exchangeable, the block bootstrap "
+    "does not. The bootstrap is the more conservative and it is what the "
+    "pre-registered bands read, so NO AGREEMENT stands -- but 'we measured no "
+    "relationship at this sample size', never 'the ordering was arbitrary'. The "
+    "template ships unedited because editing pre-registered prose after seeing "
+    "the number is what a pre-registration exists to prevent."
+)
+
+FORBIDDEN_CLAIMS = ("validated", "validates", "accuracy of", "compliant")
+
+# The timestamps that make the result credible. Hard-coded because they are
+# history: these commits cannot change, and a downstream reader must be able to
+# check the claim without this repo in front of them.
+PREREG_COMMITS = (
+    {
+        "hash": "3c08684",
+        "iso": "2026-08-28T15:43:43-04:00",
+        "what": "the pre-registration: rubric, statistics, bands, null template",
+    },
+    {
+        "hash": "8df8f45",
+        "iso": "2026-08-28T15:49:07-04:00",
+        "what": "pre-rating amendment: the frame crop pinned into the protocol",
+    },
+    {
+        "hash": "4a354ff",
+        "iso": "2026-08-28T15:59:22-04:00",
+        "what": (
+            "pre-rating amendment: two byte-identical scans dropped (51 -> 36 "
+            "sheets) and the PRIMARY/SENSITIVITY split introduced. The split was "
+            "NOT in the 15:43 registration. It did not flatter the result -- the "
+            "straddlers it moves out of PRIMARY are the extreme-PCI segments, and "
+            "PRIMARY is the weaker of the two numbers."
+        ),
+    },
+    {
+        "hash": "14fa1ee",
+        "iso": "2026-08-28T23:59:12-04:00",
+        "what": "the ratings, committed before the key was opened",
+    },
+)
+
+POST_HOC_LIMITATIONS = [
+    (
+        "L1. The 100 m grid used here ran across a chainage axis that concatenates "
+        "separate recording runs, so 5 buckets spanned a run boundary; they are "
+        "excluded from PRIMARY and reported as SENSITIVITY. The segmentation was "
+        "corrected after this analysis was pre-registered and run (Lane B, c15d9ad), "
+        "giving 38 segments instead of 36. This result is on the original cut and "
+        "has not been recomputed on the corrected one, because that needs new "
+        "contact sheets and fresh ratings from a rater who has not seen the key."
+    ),
+    (
+        "L2. The contact sheets for this run were written to disk in route order, so "
+        "their file timestamps recover which stretches are adjacent -- a channel the "
+        "shuffled sheet IDs were meant to close, and the rater's notes do show "
+        "cross-sheet recognition of corridors. Fixed for future builds "
+        "(scripts/build_contact_sheets.py writes in sheet-ID order); it cannot be "
+        "undone for this run."
+    ),
+    (
+        "L3. The pre-registration says the crop keeps road surface only. On this "
+        "footage the top third to two fifths of a strip is sky and horizon, so the "
+        "rater saw more than the protocol claims. The crop is pre-registered and was "
+        "not changed after the fact; the claim about it is what is wrong."
+    ),
+]
 
 _VALID_RATINGS = set(RATING_SCALE) | {CANNOT_RATE}
 
@@ -294,6 +436,156 @@ def analyse(rows: list[Joined], label: str) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Post-hoc robustness. Computed, never typed: a caveat carrying a number that
+# nothing recomputes is the same failure as a result carrying one.
+# ---------------------------------------------------------------------------
+
+
+def _clips_of(rows: list[Joined]) -> dict[int, list[Joined]]:
+    """Rated segments grouped by their first clip, in route order."""
+    by_clip: dict[int, list[Joined]] = {}
+    for j in rows:
+        by_clip.setdefault(j.clips[0], []).append(j)
+    return by_clip
+
+
+def within_clip_rho(rows: list[Joined]) -> tuple[float, float, int]:
+    """Spearman after each clip's own mean is removed from both sides.
+
+    Adjacent 100 m of one corridor share a surface, a mount and a lighting
+    condition. Agreement that survives removing the clip mean is agreement
+    about stretches; agreement that does not is agreement about corridors, and
+    six corridors is a much smaller experiment than thirty-one stretches.
+    """
+    pci_r: list[float] = []
+    cond_r: list[float] = []
+    for group in _clips_of(rows).values():
+        if len(group) < 2:
+            continue
+        mean_pci = fmean(j.pci for j in group)
+        mean_cond = fmean(j.cond for j in group)
+        pci_r += [j.pci - mean_pci for j in group]
+        cond_r += [j.cond - mean_cond for j in group]
+    if len(pci_r) < 4:
+        return float("nan"), float("nan"), len(pci_r)
+    rho, p = spearman_rho(pci_r, cond_r)
+    return rho, p, len(pci_r)
+
+
+def clip_means_rho(rows: list[Joined]) -> tuple[float, float, int]:
+    """Spearman between clips, one point per clip."""
+    groups = _clips_of(rows)
+    if len(groups) < 3:
+        return float("nan"), float("nan"), len(groups)
+    pci = [fmean(j.pci for j in g) for g in groups.values()]
+    cond = [fmean(j.cond for j in g) for g in groups.values()]
+    rho, p = spearman_rho(pci, cond)
+    return rho, p, len(groups)
+
+
+def leave_one_clip_out(rows: list[Joined]) -> list[dict]:
+    """The primary rho with each clip dropped in turn, worst first."""
+    groups = _clips_of(rows)
+    out = []
+    for clip in sorted(groups):
+        kept = [j for j in rows if j.clips[0] != clip]
+        if len(kept) < 4:
+            continue
+        rho, p = spearman_rho([j.pci for j in kept], [j.cond for j in kept])
+        out.append({"dropped_clip": clip, "n": len(kept), "rho": rho, "p": p})
+    return sorted(out, key=lambda r: r["rho"])
+
+
+def block_length_sweep(rows: list[Joined], grouping: str = VERDICT_GROUPING) -> dict:
+    """The pre-registered CI recomputed at other block lengths.
+
+    The block length is pre-registered and is not being re-chosen here. This
+    reports how much of the interval's sign is the block length's doing.
+    """
+    pci = [j.pci for j in rows]
+    cond = [j.cond for j in rows]
+    keys = group_keys(rows, grouping)
+    return {
+        str(b): list(block_bootstrap_ci(pci, cond, keys, block=b)) for b in BLOCK_SWEEP
+    }
+
+
+def seed_stability(rows: list[Joined], grouping: str = VERDICT_GROUPING) -> dict:
+    """The pre-registered CI over many seeds -- is the seed doing the work?"""
+    pci = [j.pci for j in rows]
+    cond = [j.cond for j in rows]
+    keys = group_keys(rows, grouping)
+    los, his = [], []
+    for k in range(SEED_STABILITY_ROUNDS):
+        lo, hi = block_bootstrap_ci(pci, cond, keys, seed=BOOTSTRAP_SEED + k)
+        los.append(lo)
+        his.append(hi)
+    return {
+        "seeds": SEED_STABILITY_ROUNDS,
+        "block": BOOTSTRAP_BLOCK_SEGMENTS,
+        "lower_bound_range": [min(los), max(los)],
+        "upper_bound_range": [min(his), max(his)],
+        "lower_bound_crosses_zero_every_seed": max(los) < 0,
+    }
+
+
+def robustness(rows: list[Joined]) -> dict:
+    """Every post-hoc sensitivity check, on one set of rated segments."""
+    wc_rho, wc_p, wc_n = within_clip_rho(rows)
+    cm_rho, cm_p, cm_n = clip_means_rho(rows)
+    return {
+        "provenance": POST_HOC_PROVENANCE,
+        "within_clip": {
+            "rho": wc_rho,
+            "p": wc_p,
+            "n": wc_n,
+            "method": "clip mean removed from both sides, then Spearman",
+        },
+        "clip_means": {"rho": cm_rho, "p": cm_p, "n_clips": cm_n},
+        "leave_one_clip_out": leave_one_clip_out(rows),
+        "block_length_sweep": block_length_sweep(rows),
+        "seed_stability": seed_stability(rows),
+    }
+
+
+def format_robustness(rob: dict) -> str:
+    wc, cm = rob["within_clip"], rob["clip_means"]
+    loo = rob["leave_one_clip_out"]
+    sweep = rob["block_length_sweep"]
+    seed = rob["seed_stability"]
+    out = [
+        "--- POST-HOC ROBUSTNESS (round-4 review, NOT pre-registered) ---",
+        (
+            f"  within clips (clip mean removed)  rho {wc['rho']:+.3f}  "
+            f"(p {wc['p']:.4f}, n {wc['n']})"
+        ),
+        (
+            f"  between clips (one point per clip) rho {cm['rho']:+.3f}  "
+            f"(p {cm['p']:.4f}, {cm['n_clips']} clips)"
+        ),
+    ]
+    if loo:
+        worst = loo[0]
+        out.append(
+            f"  drop one clip, worst case: without clip {worst['dropped_clip']} "
+            f"rho {worst['rho']:+.3f} (p {worst['p']:.4f}, n {worst['n']})"
+        )
+        out.append(
+            "    all: "
+            + ", ".join(f"-{r['dropped_clip']}:{r['rho']:+.2f}" for r in loo)
+        )
+    out.append(
+        "  CI by block length: "
+        + ", ".join(f"block {b} {lo:+.3f}..{hi:+.3f}" for b, (lo, hi) in sweep.items())
+    )
+    out.append(
+        f"  lower bound over {seed['seeds']} seeds at block {seed['block']}: "
+        f"{seed['lower_bound_range'][0]:+.3f} to {seed['lower_bound_range'][1]:+.3f}"
+    )
+    return "\n".join(out)
+
+
 def format_set(res: dict) -> str:
     lo, hi = res["cis"][VERDICT_GROUPING]
     out = [
@@ -337,6 +629,158 @@ def is_null(verdict: str) -> bool:
     return verdict.startswith(("NO AGREEMENT", "VOID", "INCONCLUSIVE"))
 
 
+# ---------------------------------------------------------------------------
+# The machine-readable result. One artifact, quoted -- never recomputed -- by
+# the Evidence page, a report, or anything recruiter-facing. A second surface
+# that recalculates this number is a second surface that can disagree with it.
+# ---------------------------------------------------------------------------
+
+
+def _iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
+
+
+def quotable_sentence(primary: dict) -> str:
+    """The one sentence anything outside this repo may quote."""
+    lo, hi = primary["cis"][VERDICT_GROUPING]
+    return QUOTABLE_TEMPLATE.format(
+        n=primary["n"],
+        seg_len=PROTOCOL_SEGMENT_LEN_M,
+        rho=primary["rho"],
+        lo=lo,
+        hi=hi,
+        perm=primary["permutation_p"],
+    )
+
+
+def caveats(primary: dict, rob: dict, key_mtime: float, ratings_mtime: float) -> list:
+    """The caveats, with every number filled in from the run that just ran."""
+    loo = rob["leave_one_clip_out"]
+    worst = (
+        loo[0]
+        if loo
+        else {"dropped_clip": "n/a", "rho": float("nan"), "p": float("nan")}
+    )
+    seed = rob["seed_stability"]
+    sweep = ", ".join(
+        f"block {b} gives {lo:+.2f} to {hi:+.2f}"
+        for b, (lo, hi) in rob["block_length_sweep"].items()
+    )
+    filled = [
+        CAVEAT_TEMPLATES[0].format(
+            n=primary["n"],
+            n_clips=primary["n_clips"],
+            clip_means=rob["clip_means"]["rho"],
+            within_clip=rob["within_clip"]["rho"],
+            worst_clip=worst["dropped_clip"],
+            loo_rho=worst["rho"],
+            loo_p=worst["p"],
+        ),
+        CAVEAT_TEMPLATES[1].format(
+            key_mtime=_iso(key_mtime),
+            ratings_mtime=_iso(ratings_mtime),
+            blind_gap_min=max(ratings_mtime - key_mtime, 0) / 60.0,
+            within_clip=rob["within_clip"]["rho"],
+        ),
+        CAVEAT_TEMPLATES[2].format(
+            sweep=sweep,
+            n_seeds=seed["seeds"],
+            block=seed["block"],
+            seed_lo=seed["lower_bound_range"][0],
+            seed_hi=seed["lower_bound_range"][1],
+        ),
+        CAVEAT_TEMPLATES[3],
+        CAVEAT_TEMPLATES[4],
+    ]
+    return filled
+
+
+def _set_json(res: dict) -> dict:
+    lo, hi = res["cis"][VERDICT_GROUPING]
+    return {
+        "label": res["label"],
+        "n": res["n"],
+        "n_clips": res["n_clips"],
+        "rho": res["rho"],
+        "p": res["p"],
+        "rho_on_rounded_pci": res["rho_rounded_pci"],
+        "ci_95": [lo, hi],
+        "ci_95_grouping": VERDICT_GROUPING,
+        "ci_95_by_grouping": {g: list(v) for g, v in res["cis"].items()},
+        "permutation_p": res["permutation_p"],
+        "permutation_null_ci": list(res["null_ci"]),
+        "auc": res["auc"],
+        "smallest_detectable_rho": res["detectable"],
+        "validity_failures": res["validity_failures"],
+        "verdict": res["verdict"],
+    }
+
+
+def build_result(
+    primary: dict,
+    sensitivity: dict,
+    rob: dict,
+    *,
+    rater: str,
+    ratings_path: Path,
+    key_path: Path,
+    inter_rater_text: str,
+) -> dict:
+    """Everything a downstream surface is allowed to quote, in one object."""
+    key_mtime = key_path.stat().st_mtime
+    ratings_mtime = ratings_path.stat().st_mtime
+    return {
+        "schema": "pavescan.blind_rating.result/1",
+        "generated_by": "scripts/analyze_blind_ratings.py",
+        "phase": "Lane V Phase 1",
+        "rubric_version": RUBRIC_VERSION,
+        "framing": FRAMING,
+        "headline": "quotable_sentence",
+        "quotable_sentence": quotable_sentence(primary),
+        "never_say": list(FORBIDDEN_CLAIMS)
+        + ["agrees with blind ratings", "the sensitivity number on its own"],
+        "verdict": primary["verdict"],
+        "verdict_taken_from": "PRIMARY, scan-grouped CI (the pre-registered literal)",
+        "primary": _set_json(primary),
+        "sensitivity": _set_json(sensitivity),
+        "robustness_post_hoc": rob,
+        "caveats": caveats(primary, rob, key_mtime, ratings_mtime),
+        "caveats_provenance": POST_HOC_PROVENANCE,
+        "null_correction_C2": NULL_CORRECTION_C2,
+        "inter_rater": inter_rater_text,
+        "protocol": {
+            "segment_length_m": PROTOCOL_SEGMENT_LEN_M,
+            "bootstrap_rounds": BOOTSTRAP_ROUNDS,
+            "bootstrap_block_segments": BOOTSTRAP_BLOCK_SEGMENTS,
+            "permutation_rounds": PERMUTATION_ROUNDS,
+            "alpha": ALPHA,
+            "primary_excludes_multi_clip": PRIMARY_EXCLUDES_MULTI_CLIP,
+        },
+        "pre_registration": {
+            "file": "src/validation/blind_rating.py",
+            "commits": PREREG_COMMITS,
+            "note": (
+                "The pre-registration was committed before any contact sheet "
+                "existed and has not been edited since the first rating. The two "
+                "amendments below are both pre-rating, and one of them "
+                "introduced the PRIMARY/SENSITIVITY split -- it was not in the "
+                "original 15:43 registration."
+            ),
+        },
+        "rating": {
+            "rater": rater,
+            "file": ratings_path.as_posix(),
+            "file_mtime": _iso(ratings_mtime),
+            "key_file_mtime": _iso(key_mtime),
+            "blindness": (
+                "self-attested: the key was on disk and readable while the rating "
+                "was produced, in the same session"
+            ),
+        },
+        "limitations": list(STATED_LIMITATIONS) + POST_HOC_LIMITATIONS,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("ratings", nargs="*", type=Path, help="ratings_*.jsonl file(s)")
@@ -344,6 +788,11 @@ def main() -> int:
     ap.add_argument("--from-paste", help="a line copied out of the phone rating page")
     ap.add_argument(
         "--write", type=Path, help="write --from-paste to this JSONL and exit"
+    )
+    ap.add_argument(
+        "--json",
+        type=Path,
+        help="write the machine-readable result here (one rater only)",
     )
     args = ap.parse_args()
 
@@ -380,6 +829,7 @@ def main() -> int:
 
     by_rater: dict[str, list[int]] = {}
     verdicts = []
+    sets: dict[str, dict] = {}
     for path in args.ratings:
         rater = path.stem.replace("ratings_", "")
         rows = read_ratings(path)
@@ -399,9 +849,16 @@ def main() -> int:
             print(format_set(res))
             if label.startswith("PRIMARY"):
                 verdicts.append((rater, res))
+                rob = robustness(rows_set)
+                print()
+                print(format_robustness(rob))
+                sets[rater] = {"primary": res, "robustness": rob, "path": path}
+            else:
+                sets[rater]["sensitivity"] = res
 
     print(f"\n{'=' * 78}")
-    print(inter_rater_section(by_rater))
+    inter = inter_rater_section(by_rater)
+    print(inter)
 
     for rater, res in verdicts:
         if is_null(res["verdict"]):
@@ -428,8 +885,39 @@ def main() -> int:
             )
 
     print(f"\n{'=' * 78}\nLIMITATIONS THAT TRAVEL WITH THIS RESULT\n{'=' * 78}")
-    for i, limitation in enumerate(STATED_LIMITATIONS, start=1):
+    for i, limitation in enumerate(
+        list(STATED_LIMITATIONS) + POST_HOC_LIMITATIONS, start=1
+    ):
         print(f"{i}. {limitation}")
+
+    if args.json:
+        if len(sets) != 1:
+            print(
+                f"\n--json writes the result for ONE rater; {len(sets)} were "
+                "analysed. Run it with the single pre-registered ratings file."
+            )
+            return 1
+        rater, s = next(iter(sets.items()))
+        result = build_result(
+            s["primary"],
+            s["sensitivity"],
+            s["robustness"],
+            rater=rater,
+            ratings_path=s["path"],
+            key_path=args.key,
+            inter_rater_text=inter,
+        )
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(
+            json.dumps(result, indent=2, sort_keys=False) + "\n", encoding="utf-8"
+        )
+        print(f"\n{'=' * 78}\nTHE QUOTABLE SENTENCE (never without the caveats)")
+        print("=" * 78)
+        print(result["quotable_sentence"])
+        for i, c in enumerate(result["caveats"], start=1):
+            print(f"\nCaveat {i}. {c}")
+        print(f"\n{NULL_CORRECTION_C2}")
+        print(f"\nwrote {args.json}")
     return 0
 
 
