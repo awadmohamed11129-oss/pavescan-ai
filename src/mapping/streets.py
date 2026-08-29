@@ -512,10 +512,13 @@ def segments_by_street(
     # between two clips were not driven, and a row that swallowed them claimed
     # a PCI for road nobody looked at.
     clip_of = run_of_frame(coords)
+    clip_start: dict[int, float] = {}
     clip_end: dict[int, float] = {}
     for frame, clip in clip_of.items():
         if frame in chainage:
-            clip_end[clip] = max(clip_end.get(clip, 0.0), chainage[frame])
+            pos = chainage[frame]
+            clip_start[clip] = min(clip_start.get(clip, pos), pos)
+            clip_end[clip] = max(clip_end.get(clip, pos), pos)
 
     starts = [chainage[frames[0].frame] for _, frames in runs]
     clips = [clip_of.get(frames[0].frame) for _, frames in runs]
@@ -523,6 +526,15 @@ def segments_by_street(
     segments: list[StreetSegment] = []
     for i, (name, frames) in enumerate(runs):
         start = starts[i]
+        if i == 0 or clips[i - 1] != clips[i]:
+            # The first row of a clip reaches back to where the clip began, the
+            # mirror of the trailing rule. Without it the frames before a
+            # clip's first match belong to no row at all, and a defect on them
+            # leaves the street table without anything saying so. Rows now
+            # partition every clip end to end, which makes "every placed defect
+            # lands in exactly one row" true by construction rather than true
+            # of the scans we happened to measure.
+            start = clip_start.get(clips[i], start)
         if i + 1 < len(runs) and clips[i + 1] == clips[i]:
             end = starts[i + 1]
         else:

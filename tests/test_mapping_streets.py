@@ -457,6 +457,71 @@ def test_street_pci_is_the_same_scorer_the_report_already_uses(monkeypatch):
     assert by_street == by_chainage
 
 
+def _unmatched_opening(monkeypatch, n=30, n_unmatched=2):
+    """A clip whose first frames matched no street at all."""
+    coords = _line(n)
+    _patch_matcher(monkeypatch, [None] * n_unmatched + ["Main St"] * (n - n_unmatched))
+    return coords
+
+
+def test_defects_before_a_clips_first_matched_street_still_reach_a_row(monkeypatch):
+    """Rows partition each clip end to end, so nothing can fall outside them.
+
+    The trailing rule -- an unmatched stretch is carried by the row before it
+    -- has no counterpart at the start of a clip, where there is no row
+    before. Without one, a defect on those opening frames belongs to no street
+    and quietly leaves the street table.
+    """
+    coords = _unmatched_opening(monkeypatch)
+    frames = list(coords)
+    defects = [
+        {
+            "best_frame": frames[i],
+            "lat": coords[frames[i]][0],
+            "lon": coords[frames[i]][1],
+            "class_name": "Pothole",
+            "severity": "medium",
+            "area_pixels": 9000,
+        }
+        for i in (0, 1, 10)
+    ]
+
+    segs = segments_by_street({"defects": defects, "coords": coords})
+
+    assert sum(s.n_defects for s in segs) == len(defects)
+    assert segs[0].start_m == pytest.approx(0.0)
+
+
+def test_an_unmatched_opening_does_not_move_the_network_average(monkeypatch):
+    """Carrying those metres must not break the equality the module rests on."""
+    coords = _unmatched_opening(monkeypatch)
+    frames = list(coords)
+    defects = [
+        {
+            "best_frame": frames[i],
+            "lat": coords[frames[i]][0],
+            "lon": coords[frames[i]][1],
+            "class_name": "Alligator_Crack",
+            "severity": "high",
+            "area_pixels": 40000,
+        }
+        for i in range(0, 30, 4)
+    ]
+
+    segs = segments_by_street({"defects": defects, "coords": coords})
+    as_dicts = [
+        {
+            "length_m": s.length_m,
+            "pci": s.pci,
+            "pci_exact": s.pci_exact,
+            "method": "density",
+        }
+        for s in segs
+    ]
+
+    assert network_pci(as_dicts)[0] == network_pci(segment_pci(defects, coords))[0]
+
+
 def test_a_defect_on_the_last_frame_of_a_clip_is_counted_by_that_clips_row(
     monkeypatch,
 ):
