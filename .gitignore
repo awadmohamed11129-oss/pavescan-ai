@@ -4,9 +4,22 @@ data/processed/
 data/results/
 data/scans/
 data/ground_truth/
-# OSM street graphs cached per bbox by src/mapping/streets.py;
-# refetchable from Overpass, and the app fails open without them.
-data/osm_cache/
+# OSM street graphs cached per bbox by src/mapping/streets.py. Refetchable
+# from Overpass, and the app fails open without them -- except for the six
+# the bundled demo drives through, which are committed below.
+#
+# The pattern is `data/osm_cache/*`, not `data/osm_cache/`, and that is
+# load-bearing: git cannot re-include a file whose parent DIRECTORY is
+# excluded, so with a trailing slash every negation under it is silently
+# inert. Excluding the contents instead leaves the directory listed.
+data/osm_cache/*
+!data/osm_cache/.gitattributes
+!data/osm_cache/28e14faafa6dcbff.graphml
+!data/osm_cache/947f4f6c3fc4bdc2.graphml
+!data/osm_cache/a0d0bf184353f28a.graphml
+!data/osm_cache/b1dc4edbff3f4302.graphml
+!data/osm_cache/de54500090f81285.graphml
+!data/osm_cache/e3feb078757bb549.graphml
 *.tif
 *.tiff
 

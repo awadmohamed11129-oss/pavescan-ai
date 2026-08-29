@@ -1,0 +1,4 @@
+# osmnx writes these LF-only; core.autocrlf=true would rewrite them on a
+# Windows checkout and the committed bytes would stop matching. Nothing
+# ever diffs a cached road graph by hand, so no text conversion at all.
+*.graphml -text
