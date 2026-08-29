@@ -524,6 +524,26 @@ def _joined(clips_and_pci, ratings):
     return joined
 
 
+class TestSheetWriteOrder:
+    def test_strips_are_written_in_sheet_id_order_not_route_order(self):
+        # File mtimes are metadata the ID shuffle cannot reach: writing in route
+        # order stamps the sheets with timestamps that increase along the road,
+        # and `ls -t` then hands back the adjacency the shuffle exists to hide.
+        bcs = pytest.importorskip("scripts.build_contact_sheets")
+        route_order = [
+            {"segment_index": 0, "sheet_id": "sheet_030"},
+            {"segment_index": 1, "sheet_id": "sheet_004"},
+            {"segment_index": 2, "sheet_id": "sheet_017"},
+        ]
+        written = bcs.write_order(route_order)
+        assert [r["sheet_id"] for r in written] == [
+            "sheet_004",
+            "sheet_017",
+            "sheet_030",
+        ]
+        assert [r["segment_index"] for r in written] != [0, 1, 2]
+
+
 class TestPostHocRobustness:
     """The caveats carry numbers, so the numbers have to be computed."""
 

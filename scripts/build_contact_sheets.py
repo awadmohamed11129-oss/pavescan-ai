@@ -164,6 +164,18 @@ def build_strips(
     return strips
 
 
+def write_order(rows: list[dict]) -> list[dict]:
+    """The order strips are written to disk: sheet ID, never route position.
+
+    A file's modification time is metadata the shuffle cannot reach. Writing in
+    route order stamps the sheets with timestamps that increase along the road,
+    so `ls -t` -- or a phone's file browser sorted by date -- reconstructs which
+    stretches are next to each other, which is exactly what the shuffled IDs are
+    there to prevent. Sheet-ID order is already meaningless by construction.
+    """
+    return sorted(rows, key=lambda r: r["sheet_id"])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
@@ -241,7 +253,12 @@ def main() -> int:
     (OUT_DIR / "sheets").mkdir(parents=True)
     (OUT_DIR / "web").mkdir(parents=True)
 
-    for row in rows:
+    # Write in sheet-ID order, which the shuffle already made meaningless. The
+    # obvious loop -- over `rows`, which are in route order -- gives every strip
+    # a file timestamp that increases along the road, so `ls -t` hands back the
+    # adjacency the shuffled IDs exist to hide.
+    ordered = write_order(rows)
+    for row in ordered:
         strips = build_strips(scan_dir, row["frame_files"], hoods, clip_of)
         n_frames = len(row["frame_files"])
         assert FRAMES_PER_SHEET_MIN <= n_frames <= FRAMES_PER_SHEET_MAX, row
@@ -258,8 +275,6 @@ def main() -> int:
 
     written = sorted(p.name for p in (OUT_DIR / "sheets").glob("*.jpg"))
     assert len(written) == sum(len(r["strips"]) for r in rows)
-
-    ordered = sorted(rows, key=lambda r: r["sheet_id"])
 
     # What the rating step may read: IDs and strip filenames, nothing else.
     (OUT_DIR / "sheets_index.json").write_text(
