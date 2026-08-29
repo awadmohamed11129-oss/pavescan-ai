@@ -1,0 +1,223 @@
+"""GIS export: GeoJSON, CSV and GeoPackage from a finished scan.
+
+A city cannot act on a PDF. These are the files that go into ArcGIS or QGIS,
+so the tests grade the two things a GIS actually cares about -- geometry in
+lon/lat order, and a schema that survives a round trip -- plus the counts,
+because an export that quietly drops defects is worse than no export.
+
+GeoJSON and CSV are built with the standard library. Only the GeoPackage needs
+geopandas, and only inside the function that writes one.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+
+import pytest
+
+from src.reporting.gis_export import (
+    build_csv,
+    build_geojson,
+    build_geopackage,
+    defect_features,
+    segment_features,
+)
+
+# ~5 m apart, heading north, in the part of Scarborough the demo scan drives.
+_COORDS = {f"f{i:05d}.jpg": (43.7500 + i * 0.000045, -79.3000) for i in range(20)}
+
+
+def _defect(frame, **over):
+    d = {
+        "class_name": "Pothole",
+        "confidence": 0.62,
+        "severity": "high",
+        "severity_score": 0.81,
+        "safety_priority": "urgent",
+        "area_pixels": 1200,
+        "width_pixels": 44.0,
+        "n_sightings": 3,
+        "best_frame": frame,
+        "recommended_action": "Fill within 48 hours",
+        "lat": _COORDS[frame][0],
+        "lon": _COORDS[frame][1],
+    }
+    d.update(over)
+    return d
+
+
+def _segment(start_m, end_m, **over):
+    s = {
+        "start_m": start_m,
+        "end_m": end_m,
+        "length_m": end_m - start_m,
+        "pci": 72,
+        "pci_exact": 72.4,
+        "rating": "Satisfactory",
+        "color": "#66BB6A",
+        "n_defects": 2,
+    }
+    s.update(over)
+    return s
+
+
+# --------------------------------------------------------------------------
+# Defect features
+# --------------------------------------------------------------------------
+
+
+def test_defect_features_are_points_in_lon_lat_order():
+    """GeoJSON is x,y -- a lat,lon feature lands in the Indian Ocean."""
+    feats = defect_features([_defect("f00000.jpg")])
+
+    assert len(feats) == 1
+    assert feats[0]["type"] == "Feature"
+    assert feats[0]["geometry"]["type"] == "Point"
+    lon, lat = feats[0]["geometry"]["coordinates"]
+    assert lon == pytest.approx(-79.3000)
+    assert lat == pytest.approx(43.7500)
+
+
+def test_defect_features_carry_the_attributes_a_city_would_filter_on():
+    props = defect_features([_defect("f00003.jpg")])[0]["properties"]
+
+    assert props["class_name"] == "Pothole"
+    assert props["safety_priority"] == "urgent"
+    assert props["severity"] == "high"
+    assert props["n_sightings"] == 3
+    assert props["best_frame"] == "f00003.jpg"
+    assert props["recommended_action"] == "Fill within 48 hours"
+    assert props["confidence"] == pytest.approx(0.62)
+
+
+def test_defect_features_drop_the_ones_that_never_got_a_fix():
+    """A defect with no position has no place in a map layer.
+
+    It is still scored and still in the PDF; the metadata layer records the
+    difference so the two counts are explainable rather than mysterious.
+    """
+    feats = defect_features(
+        [
+            _defect("f00000.jpg"),
+            _defect("f00001.jpg", lat=None, lon=None),
+        ]
+    )
+
+    assert len(feats) == 1
+
+
+def test_defect_features_attach_the_street_the_frame_was_matched_to():
+    feats = defect_features(
+        [_defect("f00002.jpg"), _defect("f00009.jpg")],
+        street_names={"f00002.jpg": "Neilson Road"},
+    )
+
+    assert feats[0]["properties"]["street"] == "Neilson Road"
+    # Unmatched road is not credited to a street, on the map as in the report.
+    assert feats[1]["properties"]["street"] is None
+
+
+# --------------------------------------------------------------------------
+# Segment features
+# --------------------------------------------------------------------------
+
+
+def test_segment_features_are_linestrings_along_the_driven_route():
+    feats = segment_features([_segment(0.0, 50.0)], _COORDS)
+
+    assert len(feats) == 1
+    geom = feats[0]["geometry"]
+    assert geom["type"] == "LineString"
+    assert len(geom["coordinates"]) >= 2
+    lon, lat = geom["coordinates"][0]
+    assert lon == pytest.approx(-79.3000)
+    assert lat == pytest.approx(43.7500, abs=1e-3)
+
+
+def test_segment_features_split_the_route_between_them():
+    """Each segment draws its own stretch, and no frame is drawn twice."""
+    feats = segment_features([_segment(0.0, 40.0), _segment(40.0, 100.0)], _COORDS)
+
+    drawn = [len(f["geometry"]["coordinates"]) for f in feats]
+    assert len(feats) == 2
+    assert sum(drawn) <= len(_COORDS)
+
+
+def test_segment_features_carry_the_street_name_when_there_is_one():
+    feats = segment_features([_segment(0.0, 50.0, name="Neilson Road")], _COORDS)
+
+    assert feats[0]["properties"]["street"] == "Neilson Road"
+    assert feats[0]["properties"]["pci"] == 72
+    assert feats[0]["properties"]["rating"] == "Satisfactory"
+
+
+def test_segment_features_skip_a_stretch_with_no_line_to_draw():
+    """One point is not a line. Emitting a degenerate geometry breaks readers."""
+    feats = segment_features([_segment(5000.0, 5100.0)], _COORDS)
+
+    assert feats == []
+
+
+# --------------------------------------------------------------------------
+# Serialisation
+# --------------------------------------------------------------------------
+
+
+def test_geojson_is_a_valid_feature_collection():
+    feats = defect_features([_defect(f) for f in list(_COORDS)[:5]])
+    doc = json.loads(build_geojson(feats).decode("utf-8"))
+
+    assert doc["type"] == "FeatureCollection"
+    assert len(doc["features"]) == 5
+
+
+def test_csv_has_one_row_per_feature_and_a_lat_lon_column():
+    feats = defect_features([_defect(f) for f in list(_COORDS)[:4]])
+    rows = list(csv.DictReader(io.StringIO(build_csv(feats).decode("utf-8"))))
+
+    assert len(rows) == 4
+    assert rows[0]["latitude"] and rows[0]["longitude"]
+    assert rows[0]["class_name"] == "Pothole"
+    # A spreadsheet is the point: no nested JSON in a cell.
+    assert all("{" not in v for v in rows[0].values())
+
+
+def test_geopackage_carries_all_three_layers_in_epsg_4326(tmp_path):
+    gpd = pytest.importorskip("geopandas")
+
+    defects = defect_features([_defect(f) for f in list(_COORDS)[:6]])
+    segments = segment_features([_segment(0.0, 50.0, name="Neilson Road")], _COORDS)
+    blob = build_geopackage(
+        defects, segments, {"n_scored": 6, "n_excluded": 8, "network_pci": 85}
+    )
+
+    path = tmp_path / "scan.gpkg"
+    path.write_bytes(blob)
+
+    d = gpd.read_file(path, layer="defects")
+    s = gpd.read_file(path, layer="segments")
+    m = gpd.read_file(path, layer="metadata")
+
+    assert len(d) == 6
+    assert d.crs.to_epsg() == 4326
+    assert set(d.geom_type) == {"Point"}
+    assert len(s) == 1
+    assert s.crs.to_epsg() == 4326
+    assert set(s.geom_type) == {"LineString"}
+    assert m.iloc[0]["n_scored"] == 6
+    assert m.iloc[0]["n_excluded"] == 8
+
+
+def test_geopackage_without_segments_still_writes_the_defect_layer(tmp_path):
+    """No street data and no route is the fail-open case, not an error."""
+    gpd = pytest.importorskip("geopandas")
+
+    blob = build_geopackage(
+        defect_features([_defect("f00000.jpg")]), [], {"n_scored": 1, "n_excluded": 0}
+    )
+    path = tmp_path / "scan.gpkg"
+    path.write_bytes(blob)
+
+    assert len(gpd.read_file(path, layer="defects")) == 1
