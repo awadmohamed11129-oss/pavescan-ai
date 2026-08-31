@@ -27,7 +27,8 @@ cd "${APP_DIR}" || exit 1
 if [ $# -ge 1 ]; then
     URL="$1"
 else
-    SERVER_IP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')"
+    # The field after "src", not $7: see the same read in install.sh.
+    SERVER_IP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')"
     URL="https://${SERVER_IP//./-}.sslip.io"
 fi
 

@@ -5,6 +5,11 @@ Documentation=https://github.com/awadmohamed11129-oss/pavescan-ai
 # would otherwise race the interface coming up after a reboot.
 After=network-online.target
 Wants=network-online.target
+# These rate-limit the Restart=always below, and systemd reads them from
+# [Unit]. Left in [Service] they are ignored with only a log warning, so a
+# crash loop restarts every RestartSec forever instead of giving up.
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -20,9 +25,6 @@ ExecStart=/opt/pavescan/app/.venv/bin/streamlit run app/dashboard.py --server.po
 
 Restart=always
 RestartSec=5
-# A crash loop should be visible in the logs, not hammer the box.
-StartLimitIntervalSec=300
-StartLimitBurst=5
 
 # One 2560x1440 inference pass peaks near 1.96 GB on a 4 GB box. MemoryHigh
 # throttles and pushes pages to swap under pressure; MemoryMax is deliberately

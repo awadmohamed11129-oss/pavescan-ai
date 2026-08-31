@@ -52,7 +52,11 @@ fi
 # The public IP is read from the interface rather than an echo service, so the
 # install still works on a box with no outbound path to one. Hetzner assigns
 # the public address directly to the NIC, with no NAT in front of it.
-SERVER_IP="${SERVER_IP:-$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')}"
+# $7 only lands on the address when the route has a gateway
+# ("1.1.1.1 via GW dev eth0 src ADDR"); on a directly attached route the
+# "via GW" pair is absent and $7 is the uid, or nothing at all. Read the
+# field after "src" instead, which is there either way.
+SERVER_IP="${SERVER_IP:-$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')}"
 [ -n "${SERVER_IP}" ] || die "could not determine this server's IPv4 address; set SERVER_IP=..."
 
 # sslip.io resolves 1-2-3-4.sslip.io to 1.2.3.4, so HTTPS works with no domain
@@ -165,6 +169,18 @@ say "Building the virtualenv on Python ${PYTHON_VERSION}"
 # are the cp314 wheels the dev venv uses, so uv fetches a managed 3.14.
 sudo -u "${APP_USER}" env HOME="${APP_HOME}" \
     uv venv --python "${PYTHON_VERSION}" "${APP_DIR}/.venv"
+# CPU torch first, from PyTorch's index -- deploy/vps/requirements-cpu.txt says
+# why. --index-url makes that the primary index so torch and torchvision come
+# from there; --extra-index-url keeps PyPI available for everything those
+# wheels depend on, which that index does not host.
+say "Installing CPU-only torch (the PyPI wheel on Linux is the CUDA build)"
+sudo -u "${APP_USER}" env HOME="${APP_HOME}" \
+    uv pip install --python "${APP_DIR}/.venv/bin/python" \
+        --index-url https://download.pytorch.org/whl/cpu \
+        --extra-index-url https://pypi.org/simple \
+        -r "${APP_DIR}/deploy/vps/requirements-cpu.txt"
+
+say "Installing the rest of the requirements"
 sudo -u "${APP_USER}" env HOME="${APP_HOME}" \
     uv pip install --python "${APP_DIR}/.venv/bin/python" -r "${APP_DIR}/requirements.txt"
 

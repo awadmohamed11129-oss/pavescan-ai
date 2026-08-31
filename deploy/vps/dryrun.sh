@@ -50,7 +50,8 @@ printf '\nPaveScan VPS kit dry run\n  repo: %s\n\n' "${REPO_ROOT}"
 printf 'Kit files\n'
 # --------------------------------------------------------------------------
 
-for f in install.sh pavescan.service Caddyfile smoke.sh dryrun.sh README.md; do
+for f in install.sh pavescan.service Caddyfile smoke.sh dryrun.sh README.md \
+    requirements-cpu.txt; do
     check "deploy/vps/${f}" "" test -f "${KIT_DIR}/${f}"
 done
 
@@ -149,6 +150,16 @@ UNPINNED="$(grep -cE '^[a-zA-Z][a-zA-Z0-9_.-]*[[:space:]]*$' "${REPO_ROOT}/requi
 check "every requirement is pinned" "${UNPINNED:-0} unpinned line(s)" \
     test "${UNPINNED:-0}" -eq 0
 
+# The VPS installs torch from PyTorch's CPU index before it installs
+# requirements.txt, so the two torch pins have to name the same version. If they
+# drift, the second pass reinstalls torch from PyPI and the box silently grows
+# the ~3 GB CUDA build deploy/vps/requirements-cpu.txt exists to avoid.
+TORCH_PYPI="$(grep -oE '^torch==[0-9][^[:space:]]*' "${REPO_ROOT}/requirements.txt" | tr -d "${CR}")"
+TORCH_CPU="$(grep -oE '^torch==[0-9][^[:space:]]*' "${KIT_DIR}/requirements-cpu.txt" | tr -d "${CR}")"
+check "requirements-cpu.txt torch pin matches requirements.txt" \
+    "${TORCH_CPU:-missing} vs ${TORCH_PYPI:-missing}" \
+    test -n "${TORCH_PYPI}" -a "${TORCH_CPU}" = "${TORCH_PYPI}"
+
 if [ "${SKIP_NETWORK}" != "1" ] && command -v uv >/dev/null 2>&1 && [ -n "${PYVER}" ]; then
     check "uv can provide Python ${PYVER}" "" \
         sh -c "uv python list --all-versions 2>/dev/null | grep -q cpython-${PYVER}"
@@ -165,6 +176,8 @@ if [ "${SKIP_NETWORK}" = "1" ]; then
 else
     check "uv installer reachable" "" \
         curl -fsSL --max-time 25 -o /dev/null 'https://astral.sh/uv/install.sh'
+    check "PyTorch CPU index reachable" "" \
+        curl -fsSL --max-time 25 -o /dev/null 'https://download.pytorch.org/whl/cpu/torch/'
     check "Caddy signing key reachable" "" \
         curl -fsSL --max-time 25 -o /dev/null 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key'
     check "Caddy apt repo definition reachable" "" \

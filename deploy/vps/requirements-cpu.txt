@@ -1,0 +1,24 @@
+# Torch for the VPS, taken from PyTorch's own CPU index instead of PyPI.
+#
+# On Linux the PyPI torch wheel is the CUDA build: it drags ~3 GB of nvidia-*
+# wheels behind it for a GPU a CX22 does not have, onto a box with 4 GB of RAM
+# and 40 GB of disk. The +cpu wheels are a fraction of that and pull no nvidia
+# dependencies at all. PaveScan runs inference on CPU either way.
+#
+# requirements.txt is deliberately NOT touched. Streamlit Community Cloud reads
+# that file and resolves it against PyPI, where these are the same versions.
+#
+# install.sh installs THIS file first, against the CPU index, and then
+# requirements.txt against PyPI. Two passes rather than one: half of what torch
+# depends on is mirrored on the PyTorch index too, and resolving both files
+# there at once would fail the moment that mirror lacked an exact pin from
+# requirements.txt. After the first pass `torch==2.11.0` is already satisfied
+# by 2.11.0+cpu -- a specifier with no local version matches any -- so the
+# second pass leaves it alone.
+#
+# torch must equal the torch== pin in requirements.txt; deploy/vps/dryrun.sh
+# fails if the two drift. torchvision is not pinned in requirements.txt (it
+# arrives transitively through ultralytics), so it is pinned here at the
+# version the dev venv resolved against torch 2.11.0.
+torch==2.11.0
+torchvision==0.26.0
