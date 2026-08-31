@@ -540,6 +540,45 @@ def test_an_unmatched_opening_does_not_move_the_network_average(monkeypatch):
     assert network_pci(as_dicts)[0] == network_pci(segment_pci(defects, coords))[0]
 
 
+def test_a_clip_where_nothing_matched_contributes_no_row(monkeypatch):
+    """Which is why the table's caption stops short of "sums to the route".
+
+    Rows partition each clip a street was matched in, end to end. A clip where
+    the matcher returned nothing -- no coverage in OSM, or a fail-open after a
+    dead Overpass -- has no first row to reach back and no last row to reach
+    forward, so its metres are simply absent from the table. Claiming the row
+    lengths add up to the whole driven route would be false exactly then.
+    """
+    coords = _two_clips(n_each=30)
+    # _patch_matcher indexes by position WITHIN a run, and the matcher is
+    # called once per run, so a flat list cannot say "this clip matched
+    # nothing". Keying off latitude can: the second clip is 0.05 deg north.
+    monkeypatch.setattr(streets, "_load_graph", lambda *a, **k: "graph")
+    monkeypatch.setattr(
+        streets,
+        "_match_run",
+        lambda graph, lats, lons, max_snap_m: [
+            EdgeHit(name="Main St", way_ids=(100,), u=0, v=1, dist_m=2.0)
+            if lat < BASE_LAT + 0.01
+            else None
+            for lat in lats
+        ],
+    )
+
+    segs = segments_by_street({"defects": [], "coords": coords})
+
+    chainage = build_chainage(coords)
+    seam = chainage["f00029.jpg"]
+    route_len = effective_route_len(max(chainage.values()), DEFAULT_FRAME_SPACING_M)
+
+    assert [s.name for s in segs] == ["Main St"]
+    assert segs[0].start_m == pytest.approx(0.0)
+    # The row stops at the seam and the second clip's metres are unaccounted
+    # for -- roughly half the route, and the whole point of the caveat.
+    assert segs[0].end_m == pytest.approx(seam)
+    assert sum(s.length_m for s in segs) < route_len
+
+
 def test_a_defect_on_the_last_frame_of_a_clip_is_counted_by_that_clips_row(
     monkeypatch,
 ):

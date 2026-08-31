@@ -284,8 +284,9 @@ if street_segments:
         "recording break, so a row is one street in one place; a street driven in "
         "two clips gets one row per clip. They are scored on the same sample-unit "
         "grid as the segments above, so the network PCI is the same either way the "
-        "route is cut. A short stretch that matched no street is carried by the "
-        "row before it."
+        "route is cut. A stretch that matched no street is carried by the row "
+        "next to it: the row before, or the row after where the stretch opens a "
+        "clip. A clip where no street matched at all contributes no row."
     )
 
 # --- GIS export -----------------------------------------------------------

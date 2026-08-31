@@ -448,9 +448,12 @@ def _build_street_table_html(street_segments: list[dict]) -> str:
         + '<p style="font-size: 9px; color: #555555;">Rows are cut where the '
         "driven route changes street, and again at every recording break, so a "
         "row is one street in one place; a street driven in two clips gets one "
-        "row per clip, each labelled with its own chainage. A short stretch that "
-        "matched no street is carried by the row before it, so the row lengths "
-        "sum to the whole driven route.</p>"
+        "row per clip, each labelled with its own chainage. A stretch that "
+        "matched no street is carried by the row next to it: the row before, or "
+        "the row after where the stretch opens a clip. Rows therefore cover "
+        "each clip a street was matched in, end to end. A clip where nothing "
+        "matched contributes no row, so the row lengths need not sum to the "
+        "whole driven route.</p>"
     )
 
 
