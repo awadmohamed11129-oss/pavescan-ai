@@ -1,0 +1,86 @@
+{
+  "schema": "pavescan.evidence_notes/1",
+  "what_this_is": "The hand-maintained half of the Evidence page: judge benchmarks quoted out of the model cards, and the limitations that are open right now. The measured half is data/validation/evidence.json (written by scripts/pci_sensitivity.py --json) and data/validation/blind_rating/result_phase1.json (written by scripts/analyze_blind_ratings.py --json). This file carries no number that is not a literal quote from the file named beside it, and tests/test_evidence_page.py fails if any quote drifts from its source.",
+  "judges": [
+    {
+      "name": "Manhole and utility-cover judge",
+      "status": "SHIPPED",
+      "one_line": "A small CNN keeps covers out of the pavement score. It catches most of them, never at the cost of hiding real damage.",
+      "claims": [
+        {
+          "claim": "Operating threshold",
+          "quote": "The operating threshold is 0.80.",
+          "source": "docs/model-cards/manhole-judge.md"
+        },
+        {
+          "claim": "Recall on the frozen benchmark",
+          "quote": "On the frozen full-scan benchmark, the shipped judge flagged 8 of 14 verified cover sightings.",
+          "source": "docs/model-cards/manhole-judge.md"
+        },
+        {
+          "claim": "False positives on real damage",
+          "quote": "It flagged zero among the 598 detections then treated as non-covers. The worst real-damage score was 0.731.",
+          "source": "docs/model-cards/manhole-judge.md"
+        },
+        {
+          "claim": "8 of 14 is a ceiling, not an untried gap",
+          "quote": "The 8/14 result is a measured ceiling for the shipped data and crop, not an untried tuning gap.",
+          "source": "docs/model-cards/manhole-judge.md"
+        },
+        {
+          "claim": "What a miss costs",
+          "quote": "A missed cover can still count in PCI unless another sighting of the same physical object is flagged and merged.",
+          "source": "docs/model-cards/manhole-judge.md"
+        }
+      ]
+    },
+    {
+      "name": "Pothole judge",
+      "status": "MEASURED AND NOT SHIPPED",
+      "one_line": "Three candidates were trained and every one of them failed its pre-registered ship rule, so no weights were released. The code path ships empty on purpose.",
+      "claims": [
+        {
+          "claim": "Status",
+          "quote": "This card documents a measured negative result. The code path ships; the weights do not.",
+          "source": "docs/model-cards/pothole-judge.md"
+        },
+        {
+          "claim": "What that means on screen",
+          "quote": "Every Pothole-class detection therefore reports as suspected, never confirmed.",
+          "source": "docs/model-cards/pothole-judge.md"
+        },
+        {
+          "claim": "Why it failed",
+          "quote": "The zero-false-positive frontier is 0.000 recall on all three seeds.",
+          "source": "docs/model-cards/pothole-judge.md"
+        },
+        {
+          "claim": "There was no safe operating point",
+          "quote": "There is no operating point that is both safe and useful.",
+          "source": "docs/model-cards/pothole-judge.md"
+        },
+        {
+          "claim": "It is a domain gap, not a training bug",
+          "quote": "In its own domain the judge is a reasonable classifier -- 0.757 to 0.795 recall on held-out RDD2022 potholes at 3.0 to 5.5% false-confirm. It collapses on the deployment domain.",
+          "source": "docs/model-cards/pothole-judge.md"
+        },
+        {
+          "claim": "The binding blocker",
+          "quote": "No labelled dashcam pothole exists anywhere in this repository, so dashcam-domain recall cannot be measured at all. This is the binding blocker for the whole track -- it is a data problem, not a modelling one.",
+          "source": "docs/model-cards/pothole-judge.md"
+        }
+      ]
+    }
+  ],
+  "open_limitations": [
+    {
+      "id": "SU1",
+      "title": "Sample units may straddle clip joins",
+      "text": "The fixed grid the density score is measured on is laid along a chainage axis that runs several recording clips end to end, so a sample unit can span the join between two clips and count road that was never driven continuously. The 100 m reporting segments were corrected for this; the roughly 64 m sample units underneath them were not. Fixing it will move the reported network PCI, which is why it is being done as one deliberate change rather than quietly.",
+      "status": "OPEN",
+      "pending_phase": "B-Phase 5",
+      "when_fixed": "Re-run scripts/pci_sensitivity.py --json data/validation/evidence.json, then set status to CLOSED here. No prose on the Evidence page needs editing.",
+      "recorded_in": "goals/active/2026-08-29-round4-PLAN.md, Lane B B-Phase 5"
+    }
+  ]
+}
