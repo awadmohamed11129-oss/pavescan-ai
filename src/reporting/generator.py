@@ -992,9 +992,7 @@ def generate_report_html(
     </table>
     {segment_table_html}
 </div>
-
 {asset_summary_html}
-
 <div class="section">
     <h2>Safety Priority Summary</h2>
     {priority_summary_html}
