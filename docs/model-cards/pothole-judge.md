@@ -8,7 +8,7 @@ This card documents a measured negative result. The code path ships; the weights
 
 ## Purpose
 
-`classify_safety_priority` Rule 1 sends every Pothole-class detection to CRITICAL with no gate on confidence, severity or size. On the bundled demo scan that produces 18 CRITICALs and none of the 18 is a pothole, so the recruiter-facing Report prints "Emergency repair: pothole poses immediate danger to all road users" eighteen times. The judge was intended to earn that sentence back by confirming which Pothole detections are actually potholes. (Source: `src/detection/model.py:546-553`; `August 23 pothole false-positive audit`, dated 2026-08-23.)
+Before tiering shipped, `classify_safety_priority` Rule 1 sent every Pothole-class detection to CRITICAL with no gate on confidence, severity or size; on the bundled demo scan, that produced 18 CRITICALs and printed "Emergency repair: pothole poses immediate danger to all road users" eighteen times even though none was a pothole. Current Rule 1 sends only `pothole_confirmed is True` to CRITICAL; an unconfirmed detection is URGENT as "Suspected pothole — field-verify within 48 h", and nothing sets `pothole_confirmed` while no judge ships. The judge was intended to earn the emergency sentence back by confirming which Pothole detections are actually potholes. (Source: `src/detection/model.py:556-575`; `August 23 pothole false-positive audit`, dated 2026-08-23.)
 
 ## Architecture and crop contract
 
