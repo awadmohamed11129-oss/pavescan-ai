@@ -12,7 +12,7 @@ _Live demo runs on Streamlit Community Cloud's free tier. Recruiters: one-time G
 app: open it, see 377 scored defects on the map, read the PCI report. Nothing to install, nothing
 to wait for.
 
-A unified civil engineering platform that ingests pavement imagery (phone, dashcam, or drone), runs an ensemble of YOLO11 models for crack and pothole detection, scores severity via a multi-factor system informed by ASTM D6433, and produces interactive maps and engineering-grade PDF reports.
+A unified civil engineering platform that ingests pavement imagery from phones or dashcams, runs an ensemble of YOLO11 models for crack and pothole detection, scores severity via a multi-factor system informed by ASTM D6433, and produces interactive maps and engineering-grade PDF reports.
 
 ---
 
@@ -55,7 +55,7 @@ flowchart TD
    - **TTA** (test-time augmentation) for harder cases
    - **WBF** (Weighted Box Fusion) for ensemble fusion: averages overlapping cross-model boxes weighted by confidence rather than dropping the loser
    - Inference resolution slider (640 / 960 / 1280 / 1600)
-3. **Map:** Folium interactive map with priority-sized markers, severity heatmap, multi-style basemaps. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
+3. **Map:** Folium interactive map with priority-sized markers, a confidence-weighted defect heatmap, and multi-style basemaps. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
 4. **Report:** xhtml2pdf PDF with safety assessment, network PCI from distress density plus a per-segment table, defect inventory, maintenance plan grouped by urgency, methodology section. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
 5. **Scans:** upload dashcam `.TS` clips and a detached background worker pulls GPS from the dashcam's own telemetry, OCRs the burned-in on-screen display for longitude, samples a frame every 5 m, runs detection headless, and merges repeat sightings of one defect into a single record. Crash-resumable and it survives a browser refresh. A finished 3.5 km Toronto drive ships with the app.
 6. **Flight planning module** _(archived at `app/_archive/_5_Mission.py`; logic in `src/mission/`)_: built during the original drone-hardware iteration. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot. It sat in `app/pages/` until 2026-08-23 on the mistaken assumption that an underscore prefix hides a page from Streamlit's navigation — it does not, and the page had been showing in the sidebar the whole time.
@@ -185,7 +185,7 @@ pavescan-ai/
 │   ├── smoke_test_safety.py      # End-to-end pipeline regression test
 │   ├── smoke_test_report.py      # PDF generation regression test
 │   └── smoke_test_clustering.py  # Cluster-grouping regression test
-├── tests/                        # 25 files, 208 tests
+├── tests/                        # 32 files, 346 tests
 ├── models/                       # .pt/.onnx (gitignored) + metrics_v*.json (committed)
 ├── data/
 │   ├── demo/                     # Bundled photos + the precomputed 385-defect scan
@@ -286,22 +286,14 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 - **Width estimation is in pixels, not millimeters.** A 25-pixel-wide crack scored at one mounting height vs another is the same defect at very different real-world widths. The current severity score is calibrated for phone-from-windshield or dashcam mounting height (~1.5 m, wide-angle FoV); deploy at radically different capture geometries and severity will drift. Roadmap: add a manual reference-length calibration UI (click two endpoints on a known-length object once per session, mm/px persists in session state).
 - **No ground-truth validation yet.** A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, 377 scored as damage once utility covers are excluded, network PCI 85 'Good'. What is still missing is the part that would make it *verified* — a manual PCI walk-through of the same route to score against. Until that exists, treat the PCI as a repeatable machine measurement, not a validated one.
 - **Custom drone build shelved.** The original roadmap included a custom F450 build for aerial capture; the project pivoted to dashcam and phone capture, which is cheaper, faster to iterate, and matches the cost-of-survey problem better than dedicated drone time per kilometre. The flight-planning module is preserved in `src/mission/` as a record of the pivot.
-- **Module 2 (site mapping & surveying) is planned, not built.** OpenDroneMap orthomosaic viewer, click-to-measure tools, before/after comparison, and survey-PDF generation are tracked as the next major chunk of work.
+- **Historical site-mapping scope is not built or on the current roadmap.** The current product scope is pavement inspection from phone and dashcam imagery.
 - **Distress extent is estimated from detection geometry, and that assumption moves the score.** This is the honest successor to a worse problem. The previous scorer made network PCI depend on a *display* control: the same drive read 89 at 25 m segments and 37 at 300 m, a 52-point swing from a dropdown. Density scoring removed that — the demo drive now reads 85 at every length from 25 m to 500 m, spread 0. What remains is a real modelling assumption rather than an artefact: extent per detection is inferred from bounding geometry, not measured in the field. Halving it reads **90 'Good'**, doubling it reads **78 'Satisfactory'** — measured on the demo drive via `segment_pci(..., extent_scale=)`. A rating change across that band is the honest uncertainty on the headline number, and it is the gap a field calibration would close.
 
 ---
 
-## Module 2 roadmap (planned)
+## Historical scope
 
-A second platform module for **site mapping and surveying** is on the roadmap. It is the natural complement to Module 1's pavement inspection:
-
-1. Upload overlapping aerial or drive-by survey photos
-2. Process into orthomosaics via **OpenDroneMap** (we use it the way we use YOLOv8: train and integrate, don't reinvent)
-3. Display georeferenced orthomosaic on the map
-4. Measurement tools: distance, area, elevation profiles
-5. Before/after comparison of surveys from different dates (construction progress monitoring)
-6. Survey PDF reports
-7. **The killer integration:** capture grid (aerial or drive-by) → orthomosaic → run Module 1 detection ON the orthomosaic → full-road crack map with PCI overlaid on georeferenced coordinates
+An earlier roadmap proposed a second site-mapping and surveying module. It was never built and is not part of the current roadmap; the archived flight-planning code remains only as a record of the project's pivot to phone and dashcam pavement inspection.
 
 ---
 
@@ -312,8 +304,7 @@ A second platform module for **site mapping and surveying** is on the roadmap. I
 - **Folium** + **streamlit-folium** for maps
 - **xhtml2pdf** for PDF reports
 - **Plotly** for charts
-- **Streamlit Community Cloud** for hosting + auto-redeploy
-- **OpenDroneMap** / **WebODM** (Module 2, planned)
+- **Streamlit Community Cloud** for hosting. A Git push does not redeploy the running app; picking up a new commit requires an explicit console reboot.
 
 ---
 
