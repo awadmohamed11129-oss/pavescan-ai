@@ -4,15 +4,15 @@
 
 No `models/pothole_judge.pt` exists in this repository. `judge_status()` returns `"absent"`, the Detection page renders its toggle disabled, and nothing ever sets `pothole_confirmed`. Every Pothole-class detection therefore reports as suspected, never confirmed. (Source: `src/detection/pothole_filter.py:97-104`; `app/pages/2_Detection.py:69-76`.)
 
-This card documents a measured negative result. The code path ships; the weights do not. Three trained candidates failed the pre-registered ship rule on every clause, and the failure is large, not marginal. (Source: `C:\Garage\civil-drone\goals\active\2026-08-24-LB-pothole-judge-LEDGER.md`, dated 2026-08-24.)
+This card documents a measured negative result. The code path ships; the weights do not. Three trained candidates failed the pre-registered ship rule on every clause, and the failure is large, not marginal. (Source: `August 24 pothole-judge evaluation record`, dated 2026-08-24.)
 
 ## Purpose
 
-`classify_safety_priority` Rule 1 sends every Pothole-class detection to CRITICAL with no gate on confidence, severity or size. On the bundled demo scan that produces 18 CRITICALs and none of the 18 is a pothole, so the recruiter-facing Report prints "Emergency repair: pothole poses immediate danger to all road users" eighteen times. The judge was intended to earn that sentence back by confirming which Pothole detections are actually potholes. (Source: `src/detection/model.py:546-553`; `C:\Garage\civil-drone\goals\active\2026-08-23-T6-perf-deploy-LEDGER.md:101-135`, dated 2026-08-23.)
+`classify_safety_priority` Rule 1 sends every Pothole-class detection to CRITICAL with no gate on confidence, severity or size. On the bundled demo scan that produces 18 CRITICALs and none of the 18 is a pothole, so the recruiter-facing Report prints "Emergency repair: pothole poses immediate danger to all road users" eighteen times. The judge was intended to earn that sentence back by confirming which Pothole detections are actually potholes. (Source: `src/detection/model.py:546-553`; `August 23 pothole false-positive audit`, dated 2026-08-23.)
 
 ## Architecture and crop contract
 
-`JudgeNet` -- three convolution stages, adaptive average pooling, binary head -- shared with the shadow and manhole judges. Input is a padded square 64x64 BGR crop cut by `shadow_filter.crop_for_judge`, the same function used at training and inference so the two cannot drift. Weights save as a `state_dict`, never TorchScript. (Source: `src/detection/judge_net.py:28-79`; `src/detection/pothole_filter.py:74-78`.)
+`JudgeNet` -- three convolution stages, adaptive average pooling, binary head -- is shared with the shadow and manhole judges. Input is a padded square 64x64 BGR crop cut by `shadow_filter.crop_for_judge`, the same function used at training and inference so the two cannot drift. No pothole artifact ships. The rejected experiment candidates were saved as `state_dict` checkpoints, not TorchScript archives. (Source: `src/detection/judge_net.py:28-79`; `src/detection/pothole_filter.py:74-78`; `scripts/train_pothole_judge.py:210-217`.)
 
 The network ends in `AdaptiveAvgPool2d(1)` and so accepts either crop shape, which means a crop/weights mismatch fails silently with plausible scores. `POTHOLE_JUDGE_CROP` records which crop the installed weights expect and must always move with the weights file. (Source: `src/detection/pothole_filter.py:74-78`; `tests/test_pothole_filter.py:207-212`.)
 
@@ -20,7 +20,7 @@ The network ends in `AdaptiveAvgPool2d(1)` and so accepts either crop shape, whi
 
 `shadow_filter` and `manhole_filter` flag a detection and multiply its confidence by 0.5, so a wrong flag hides real damage. This module never deletes a detection, never touches `confidence`, and only ever reads Pothole/D40 detections. Its silence costs nothing, because an unconfirmed pothole still reports as "suspected pothole -- field-verify". Confirming is the only power it has, so confirming is the only thing it can get wrong. (Source: `src/detection/pothole_filter.py:180-206`; `src/detection/manhole_filter.py:328-358`.)
 
-There is no heuristic fallback and no elongation pre-gate, both deliberate. T6 measured the two obvious hand-built gates as non-separating: the potholes then believed real scored confidence 0.220 and 0.248 with box aspect 1.44 and 2.67, inside the false-positive band on both axes (0.064-0.295, aspect 1.48-3.59). A sliver gate like the manhole judge's would reject exactly what this module exists to confirm. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-T6-perf-deploy-LEDGER.md:112-123`, dated 2026-08-23; `tests/test_pothole_filter.py:149-157`.)
+There is no heuristic fallback and no elongation pre-gate, both deliberate. T6 measured the two obvious hand-built gates as non-separating: the potholes then believed real scored confidence 0.220 and 0.248 with box aspect 1.44 and 2.67, inside the false-positive band on both axes (0.064-0.295, aspect 1.48-3.59). A sliver gate like the manhole judge's would reject exactly what this module exists to confirm. (Source: `August 23 pothole false-positive audit`, dated 2026-08-23; `tests/test_pothole_filter.py:149-157`.)
 
 ## Training data
 

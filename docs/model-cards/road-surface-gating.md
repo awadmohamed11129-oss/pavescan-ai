@@ -20,13 +20,13 @@ The hood mask is auto-calibrated from each clip using persistent horizontal edge
 
 ## Evaluation
 
-The final phone-image acceptance test kept every legitimate detection on 113 of 113 images. This is a zero-loss gating test. It is not an IoU or semantic-segmentation accuracy metric. (Source: `C:\Garage\civil-drone\goals\archive\road-gating\2026-08-17-road-gating-LEDGER.md:150-173,197-199`, dated 2026-08-17.)
+The final phone-image acceptance test kept every legitimate detection on 113 of 113 images. This is a zero-loss gating test. It is not an IoU or semantic-segmentation accuracy metric. (Source: `August 17 road-gating evaluation record`, dated 2026-08-17.)
 
-On the reference dashcam work, the chosen SegFormer-b2 model covered 23% to 56% of tested driving frames and 5.4% on the parked-at-building case, which correctly failed open under the then-current full-frame rule. The shipped rule was later expressed as 10% of non-hood area. (Source: `C:\Garage\civil-drone\goals\archive\road-gating\2026-08-17-road-gating-LEDGER.md:126-142,150-160`, dated 2026-08-17; `src/detection/road_gating.py:24-31`.)
+On the reference dashcam work, the chosen SegFormer-b2 model covered 23% to 56% of tested driving frames and 5.4% on the parked-at-building case, which correctly failed open under the then-current full-frame rule. The shipped rule was later expressed as 10% of non-hood area. (Source: `August 17 road-gating evaluation record`, dated 2026-08-17; `src/detection/road_gating.py:24-31`.)
 
 ## Known limits
 
-- Close-up pavement images can be hallucinated as fragmented road. Before the sky guard, nine detections were removed across eight of 113 evaluation images. Audit found eight real-crack detections across seven close-up images. The remaining `img_street_pothole` removal was correct because its box was beyond the road. The guard now fails open on this close-up domain. (Source: `src/detection/road_gating.py:49-56`; `C:\Garage\civil-drone\goals\archive\road-gating\2026-08-17-road-gating-LEDGER.md:149-161`, dated 2026-08-17.)
-- The base model is Cityscapes-derived. Snow, rain, and night coverage are not comprehensively validated. (Source: `C:\Garage\civil-drone\HANDOFF-dashcam.md:89-91`, dated 2026-08-16.)
-- The road model can classify the hood and windshield reflection as road. Auto-calibration is therefore required, and one recorded clip retained a small unmasked hood notch. (Source: `C:\Garage\civil-drone\goals\archive\road-gating\2026-08-17-road-gating-LEDGER.md:78-92,135-142`, dated 2026-08-17.)
+- Close-up pavement images can be hallucinated as fragmented road. Before the sky guard, nine detections were removed across eight of 113 evaluation images. Audit found eight real-crack detections across seven close-up images. The remaining `img_street_pothole` removal was correct because its box was beyond the road. The guard now fails open on this close-up domain. (Source: `src/detection/road_gating.py:49-56`; `August 17 road-gating evaluation record`, dated 2026-08-17.)
+- The base model is Cityscapes-derived. Snow, rain, and night coverage are not comprehensively validated. (Source: `August 2026 dashcam evidence record`, dated 2026-08-16.)
+- The road model can classify the hood and windshield reflection as road. Auto-calibration is therefore required, and one recorded clip retained a small unmasked hood notch. (Source: `August 17 road-gating evaluation record`, dated 2026-08-17.)
 - Fail-open behavior protects real damage from deletion, but it also restores off-road false positives when the gate cannot establish a trustworthy scene. (Source: `src/detection/road_gating.py:7-14`.)
