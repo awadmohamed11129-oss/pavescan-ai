@@ -59,11 +59,15 @@ done
 # "bad interpreter: /usr/bin/env bash^M". Cheaper to catch here than on the box.
 # deploy/vps/.gitattributes pins these to LF so a Windows checkout cannot
 # reintroduce them; this check is what would notice if that pin were lost.
+# Counting CR bytes rather than grepping for one: grep on a Windows dev box
+# opens the file in text mode and strips CRLF before the pattern is applied, so
+# `grep -q $'\r'` PASSES on a CRLF file -- on the one platform that introduces
+# them, which made this check inert exactly where it was needed.
 # shellcheck disable=SC2329  # invoked indirectly, as an argument to check()
 has_unix_endings() {
-    ! grep -q "${CR}" "$1"
+    [ "$(tr -cd "${CR}" < "$1" | wc -c)" -eq 0 ]
 }
-for f in install.sh smoke.sh dryrun.sh; do
+for f in install.sh smoke.sh dryrun.sh pavescan.service Caddyfile requirements-cpu.txt; do
     check "deploy/vps/${f} has Unix line endings" "" \
         has_unix_endings "${KIT_DIR}/${f}"
 done
