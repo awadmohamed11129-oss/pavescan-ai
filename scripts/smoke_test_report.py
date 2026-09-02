@@ -51,24 +51,30 @@ def main() -> int:
             print(f"[FAIL] Could not read {img_path.name}")
             return 1
         result = run_ensemble_inference(
-            models, image, confidence=0.15, use_sahi=False, augment=False,
+            models,
+            image,
+            confidence=0.15,
+            use_sahi=False,
+            augment=False,
             model_paths=model_paths,
         )
         detection_results.append({"filename": img_path.name, "result": result})
         # Fake GPS (Toronto-ish) so the report has location data
-        geo_results.append({
-            "filename": img_path.name,
-            "result": result,
-            "lat": 43.6605 + 0.0001 * len(geo_results),
-            "lon": -79.3955 + 0.0001 * len(geo_results),
-        })
+        geo_results.append(
+            {
+                "filename": img_path.name,
+                "result": result,
+                "lat": 43.6605 + 0.0001 * len(geo_results),
+                "lon": -79.3955 + 0.0001 * len(geo_results),
+            }
+        )
         print(f"     {img_path.name}: {len(result['detections'])} detections")
 
     project_info = {
         "project_name": "Smoke Test — King St E Section",
         "inspector_name": "PaveScan AI Smoke Test",
         "notes": "Automated smoke test of safety-priority report generation. "
-                 "Verifies HTML rendering and PDF conversion of all new sections.",
+        "Verifies HTML rendering and PDF conversion of all new sections.",
     }
 
     # 2. Generate HTML.
@@ -110,11 +116,15 @@ def main() -> int:
 
     # PDF magic bytes start with "%PDF"
     if not pdf_bytes.startswith(b"%PDF"):
-        print(f"[FAIL] Output does not start with PDF magic bytes. Starts with: {pdf_bytes[:10]!r}")
+        print(
+            f"[FAIL] Output does not start with PDF magic bytes. Starts with: {pdf_bytes[:10]!r}"
+        )
         return 1
 
     if len(pdf_bytes) < 5_000:
-        print(f"[WARN] PDF suspiciously small: {len(pdf_bytes):,} bytes (probably missing content)")
+        print(
+            f"[WARN] PDF suspiciously small: {len(pdf_bytes):,} bytes (probably missing content)"
+        )
 
     # 4. Write PDF to disk for visual inspection.
     out_dir = PROJECT_ROOT / "reports"

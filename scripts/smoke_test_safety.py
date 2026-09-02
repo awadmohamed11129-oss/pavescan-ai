@@ -50,7 +50,9 @@ def main() -> int:
     for cls, sev, score, area, cluster in cases:
         try:
             pkey, action = classify_safety_priority(cls, sev, score, area, cluster)
-            print(f"     {cls:25s} sev={sev:6s} score={score:.2f} -> {pkey:8s} | {action[:50]}")
+            print(
+                f"     {cls:25s} sev={sev:6s} score={score:.2f} -> {pkey:8s} | {action[:50]}"
+            )
         except Exception:
             print(f"[FAIL] classify_safety_priority crashed for {cls}:")
             traceback.print_exc()
@@ -60,6 +62,7 @@ def main() -> int:
     print("\n--- Test 2: estimate_crack_width_pixels ---")
     import cv2
     import numpy as np
+
     try:
         w_none = estimate_crack_width_pixels(None)
         print(f"     mask=None -> {w_none}")
@@ -146,7 +149,9 @@ def main() -> int:
             # Sanity-check value ranges
             score = det.get("severity_score", -1)
             if not (0.0 <= score <= 1.0):
-                field_failures.append((img_path.name, i, f"severity_score out of range: {score}"))
+                field_failures.append(
+                    (img_path.name, i, f"severity_score out of range: {score}")
+                )
 
     if field_failures:
         print("\n[FAIL] Detection field issues:")
@@ -165,7 +170,11 @@ def main() -> int:
     for img_path in samples:
         image = cv2.imread(str(img_path))
         result = run_ensemble_inference(
-            models, image, confidence=0.15, use_sahi=False, augment=False,
+            models,
+            image,
+            confidence=0.15,
+            use_sahi=False,
+            augment=False,
             model_paths=model_paths,
         )
         flat_dets.extend(result.get("detections", []))
@@ -177,7 +186,12 @@ def main() -> int:
         traceback.print_exc()
         return 1
 
-    expected_summary_keys = {"by_priority", "by_class", "by_severity", "total_detections"}
+    expected_summary_keys = {
+        "by_priority",
+        "by_class",
+        "by_severity",
+        "total_detections",
+    }
     missing_keys = expected_summary_keys - set(summary.keys())
     if missing_keys:
         print(f"[FAIL] Summary missing keys: {missing_keys}")

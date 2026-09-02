@@ -1,0 +1,14 @@
+[tool.ruff]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint.per-file-ignores]
+# Forbidden live lanes: preserve their current behavior while keeping the gate usable.
+"app/_archive/_5_Mission.py" = ["SIM102"]
+"src/mapping/__init__.py" = ["F401"]
+"src/mapping/geo.py" = ["BLE001", "S110"]
+# Diagnostics and smoke tests intentionally catch dependency/runtime failures broadly.
+"scripts/diagnose_v1_recall.py" = ["BLE001", "DTZ005", "DTZ006"]
+"scripts/smoke_test_report.py" = ["BLE001"]
+"scripts/smoke_test_safety.py" = ["BLE001"]
+# Dashcam filenames encode local wall time without a timezone or UTC offset.
+"src/video/scan_store.py" = ["DTZ007"]

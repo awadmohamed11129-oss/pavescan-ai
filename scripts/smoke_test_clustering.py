@@ -30,8 +30,16 @@ from src.detection.model import (
 )
 
 
-def _det(bbox, cls="crack", conf=0.5, severity="medium", priority="monitor",
-         models=("crack_seg",), mask=None, area=None):
+def _det(
+    bbox,
+    cls="crack",
+    conf=0.5,
+    severity="medium",
+    priority="monitor",
+    models=("crack_seg",),
+    mask=None,
+    area=None,
+):
     return {
         "class_name": cls,
         "confidence": conf,
@@ -64,8 +72,8 @@ def test_two_overlapping_become_one_cluster():
 def test_close_centroids_become_one_cluster():
     # Non-overlapping but centroids within 50 px
     dets = [
-        _det((0, 0, 20, 20)),       # centroid (10, 10)
-        _det((30, 30, 50, 50)),     # centroid (40, 40), distance ~42 -> merge
+        _det((0, 0, 20, 20)),  # centroid (10, 10)
+        _det((30, 30, 50, 50)),  # centroid (40, 40), distance ~42 -> merge
     ]
     clusters = cluster_detections(dets, centroid_distance_px=50)
     assert len(clusters) == 1, f"expected 1 cluster, got {len(clusters)}"
@@ -75,7 +83,7 @@ def test_close_centroids_become_one_cluster():
 def test_far_apart_two_clusters():
     dets = [
         _det((0, 0, 20, 20)),
-        _det((500, 500, 520, 520)),   # very far away
+        _det((500, 500, 520, 520)),  # very far away
     ]
     clusters = cluster_detections(dets, centroid_distance_px=50)
     assert len(clusters) == 2, f"expected 2 clusters, got {len(clusters)}"
@@ -87,7 +95,7 @@ def test_cluster_id_deterministic_topleft_order():
     # in reverse order; cluster_id should still be assigned by position.
     dets = [
         _det((400, 400, 420, 420)),  # bottom-right
-        _det((10, 10, 30, 30)),      # top-left
+        _det((10, 10, 30, 30)),  # top-left
     ]
     clusters = cluster_detections(dets, centroid_distance_px=10)
     assert clusters[0]["bbox_union"][0] == 10, "top-left cluster should be id 0"
@@ -160,7 +168,7 @@ def test_real_ensemble_image():
         return
 
     try:
-        models, paths = load_ensemble_models(version="auto")
+        models, _paths = load_ensemble_models(version="auto")
     except FileNotFoundError as e:
         print(f"[SKIP] ensemble models missing: {e}")
         return
@@ -169,12 +177,16 @@ def test_real_ensemble_image():
     detections = result["detections"]
     clusters = cluster_detections(detections)
 
-    print(f"[OK] real image '{sample.name}': "
-          f"{len(detections)} detections -> {len(clusters)} clusters")
+    print(
+        f"[OK] real image '{sample.name}': "
+        f"{len(detections)} detections -> {len(clusters)} clusters"
+    )
     if clusters:
         c = clusters[0]
-        print(f"     cluster 0: {c['detection_count']} signals, "
-              f"models={c['models_agreeing']}, suggested={c['suggested_priority']}")
+        print(
+            f"     cluster 0: {c['detection_count']} signals, "
+            f"models={c['models_agreeing']}, suggested={c['suggested_priority']}"
+        )
 
 
 if __name__ == "__main__":
