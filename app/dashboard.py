@@ -71,12 +71,19 @@ st.markdown("##### A real Toronto drive, already scored")
 
 col1, col2, col3, col4 = st.columns(4)
 with col1:
-    st.metric("Route surveyed", "3.5 km")
+    st.metric("Route scored", "3.6 km")
     # 6, not 7: manifest.json marks exactly one clip contiguous_with_prev,
-    # so the seven clips join into six stretches. No time-of-day claim goes
-    # here -- clip filename timestamps are the camera's internal clock
-    # (src/video/gps.py:40), hours off local and not recoverable.
-    st.caption("7 dashcam clips · 6 stretches over 3.5 km")
+    # so the seven clips join into six stretches. One of those six is a single
+    # frame that measures no length, which is why the scored route is five.
+    # No time-of-day claim goes here -- clip filename timestamps are the
+    # camera's internal clock (src/video/gps.py:40), hours off local and not
+    # recoverable.
+    #
+    # 3.6 km, not 3.5: 3,571 m is the length the sample units and the reporting
+    # segments actually tile. The ingest manifest's odometer reads 3,489 m over
+    # the same drive; B-Phase 5 measured why and picked this one. See
+    # goals/active/2026-08-28-lane-b-LEDGER.md, B-Phase 5.
+    st.caption("7 dashcam clips · 6 stretches · 3,571 m scored")
 with col2:
     st.metric("Frames analysed", "693")
     st.caption("GPS-sampled every 5 m")
@@ -94,6 +101,10 @@ with col4:
     # score no longer moves: 85 at 25, 50, 100, 150, 200, 300 and 500 m.
     # Reproduce: segment_pci(exclude_manhole_suspects(defects), coords, L) then
     # network_pci(...) over data/demo/demo_scan/results.json.
+    #
+    # 85 survived B-Phase 5 tiling the sample-unit grid per driven run (56 units
+    # became 55, four of which had straddled a clip seam). It was not held
+    # there: the length-weighted exact value moved 84.8510 -> 84.9234.
     st.metric("Network PCI", "85")
     st.caption("Good · distress density over a fixed sample-unit grid")
 

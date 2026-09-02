@@ -105,8 +105,24 @@ with st.sidebar:
     )
 
 # --- Map tile providers ---
+#
+# Dark was folium's "CartoDB dark_matter" until 2026-09-01. CARTO now requires
+# an API key for that basemap and serves the unkeyed request as a normal 200
+# with "API KEY REQUIRED · carto.com/basemaps/apikey" stamped diagonally across
+# every tile -- so the default map, which is the first thing a visitor sees
+# after opening the demo drive, came up watermarked. Verified by fetching one
+# tile directly (z15/9168/11942 over the demo route) as well as on the rendered
+# page.
+#
+# Esri's World_Dark_Gray_Base needs no key, renders clean at the same tile, and
+# is the same service family the Satellite option already depends on, so this
+# adds no new provider. Anything keyed does not belong in this dict: there is
+# no error to catch, the tile just arrives with an advert on it.
 TILE_OPTIONS = {
-    "Dark": {"tiles": "CartoDB dark_matter"},
+    "Dark": {
+        "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        "attr": "Esri",
+    },
     "Street": {"tiles": "OpenStreetMap"},
     "Satellite": {
         "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -292,7 +308,7 @@ if show_heatmap and markers:
 
 # Frame the actual data. zoom_start alone is a fixed ~3 km window, so a scan
 # spanning several clips opens with its markers off-screen entirely (the bundled
-# 3.5 km demo covers a ~12 x 7 km bounding box — 0 of 385 markers were visible).
+# 3.6 km demo covers a ~12 x 7 km bounding box — 0 of 385 markers were visible).
 # A single marker has no extent to fit, so it keeps the zoom_start view.
 if len(markers) > 1:
     lats = [mk["lat"] for mk in markers]

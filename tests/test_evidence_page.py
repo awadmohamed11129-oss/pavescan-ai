@@ -135,14 +135,28 @@ class TestJudgeQuotesAreLiteral:
 
 
 class TestOpenLimitations:
-    def test_the_sample_unit_note_is_present_and_closeable_in_one_field(self):
+    def test_the_sample_unit_note_is_closed_and_says_what_the_fix_moved(self):
         items = evidence.notes()["open_limitations"]
         su1 = next(i for i in items if i["id"] == "SU1")
-        assert su1["status"] == "OPEN"
+        assert su1["status"] == "CLOSED"
         assert su1["pending_phase"] == "B-Phase 5"
-        # The page prints title/status/text/pending_phase and no judgement of
-        # its own, so flipping status closes it without touching any prose.
         assert "sample unit" in su1["text"].lower()
+
+    def test_a_closed_limitation_carries_the_numbers_it_closed_on(self):
+        """A status flip on its own would leave the prose describing a live bug.
+
+        The page quotes this text verbatim under its own heading, so a CLOSED
+        item has to read as a fixed one and say what the fix cost or did not.
+        """
+        su1 = next(i for i in evidence.notes()["open_limitations"] if i["id"] == "SU1")
+        assert "55 units" in su1["text"]
+        assert "84.9234" in su1["text"]
+        assert su1["when_fixed"].startswith("Done ")
+
+    def test_every_limitation_carries_the_fields_the_page_prints(self):
+        for item in evidence.notes()["open_limitations"]:
+            for field in ("title", "status", "text", "pending_phase", "recorded_in"):
+                assert item.get(field), (item.get("id"), field)
 
 
 class TestNothingIsRecomputedAtRenderTime:

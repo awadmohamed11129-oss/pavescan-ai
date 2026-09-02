@@ -483,3 +483,146 @@ def test_a_one_frame_scan_still_gets_one_segment():
 
     assert len(segment_pci([], coords, 100.0)) == 1
     assert len(segment_pci([], coords, 100.0, method="legacy")) == 1
+
+
+# --------------------------------------------------------------------------
+# The sample-unit grid breaks at clip boundaries too
+# --------------------------------------------------------------------------
+#
+# B-Phase 4 stopped the 100 m REPORTING segments straddling a seam, but the
+# ~64 m sample units the density score is actually measured on were still laid
+# blind across the whole concatenated axis. On the demo scan four of the 56
+# units spanned a recording break, averaging distress over two places that are
+# kilometres apart -- the same defect the segments were fixed for, one layer
+# down, and the one the Evidence page carries as open limitation SU1.
+
+
+def test_no_sample_unit_straddles_a_clip_boundary():
+    from src.reporting.segments import run_bounds, score_sample_units
+
+    coords = _two_clips()
+    seam = run_bounds(coords)[0][1]
+
+    units = score_sample_units([], coords)
+
+    straddling = [u for u in units if u["start_m"] < seam < u["end_m"]]
+    assert not straddling, straddling
+
+
+def test_the_sample_unit_grid_restarts_at_every_run():
+    """Each run is tiled in its own right, so a unit boundary sits on the seam.
+
+    The runs are deliberately unequal. With two 40-frame clips the seam falls at
+    exactly half the route, which an even division of the whole axis lands on by
+    luck; at 40 and 27 frames nothing but a restart puts a boundary there.
+    """
+    from src.reporting.segments import run_bounds, score_sample_units
+
+    coords = _two_clips(n_each=40)
+    coords = {k: v for k, v in coords.items() if not (k[0] == "b" and k > "b026")}
+    runs = run_bounds(coords)
+
+    assert len(runs) == 2
+    assert runs[0][1] - runs[0][0] != pytest.approx(runs[1][1] - runs[1][0])
+
+    units = score_sample_units([], coords)
+
+    for start, end in runs:
+        assert any(u["start_m"] == pytest.approx(start) for u in units)
+        assert any(u["end_m"] == pytest.approx(end) for u in units)
+    # Still a partition: the units tile the runs end to end with no overlap.
+    assert sum(u["length_m"] for u in units) == pytest.approx(
+        sum(e - s for s, e in runs)
+    )
+
+
+def test_a_defect_on_the_last_frame_of_a_clip_scores_in_that_clips_unit():
+    """The seam tie again, at the sample-unit layer this time."""
+    from src.reporting.segments import run_bounds, score_sample_units
+
+    coords = _two_clips()
+    seam = run_bounds(coords)[0][1]
+
+    units = score_sample_units([_defect("a039.jpg")], coords)
+
+    holder = next(u for u in units if u["n_defects"])
+    assert holder["end_m"] == pytest.approx(seam)
+
+
+def test_the_sample_unit_grid_honours_a_non_default_max_gap():
+    """segment_pci's max_gap_m has to reach the grid, not just the segments.
+
+    score_sample_units called build_chainage with the module default while
+    segment_pci cut its segments at the caller's gap, so at any non-default gap
+    the two disagreed about where the runs were and the segments were scored
+    against a grid laid on a different axis.
+    """
+    from src.reporting.segments import score_sample_units
+
+    coords = _two_clips()
+
+    # A gap wide enough to swallow the jump: the two clips become one run.
+    wide = score_sample_units([], coords, max_gap_m=1.0e6)
+    narrow = score_sample_units([], coords)
+
+    assert len(wide) != len(narrow)
+    assert sum(u["length_m"] for u in wide) > sum(u["length_m"] for u in narrow)
+
+
+def test_a_defect_does_not_snap_across_a_seam_to_a_nearer_frame():
+    """A frame with no fix must not borrow a position from another run.
+
+    Two runs can pass through the same place -- a drive that doubles back, or two
+    clips covering one street. When the defect's own frame carries no fix and its
+    stored position sits on the other run's side of the road, the nearest frame
+    by straight-line distance is in the wrong run, and the defect is credited
+    kilometres away on the chainage axis. Its positioned neighbours in frame
+    order name the run it really belongs to.
+    """
+    from src.reporting.segments import defect_chainage, run_bounds
+
+    # Run b re-drives run a's street, one lane over (~16 m east).
+    coords = {f"a{i:03d}.jpg": (43.75 + i * _STEP_LAT, -79.30) for i in range(40)}
+    for i in range(40):
+        if i == 20:
+            # b020 lost its fix -- OSD-OCR gap. It carries no position, so it
+            # belongs to no run by coordinates; only its neighbours place it.
+            coords["b020.jpg"] = (None, None)
+        else:
+            coords[f"b{i:03d}.jpg"] = (43.75 + i * _STEP_LAT, -79.30 + 0.0002)
+
+    seam = run_bounds(coords)[0][1]
+    # The defect's stored position landed on run a's side of the street.
+    stray = _defect("b020.jpg", lat=43.75 + 20 * _STEP_LAT, lon=-79.30)
+
+    placed = defect_chainage([stray], coords)
+
+    assert placed, "the defect should still be placed, just in the right run"
+    pos, frame, _ = placed[0]
+    assert frame.startswith("b"), f"snapped into run a on frame {frame}"
+    assert pos >= seam, f"credited {pos:.1f} m, before the seam at {seam:.1f} m"
+
+
+def test_a_frame_with_no_fix_at_a_seam_keeps_the_open_snap():
+    """Where the neighbours disagree there is no run to confine the snap to.
+
+    The frame sits between the last frame of one run and the first of the next,
+    so nothing in the recording order says which side it is on. Constraining it
+    to a guess would be worse than the open snap, which at least uses the only
+    real evidence there is -- the coordinates.
+    """
+    from src.reporting.segments import defect_chainage
+
+    coords = {f"a{i:03d}.jpg": (43.75 + i * _STEP_LAT, -79.30) for i in range(20)}
+    coords["seam.jpg"] = (None, None)
+    coords.update(
+        {f"b{i:03d}.jpg": (43.75 + 0.05 + i * _STEP_LAT, -79.30) for i in range(20)}
+    )
+
+    # Sitting on run b's road: the open snap is free to find it there.
+    stray = _defect("seam.jpg", lat=43.75 + 0.05 + 5 * _STEP_LAT, lon=-79.30)
+
+    placed = defect_chainage([stray], coords)
+
+    assert placed
+    assert placed[0][1] == "b005.jpg"
