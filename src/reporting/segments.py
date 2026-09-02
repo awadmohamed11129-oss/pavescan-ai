@@ -62,7 +62,7 @@ def build_chainage(
     return chainage
 
 
-def _place(defects, chainage, coords):
+def _place(defects, chainage, coords, max_gap_m: float = DEFAULT_MAX_GAP_M):
     """Yield (chainage_m, frame, defect) for every defect that can be positioned.
 
     The frame is carried alongside the metre mark because the metre mark alone
@@ -70,7 +70,16 @@ def _place(defects, chainage, coords):
     chainage of the previous clip's last, and the two are kilometres apart.
     Which frame the defect was photographed on is the only thing that says
     which of those two places it belongs to.
+
+    A defect whose own frame carries no fix falls back to the nearest frame that
+    does. That snap is confined to the frame's own run wherever the run is
+    knowable, because two runs can pass through one place -- a drive that
+    doubles back, or two clips covering the same street -- and the nearest frame
+    by straight-line distance is then in the wrong run, which credits the defect
+    kilometres away on the chainage axis. A defect with no frame at all (the
+    photo-upload path) has no run to be confined to and keeps the open snap.
     """
+    candidates = None
     for d in defects:
         frame = d.get("best_frame")
         pos = chainage.get(frame)
@@ -78,8 +87,11 @@ def _place(defects, chainage, coords):
             lat, lon = d.get("lat"), d.get("lon")
             if lat is None or lon is None:
                 continue
+            if candidates is None:
+                candidates = _snap_candidates(coords, chainage, max_gap_m)
+            pool = candidates.get(frame) or chainage
             frame = min(
-                chainage,
+                pool,
                 key=lambda f: haversine(lat, lon, coords[f][0], coords[f][1]),
             )
             pos = chainage[frame]
@@ -87,7 +99,9 @@ def _place(defects, chainage, coords):
 
 
 def defect_chainage(
-    defects: list[dict], coords: dict[str, tuple[float, float]]
+    defects: list[dict],
+    coords: dict[str, tuple[float, float]],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
 ) -> list[tuple[float, str, dict]]:
     """(chainage_m, frame, defect) for every defect that can be positioned.
 
@@ -97,8 +111,8 @@ def defect_chainage(
     inventing a second placement rule. That includes the seam tie-break, which
     is why the frame comes back with the position.
     """
-    chainage = build_chainage(coords)
-    return list(_place(defects, chainage, coords))
+    chainage = build_chainage(coords, max_gap_m)
+    return list(_place(defects, chainage, coords, max_gap_m))
 
 
 def build_sample_units(
@@ -115,11 +129,17 @@ def build_sample_units(
     3521 m one in a 1 m offcut whose score is decided by whether a single
     defect happens to fall in it.
 
-    Even division keeps every unit between roughly 43 m and 85 m for any route
+    Even division keeps every unit between roughly 43 m and 85 m for any span
     over 43 m, so the area stays inside the 139-325 m2 band the standard allows
-    for asphalt. Crucially the tiling depends only on route length, never on
-    the reporting segment length -- that independence is what makes the score
+    for asphalt. Crucially the tiling depends only on the span's length, never
+    on the reporting segment length -- that independence is what makes the score
     stable against the segment-length control.
+
+    This tiles ONE span. ``score_sample_units`` calls it once per driven run
+    rather than once for the whole route, so no unit spans a recording break. A
+    run shorter than about 43 m is therefore tiled as a single undersized unit,
+    which is the honest answer for a stretch of road too short to hold a
+    standard sample unit -- and is flagged as such rather than padded.
     """
     if route_len_m <= 0:
         return []
@@ -137,6 +157,62 @@ def build_sample_units(
     ]
 
 
+def _sample_unit_bounds(
+    coords: dict[str, tuple[float, float]],
+    chainage: dict[str, float],
+    *,
+    target_m: float,
+    lane_width_m: float,
+    frame_spacing_m: float,
+    max_gap_m: float,
+) -> list[tuple[dict, int]]:
+    """The sample-unit grid as (unit, run index), tiled inside each driven run.
+
+    Laid across the whole concatenated axis instead, a unit spans the join
+    between two clips and averages distress over two places kilometres apart --
+    the defect B-Phase 4 fixed for the 100 m reporting segments, one layer down,
+    where the score is actually measured. Four of the demo scan's 56 units did
+    exactly that.
+
+    Runs abut and partition the route, so tiling each of them still tiles the
+    whole route exactly once. That is what keeps the length-weighted network
+    mean independent of where the reporting segments are cut.
+    """
+    route_len = effective_route_len(max(chainage.values()), frame_spacing_m)
+    runs = run_bounds(coords, max_gap_m)
+    if not runs:
+        # No measurable length -- one frame, or every frame at the same spot.
+        # The scorer still owes that frame a patch of road; tile it as one span.
+        return [
+            (u, 0)
+            for u in build_sample_units(
+                route_len, target_m=target_m, lane_width_m=lane_width_m
+            )
+        ]
+
+    # The scorer extends a short route so one frame still images some road;
+    # that extension belongs to the last run, exactly as in _bounds_with_runs.
+    runs[-1] = (runs[-1][0], max(runs[-1][1], route_len))
+
+    out: list[tuple[dict, int]] = []
+    for r, (start, end) in enumerate(runs):
+        for u in build_sample_units(
+            end - start, target_m=target_m, lane_width_m=lane_width_m
+        ):
+            out.append(
+                (
+                    {
+                        **u,
+                        "index": len(out),
+                        "start_m": start + u["start_m"],
+                        "end_m": start + u["end_m"],
+                    },
+                    r,
+                )
+            )
+    return out
+
+
 def score_sample_units(
     defects: list[dict],
     coords: dict[str, tuple[float, float]],
@@ -145,29 +221,45 @@ def score_sample_units(
     lane_width_m: float = DEFAULT_LANE_WIDTH_M,
     frame_spacing_m: float = DEFAULT_FRAME_SPACING_M,
     extent_scale: float = 1.0,
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
 ) -> list[dict]:
-    """Lay the sample-unit grid over the route and score each unit."""
-    chainage = build_chainage(coords)
+    """Lay the sample-unit grid over each driven run and score every unit."""
+    chainage = build_chainage(coords, max_gap_m)
     if not chainage:
         return []
-    route_len = effective_route_len(max(chainage.values()), frame_spacing_m)
-    units = build_sample_units(route_len, target_m=target_m, lane_width_m=lane_width_m)
-    if not units:
+    tagged = _sample_unit_bounds(
+        coords,
+        chainage,
+        target_m=target_m,
+        lane_width_m=lane_width_m,
+        frame_spacing_m=frame_spacing_m,
+        max_gap_m=max_gap_m,
+    )
+    if not tagged:
         return []
-    unit_len = units[0]["length_m"]
+    units = [u for u, _ in tagged]
+    # The same run-aware bucketer the reporting segments use. A defect
+    # photographed on the last frame of a clip shares its metre mark with the
+    # first frame of the next, and only the frame says which of the two it is.
+    bucket = _bucketer(
+        [(u["start_m"], u["end_m"], r) for u, r in tagged],
+        coords,
+        chainage,
+        max_gap_m,
+    )
     buckets: list[list[dict]] = [[] for _ in units]
-    for pos, _, d in _place(defects, chainage, coords):
-        buckets[min(int(pos // unit_len), len(units) - 1)].append(d)
-    for unit, bucket in zip(units, buckets):
+    for pos, frame, d in _place(defects, chainage, coords, max_gap_m):
+        buckets[bucket(pos, frame)].append(d)
+    for unit, unit_defects in zip(units, buckets):
         scored = sample_unit_pci(
-            bucket,
+            unit_defects,
             unit["area_m2"],
             frame_spacing_m=frame_spacing_m,
             lane_width_m=lane_width_m,
             extent_scale=extent_scale,
         )
         unit["pci"] = scored["pci"]
-        unit["n_defects"] = len(bucket)
+        unit["n_defects"] = len(unit_defects)
         unit["cdv"] = scored["cdv"]
         unit["q"] = scored["q"]
         unit["densities"] = scored["densities"]
@@ -363,6 +455,42 @@ def _run_index_of_frame(
     return out
 
 
+def _snap_candidates(
+    coords: Mapping[str, tuple[float | None, float | None]],
+    chainage: Mapping[str, float],
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> dict[str, list[str]]:
+    """`{frame with no fix: the positioned frames of its own run}`.
+
+    A frame with no fix still sits at a known point in the recording order, and
+    the positioned frames on either side of it name its run whenever the two
+    agree. Where they disagree the frame straddles a seam and no run can be
+    claimed for it, so it gets no entry here and keeps the unconstrained snap --
+    which is what it had before and is still the best available answer for it.
+    """
+    run_of = _run_index_of_frame(coords, chainage, max_gap_m)
+    by_run: dict[int, list[str]] = {}
+    for frame, r in run_of.items():
+        by_run.setdefault(r, []).append(frame)
+
+    order = list(coords)
+    following: list[int | None] = [None] * len(order)
+    nxt: int | None = None
+    for i in range(len(order) - 1, -1, -1):
+        following[i] = nxt
+        if order[i] in run_of:
+            nxt = run_of[order[i]]
+
+    out: dict[str, list[str]] = {}
+    prev: int | None = None
+    for i, frame in enumerate(order):
+        if frame in run_of:
+            prev = run_of[frame]
+        elif prev is not None and prev == following[i]:
+            out[frame] = by_run[prev]
+    return out
+
+
 def _bucket_of(pos: float, starts: list[float]) -> int:
     """Index of the segment holding `pos` -- the last one that starts at or below it.
 
@@ -430,8 +558,10 @@ def segment_pci(
     Segments are ``segment_len_m`` long and **restart at every clip boundary**,
     so each one describes a single continuous stretch of road; a run's last
     segment is the remainder. Cutting blind across the whole route instead put
-    four of the demo scan's 36 segments across a recording break, one of them
-    averaging two places 10 km apart under a single PCI.
+    four of the demo scan's then-36 segments across a recording break, one of
+    them averaging two places 10 km apart under a single PCI; cutting at the
+    boundaries makes it 38. The ~64 m sample-unit grid underneath restarts
+    there too (B-Phase 5) -- four of 56 units had the same defect.
 
     method="legacy" scores each segment directly with compute_pci_score, and so
     inherits its dependence on the segment length: on the reference scan the
@@ -479,11 +609,12 @@ def segment_pci(
             lane_width_m=lane_width_m,
             frame_spacing_m=frame_spacing_m,
             extent_scale=extent_scale,
+            max_gap_m=max_gap_m,
         )
         if not units:
             return []
         counts = [0] * len(bounds)
-        for pos, frame, _ in _place(defects, chainage, coords):
+        for pos, frame, _ in _place(defects, chainage, coords, max_gap_m):
             counts[bucket(pos, frame)] += 1
         segments = []
         for i, (start, end) in enumerate(bounds):
@@ -510,7 +641,7 @@ def segment_pci(
         return segments
 
     buckets: list[list[dict]] = [[] for _ in bounds]
-    for pos, frame, d in _place(defects, chainage, coords):
+    for pos, frame, d in _place(defects, chainage, coords, max_gap_m):
         buckets[bucket(pos, frame)].append(d)
 
     segments = []

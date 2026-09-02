@@ -75,11 +75,11 @@
   "open_limitations": [
     {
       "id": "SU1",
-      "title": "Sample units may straddle clip joins",
-      "text": "The fixed grid the density score is measured on is laid along a chainage axis that runs several recording clips end to end, so a sample unit can span the join between two clips and count road that was never driven continuously. The 100 m reporting segments were corrected for this; the roughly 64 m sample units underneath them were not. Fixing it will move the reported network PCI, which is why it is being done as one deliberate change rather than quietly.",
-      "status": "OPEN",
+      "title": "Sample units could straddle clip joins",
+      "text": "The fixed grid the density score is measured on was laid along a chainage axis that runs several recording clips end to end, so a sample unit could span the join between two clips and count road that was never driven continuously. Four of the demo scan's 56 units did. The 100 m reporting segments had been corrected for this; the roughly 64 m sample units underneath them had not. B-Phase 5 tiles the grid inside each driven run instead: 55 units now, none spanning a join, each run divided evenly on its own length (62.6 to 71.4 m, 219 to 250 m2, all inside the 139-325 m2 band the standard allows). The reported network PCI did not move -- 85 before and after, and 85 at every reporting segment length from 25 to 500 m -- but it was free to, and the unrounded value shifted 84.8510 to 84.9234.",
+      "status": "CLOSED",
       "pending_phase": "B-Phase 5",
-      "when_fixed": "Re-run scripts/pci_sensitivity.py --json data/validation/evidence.json, then set status to CLOSED here. No prose on the Evidence page needs editing.",
+      "when_fixed": "Done 2026-09-01. scripts/pci_sensitivity.py --json data/validation/evidence.json was re-run from the fixed code, which is where every number above comes from.",
       "recorded_in": "goals/active/2026-08-29-round4-PLAN.md, Lane B B-Phase 5"
     }
   ]

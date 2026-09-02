@@ -297,10 +297,26 @@ _note(
 _label("Recorded with the result")
 _numbered(result["limitations"])
 
+# One list in the file, two headings on the page. Printing a CLOSED item under
+# "open today" would be a false statement on a page whose whole job is not
+# making them, and dropping it would hide a limitation a reader may have already
+# seen quoted. Status is still the single switch the notes file flips.
+_limits = curated["open_limitations"]
+_open = [i for i in _limits if i["status"] != "CLOSED"]
+_closed = [i for i in _limits if i["status"] == "CLOSED"]
+
 _label("Open in the pipeline today")
-for item in curated["open_limitations"]:
+if not _open:
+    _note("None. Every limitation on this list has been fixed and re-measured.")
+for item in _open:
     _quote(f"{item['title']} · {item['status']}. {item['text']}")
     _note(f"Fix lands in {item['pending_phase']}. Recorded in {item['recorded_in']}.")
+
+if _closed:
+    _label("Closed, and what the fix moved")
+    for item in _closed:
+        _quote(f"{item['title']} · {item['status']}. {item['text']}")
+        _note(f"Fixed in {item['pending_phase']}. Recorded in {item['recorded_in']}.")
 
 # --- where all of this comes from -------------------------------------------
 

@@ -292,7 +292,7 @@ if show_heatmap and markers:
 
 # Frame the actual data. zoom_start alone is a fixed ~3 km window, so a scan
 # spanning several clips opens with its markers off-screen entirely (the bundled
-# 3.5 km demo covers a ~12 x 7 km bounding box — 0 of 385 markers were visible).
+# 3.6 km demo covers a ~12 x 7 km bounding box — 0 of 385 markers were visible).
 # A single marker has no extent to fit, so it keeps the zoom_start view.
 if len(markers) > 1:
     lats = [mk["lat"] for mk in markers]

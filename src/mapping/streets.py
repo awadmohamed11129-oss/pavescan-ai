@@ -24,7 +24,7 @@ the same fixed sample-unit grid `segment_pci` uses, so cutting the route by
 street instead of by 100 m cannot move the network average.
 
 One graph is fetched per contiguous driven run, not per scan. The demo scan's
-seven clips span 12 km of city for 3.5 km of driving, so a single bounding box
+seven clips span 12 km of city for 3.6 km of driving, so a single bounding box
 would ask Overpass for two orders of magnitude more road than the drive
 touches.
 """

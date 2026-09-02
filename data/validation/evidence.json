@@ -1,5 +1,5 @@
 {
-  "schema": "pavescan.pci_sensitivity/1",
+  "schema": "pavescan.pci_sensitivity/2",
   "generated_by": "scripts/pci_sensitivity.py --json",
   "reproduce": "python scripts/pci_sensitivity.py --results data/demo/demo_scan/results.json --json <path>",
   "scan": "demo_scan",
@@ -37,20 +37,27 @@
     "verdict": "PASS"
   },
   "sample_units": {
-    "count": 56,
-    "length_m": 63.775426820193786,
-    "area_m2": 223.21399387067825,
+    "count": 55,
+    "note": "The grid is tiled inside each driven run, not across the concatenated chainage axis, so no unit spans a recording break. Units are equal within a run and differ between runs, which is why these are ranges.",
+    "length_m": [
+      62.61899548497064,
+      71.4186961129904
+    ],
+    "area_m2": [
+      219.16648419739724,
+      249.9654363954664
+    ],
     "astm_asphalt_area_band_m2": [
       139,
       325
     ],
-    "pci_min": 55.14830402949324,
-    "pci_median": 85.76779261749445,
+    "pci_min": 56.439455796764584,
+    "pci_median": 86.94662983706336,
     "pci_max": 100.0,
     "defects_min": 0,
-    "defects_median": 5.5,
-    "defects_max": 21,
-    "units_with_no_defects": 6
+    "defects_median": 6,
+    "defects_max": 22,
+    "units_with_no_defects": 5
   },
   "assumptions": {
     "note": "All three measured at a 100 m reporting segment.",
@@ -106,13 +113,13 @@
     "lane_width": {
       "label": "Assumed lane width",
       "band_pci": [
-        83,
+        84,
         86
       ],
       "points": [
         {
           "lane_width_m": 3.0,
-          "pci": 83
+          "pci": 84
         },
         {
           "lane_width_m": 3.5,
