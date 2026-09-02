@@ -46,7 +46,7 @@ Video scans are scored in fixed-length route bins. The default is 100 m. The Rep
 
 Chainage follows the ordered frame coordinates. A consecutive-frame jump greater than 50 m is treated as a break between clips and adds no road length. This is called a gap stitch in the project records. (Source: `src/reporting/segments.py:18-44`.)
 
-The stitch matters. Before it existed, naive Haversine accumulation read 25.2 km on a drive whose integrated length was 3.5 km. The corrected path produced 36 nominal 100 m segments, approximately 3.6 km. (Source: `C:\Garage\civil-drone\HANDOFF-dashcam.md:265-268`, dated 2026-08-19.)
+The stitch matters. Before it existed, naive Haversine accumulation read 25.2 km on a drive whose integrated length was 3.5 km. The corrected path produced 36 nominal 100 m segments, approximately 3.6 km. (Source: `August 2026 dashcam evidence record`, dated 2026-08-19.)
 
 Defects are assigned from their representative frame's chainage. If that frame cannot be found, the nearest located frame is used. A defect with no usable coordinate is left unplaced rather than assigned to an invented location. Network PCI is the length-weighted mean of the segment scores. (Source: `src/reporting/segments.py:54-124`.)
 
@@ -58,4 +58,4 @@ That pre-registration closes a researcher degree of freedom. The Report knob can
 
 ## Interpretation
 
-PCI values no longer depend on the reporting configuration, but they do depend on the extent assumption described above. They should not be treated as ASTM D6433-equivalent condition measurements: distress quantities are estimated from imagery, not measured by a walking survey. No validated correlation against a consultant or municipal segment PCI exists yet. See [Limitations](limitations.md) and [Data provenance](data-provenance.md). (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:133-163`, dated 2026-08-23.)
+PCI values no longer depend on the reporting configuration, but they do depend on the extent assumption described above. They should not be treated as ASTM D6433-equivalent condition measurements: distress quantities are estimated from imagery, not measured by a walking survey. No validated correlation against a consultant or municipal segment PCI exists yet. See [Limitations](limitations.md) and [Data provenance](data-provenance.md). (Source: `August 23 correlation-test evidence record`, dated 2026-08-23.)

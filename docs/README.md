@@ -17,4 +17,5 @@ These documents describe the current implementation and its measured limits. The
 - [Road-surface gating](model-cards/road-surface-gating.md)
 - [Shadow judge](model-cards/shadow-judge.md)
 - [Manhole judge](model-cards/manhole-judge.md)
+- [Pothole judge](model-cards/pothole-judge.md): trained and evaluated, then rejected for domain-transfer failure; no weights ship, so detections remain "suspected pothole," never confirmed.
 

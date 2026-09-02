@@ -24,7 +24,7 @@ The embedded records do not provide usable longitude. The field is zero in the t
 
 `osd.py` reads that text with slot-based grayscale template matching. Each glyph is re-anchored so the reader does not assume a monospace font. A strip is rejected unless its clock, latitude, and longitude all read confidently. Missing seconds are filled by interpolation only after latitude-agreement and longitude-spike checks. (Source: `src/video/osd.py:1-15,33-41,122-164`; `src/video/gps.py:213-264`.)
 
-On the reference scan, 97.7% of frame longitudes came directly from the OSD. The rest used interpolation. That measurement covers the full seven-clip scan, including grille-texture and dusk footage. (Source: `C:\Garage\civil-drone\HANDOFF-dashcam.md:130-133`, dated 2026-08-18.)
+On the reference scan, 97.7% of frame longitudes came directly from the OSD. The rest used interpolation. That measurement covers the full seven-clip scan, including grille-texture and dusk footage. (Source: `August 2026 dashcam evidence record`, dated 2026-08-18.)
 
 ### Distance sampling
 

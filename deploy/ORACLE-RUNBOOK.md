@@ -11,8 +11,8 @@ statically validated but **not proven**. Everything marked UNVERIFIED below need
 
 ## 0. Why we are moving at all
 
-The live app has been frozen on an Aug-16 build since 2026-08-16. The Streamlit Cloud auto-redeploy
-webhook has been dead since 2026-07-16, and the only other way to pick up new code — a console
+The live app has been frozen on an Aug-16 build since 2026-08-16. The Streamlit Cloud deployment
+webhook has not picked up pushes since 2026-07-16, and the only other way to pick up new code — a console
 reboot — would OOM the free tier.
 
 Measured on 2026-08-23 (`.worktrees/deploy-lite`, branch `deploy-lite`, base `4d474f2`):

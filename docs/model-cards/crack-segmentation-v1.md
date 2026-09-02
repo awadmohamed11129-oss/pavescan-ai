@@ -37,7 +37,7 @@ PaveScan's shared production confidence threshold is 0.15. It is an application 
 
 - The output class is generic `crack`. It does not identify longitudinal, transverse, or alligator cracking on its own. (Source: `src/detection/model.py:20-25,76-81`.)
 - Width remains a pixel estimate. The model has no physical scale calibration. (Source: `src/detection/model.py:278-301`.)
-- The documented metrics are dataset validation metrics. No model-specific correlation with field PCI is available. (Source: `C:\Garage\civil-drone\goals\active\2026-08-23-correlation-LEDGER.md:159-163`, dated 2026-08-23.)
+- The documented metrics are dataset validation metrics. No model-specific correlation with field PCI is available. (Source: `August 23 correlation-test evidence record`, dated 2026-08-23.)
 
 ## Ensemble role
 
