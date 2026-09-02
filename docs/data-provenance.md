@@ -22,6 +22,10 @@ The public demo manifest contains real latitude and longitude values for this ro
 
 ## Validation ground truth and open evidence
 
+The repository includes a pre-registered blind-rating protocol in `src/validation/blind_rating.py` and its recorded Phase 1 result at `data/validation/blind_rating/result_phase1.json`. The Evidence & limits page reads that committed artifact rather than rerunning the analysis. The rater used the same frames as the pipeline, so this is a comparison with a blind second opinion on imagery, not a physical survey of the pavement.
+
+On 31 blind-rated 100 m segments from one drive, Spearman +0.41 with a single model-vision rater (95% CI −0.04 to +0.71); did not meet the pre-registered bar. Rank agreement, not PCI accuracy.
+
 Toronto does not publish segment PCI in its open-data catalogue. PaveScan therefore treats the Road Resurfacing Program and Road Reconstruction Program as condition proxies, not direct PCI truth. The logic asks whether renewed blocks rank above scheduled blocks. (Source: `src/validation/ground_truth.py:1-17`; `src/validation/stats.py:1-22`.)
 
 The cached pull contained 1,978 road blocks covering 436.5 km. The pull included 1,644 resurfacing blocks and 334 reconstruction blocks. (Source: `August 23 correlation-test evidence record`, dated 2026-08-23.)
@@ -31,6 +35,10 @@ Neither CKAN package declares its own licence. Both returned `license_id: "notsp
 Toronto computes PCI on an ASTM D6433 basis and manages it in StreetSaver, but its CKAN search returned zero datasets for "pavement condition." Ontario Regulation 588/17 requires a network-average PCI, not segment-level publication. These facts explain why the capital-plan proxy is being used. They do not make the proxy equivalent to measured PCI. (Source: `August 23 repository-truth plan`, dated 2026-08-23; `src/validation/ground_truth.py:1-8`.)
 
 The current 3.5 km reference drive has been captured and analysed into 693 frames. It intersects too little capital-plan proxy data to produce a real validation verdict, and no direct segment-PCI labels are available for that route. Separately, the repository contains no labelled real potholes at the deployment dashcam geometry, so the trained pothole-judge candidates were rejected rather than shipped. (Source: `data/demo/demo_scan/manifest.json`; `August 23 correlation-test evidence record`; [Pothole judge](model-cards/pothole-judge.md).)
+
+## OpenStreetMap cache
+
+Street attribution reads OpenStreetMap road graphs through OSMnx. Six GraphML files under `data/osm_cache/` are committed for the bundled demo route. Each filename is derived from a rounded run bounding box and the `drive` network type. New routes may add locally fetched Overpass graphs to the same cache. Street names and way identifiers therefore inherit OpenStreetMap's coverage and labelling; they are not municipal centreline records. (Source: `src/mapping/streets.py:65-88,179-246`; `data/osm_cache/`.)
 
 ## Privacy decision
 

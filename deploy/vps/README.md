@@ -2,9 +2,9 @@
 
 The live Streamlit Cloud app has been frozen on the Aug-16 build since
 2026-08-16: the redeploy webhook has been dead since 2026-07-16, and a console
-reboot would OOM the 1 GB free tier on the first real inference. This kit moves
-the app onto a small paid box where the full V4 ensemble, road gating and both
-judges actually fit.
+reboot would OOM the 1 GB free tier on the first real inference. This kit is an
+implemented path to a small paid box where the full V4 ensemble, road gating
+and both judges fit. It is not the current live deployment.
 
 **Target: Hetzner CX22** — 2 vCPU, 4 GB, 40 GB, x86_64, about €4/mo, PayPal
 accepted. Fallback: DigitalOcean 4 GB on the GitHub Student Pack credit.
@@ -16,6 +16,21 @@ uv + systemd + Caddy is a path that was actually dry-run against this repo.
 which is where they came from; its Docker and ARM sections do not apply here,
 and its keep-busy section is Oracle-specific — Hetzner does not reclaim idle
 instances, so nothing needs to hold ballast RAM.
+
+## Preflight
+
+From a repository checkout, before a server exists:
+
+```bash
+bash deploy/vps/dryrun.sh
+```
+
+The dry run checks every repository path the install uses, agreement between
+the install script and systemd unit, dependency pins, Unix line endings, and
+the external downloads when network access is available. Use
+`SKIP_NETWORK=1 bash deploy/vps/dryrun.sh` for the repository-only checks. A
+passing dry run does not prove that the service works on a server; that is what
+`smoke.sh` and the reboot gate are for.
 
 ## Install
 
@@ -44,7 +59,7 @@ and restarts the service, and it does not touch `data/scans`.
 | `install.sh` | The whole install: apt packages, Caddy, swap, the `pavescan` user, the checkout, uv + Python 3.14 + pinned requirements, model weights, systemd, Caddy config. |
 | `pavescan.service` | systemd unit. `Restart=always`, `WantedBy=multi-user.target`, so it comes back after a crash and after a reboot. Binds 127.0.0.1 — Caddy is the only public entrypoint. |
 | `Caddyfile` | Site config with `__DOMAIN__` / `__PORT__` placeholders that `install.sh` substitutes. Automatic HTTPS. |
-| `smoke.sh` | Post-install gate. Services up and enabled, HTTPS health, checkout matches origin/master, all five weights sha256-valid, and one real V4 inference. Exits non-zero on any failure. |
+| `smoke.sh` | Post-install gate. Services up and enabled, HTTPS health, checkout matches origin/master, all five weights sha256-valid, one real V4 inference, and a bundled-demo Report with named streets. Exits non-zero on any failure. |
 | `dryrun.sh` | Runs on any machine with a checkout, before there is a server. Checks every repo path and external URL the kit reaches for, and the places where two files must agree. |
 
 ## Settings

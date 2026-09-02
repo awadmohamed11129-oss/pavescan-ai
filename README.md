@@ -47,18 +47,21 @@ flowchart TD
 
 ## Module 1 — pavement inspection (built)
 
-**Five pages, plus an archived flight-planning module in the codebase:**
+**Six pages, plus an archived flight-planning module in the codebase:**
 
 1. **Upload:** drag-and-drop images (JPG/PNG/TIF), plus four bundled road photos so you can try it without going to find one. `maxUploadSize = 2000` raises Streamlit's 200 MB default to 2 GB, because a multi-clip dashcam batch runs ~800 MB.
-2. **Detection:** ensemble inference with three orthogonal accuracy levers:
+2. **Detection:** ensemble inference with three optional controls:
    - **SAHI** tiled inference for high-resolution photos
    - **TTA** (test-time augmentation) for harder cases
    - **WBF** (Weighted Box Fusion) for ensemble fusion: averages overlapping cross-model boxes weighted by confidence rather than dropping the loser
    - Inference resolution slider (640 / 960 / 1280 / 1600)
-3. **Map:** Folium interactive map with priority-sized markers, a confidence-weighted defect heatmap, and multi-style basemaps. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
-4. **Report:** xhtml2pdf PDF with safety assessment, network PCI from distress density plus a per-segment table, defect inventory, maintenance plan grouped by urgency, methodology section. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
+3. **Map:** Folium interactive map with priority-sized markers, a confidence-weighted defect heatmap, and multi-style basemaps. For an opened video scan, marker popups use the same OpenStreetMap street match as the Report. Falls back to Toronto demo coords when EXIF GPS is absent (clearly signposted in UI).
+4. **Report:** xhtml2pdf PDF with safety assessment, network PCI from distress density, fixed-length and per-street PCI rows, defect inventory, maintenance plan grouped by urgency, and methodology. The page can export located, scored defects as GeoJSON points or CSV rows, or package defects, segment lines, and metadata as a GeoPackage. The PDF records whether each severity call was AI-suggested or inspector-reviewed.
 5. **Scans:** upload dashcam `.TS` clips and a detached background worker pulls GPS from the dashcam's own telemetry, OCRs the burned-in on-screen display for longitude, samples a frame every 5 m, runs detection headless, and merges repeat sightings of one defect into a single record. Crash-resumable and it survives a browser refresh. A finished 3.5 km Toronto drive ships with the app.
-6. **Flight planning module** _(archived at `app/_archive/_5_Mission.py`; logic in `src/mission/`)_: built during the original drone-hardware iteration. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot. It sat in `app/pages/` until 2026-08-23 on the mistaken assumption that an underscore prefix hides a page from Streamlit's navigation — it does not, and the page had been showing in the sidebar the whole time.
+6. **Evidence & limits:** renders committed blind-rating, PCI-sensitivity, and model-card figures without rerunning the analyses. The page reads the artifacts through `app/evidence.py`; it does not type or recompute the displayed numbers.
+7. **Flight planning module** _(archived at `app/_archive/_5_Mission.py`; logic in `src/mission/`)_: built during the original drone-hardware iteration. The drone build was shelved in favour of phone and dashcam capture; the module stays in the repo as a record of the engineering pivot. It sat in `app/pages/` until 2026-08-23 on the mistaken assumption that an underscore prefix hides a page from Streamlit's navigation — it does not, and the page had been showing in the sidebar the whole time.
+
+Street attribution is implemented in `src/mapping/streets.py`. It lazily loads OSMnx, matches each located frame to the nearest plausible drivable OpenStreetMap edge, and cuts the route at street changes and recording breaks. Six GraphML graphs under `data/osm_cache/` cover the bundled demo; other routes may fetch and cache their own graphs from Overpass. If matching or the network is unavailable, Map and Report retain chainage labels instead of failing.
 
 ### Multi-factor severity (ASTM D6433-informed)
 
@@ -94,7 +97,13 @@ This is **D6433-informed, not a certified D6433 survey**. Distress extent per de
 
 ---
 
-## Accuracy
+## Model evaluation
+
+### Blind-rating result
+
+On 31 blind-rated 100 m segments from one drive, Spearman +0.41 with a single model-vision rater (95% CI −0.04 to +0.71); did not meet the pre-registered bar. Rank agreement, not PCI accuracy.
+
+The protocol is implemented in `src/validation/blind_rating.py`, and the recorded Phase 1 result is committed at `data/validation/blind_rating/result_phase1.json`. The Evidence page reads this artifact; it does not rerun the statistic.
 
 ### Model lineup
 
@@ -128,7 +137,7 @@ The training notebook (`notebooks/train_crack_detector.ipynb`) includes a **v1-v
 3. Prints a delta table and writes `metrics_v2_seg.json` (or `_det.json`)
 4. Auto-downloads both the `.pt` and the `.json` to your machine
 
-This is the only way to make accuracy claims that survive scrutiny: the val set is fixed, the only difference is the model weights.
+This comparison keeps the validation split fixed so the model weights are the intended difference between runs.
 
 ---
 
@@ -147,8 +156,9 @@ pavescan-ai/
 │       ├── 1_Upload.py
 │       ├── 2_Detection.py        # Simple/Expert controls; ensemble + SAHI + TTA + WBF
 │       ├── 3_Map.py              # Folium with priority-sized markers
-│       ├── 4_Report.py           # PDF generation
-│       └── 5_Scans.py            # Dashcam pipeline: upload, worker, library, gallery
+│       ├── 4_Report.py           # PDF, per-street PCI, and GIS exports
+│       ├── 5_Scans.py            # Dashcam pipeline: upload, worker, library, gallery
+│       └── 6_Evidence.py         # Committed evidence artifacts, rendered without recomputing
 ├── src/
 │   ├── detection/                # 9 modules
 │   │   ├── model.py              # Multi-factor severity, safety priority, ensemble fusion
@@ -169,11 +179,14 @@ pavescan-ai/
 │   │   └── jobs.py               # Upload, launch detached worker, rehydrate results
 │   ├── demo/
 │   │   └── samples.py            # Bundled sample photos + the precomputed demo scan
-│   ├── validation/               # Ground-truth matching and correlation statistics
+│   ├── validation/               # Proxy matching, blind-rating protocol, and statistics
 │   ├── mapping/
-│   │   └── geo.py                # EXIF GPS extraction, demo fallback
+│   │   ├── geo.py                # EXIF GPS extraction, demo fallback
+│   │   ├── streets.py            # OSMnx matching and street-bounded PCI rows
+│   │   └── street_cache.py       # Shared Map/Report lookup cache
 │   ├── reporting/
 │   │   ├── generator.py          # Report HTML + xhtml2pdf (imports matplotlib — 698 ms)
+│   │   ├── gis_export.py         # GeoJSON, CSV, and GeoPackage export builders
 │   │   ├── pci.py                # Density scorer + deducts + CDV — stdlib only, 1 ms import
 │   │   └── segments.py           # Chainage, sample-unit grid, network average
 │   └── mission/
@@ -189,7 +202,10 @@ pavescan-ai/
 ├── models/                       # .pt/.onnx (gitignored) + metrics_v*.json (committed)
 ├── data/
 │   ├── demo/                     # Bundled photos + the precomputed 385-defect scan
+│   ├── osm_cache/                # Six committed OpenStreetMap graphs for the demo
+│   ├── validation/               # Committed blind-rating inputs and result artifact
 │   └── sample/                   # Sample pavement images
+├── deploy/vps/                   # Ubuntu install, systemd, Caddy, dry-run, and smoke checks
 ├── packages.txt                  # apt packages for Streamlit Cloud build
 ├── requirements.txt              # Pinned (==) for cloud reproducibility
 └── requirements.lock.txt         # Full transitive snapshot (human reference)
@@ -261,7 +277,9 @@ python scripts/calibrate_confidence.py \
 
 ## Deployment
 
-The repo is wired for Streamlit Community Cloud. Every push to `master` triggers a rebuild within ~3 minutes.
+The public URL currently runs on Streamlit Community Cloud. It does not automatically pick up the current repository state: a push webhook is not a deploy, and the running free-tier instance requires an explicit console reboot to load a new commit.
+
+An Ubuntu 24.04 VPS kit is implemented under [`deploy/vps/`](deploy/vps/README.md). `install.sh` sets up a CPU-only environment, verified model downloads, Caddy HTTPS, and the included `pavescan.service` systemd unit. `dryrun.sh` checks repository paths, pins, file agreement, and optional external downloads before a server exists; `smoke.sh` is the post-install gate. The kit is dry-run checked but has not yet passed `smoke.sh` or a reboot test on a real server.
 
 - `requirements.txt`: pinned (`==`) for cloud reproducibility. The local `requirements.lock.txt` captures the full transitive snapshot for human reference.
 - `packages.txt`: apt packages Streamlit Cloud installs at build time (`libgl1`, `libglib2.0-0t64`, `libcairo2-dev`, `pkg-config`).
@@ -273,7 +291,7 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 
 ## Methodology
 
-- **Detection:** YOLO11 ensemble — a 1-class crack segmentation model (pixel masks) + a 4-class road damage detection model (Longitudinal / Transverse / Alligator / Pothole). The two models contribute complementary information; SAHI handles small cracks in high-resolution photos; TTA is a final accuracy lever for hard cases.
+- **Detection:** YOLO11 ensemble — a 1-class crack segmentation model (pixel masks) + a 4-class road damage detection model (Longitudinal / Transverse / Alligator / Pothole). The two models contribute complementary information; SAHI handles small cracks in high-resolution photos; TTA is an optional inference path for hard cases.
 - **Ensemble fusion:** Two strategies. **IoU-dedup** (default) keeps the highest-confidence box and merges metadata. **WBF** averages overlapping boxes weighted by confidence. WBF pre-harmonizes generic "crack" labels to specific classes (Pothole/Alligator/etc.) so the fusion can merge across-model agreements rather than producing duplicates.
 - **Severity:** multi-factor scoring described above, calibrated to the ASTM D6433 distress identification manual.
 - **Safety priority:** orthogonal axis to severity — encodes "what must be fixed first" so a small pothole doesn't get triaged as routine despite its low area ratio.
@@ -284,7 +302,7 @@ See the GitHub release at https://github.com/awadmohamed11129-oss/pavescan-ai/re
 ## Known limitations
 
 - **Width estimation is in pixels, not millimeters.** A 25-pixel-wide crack scored at one mounting height vs another is the same defect at very different real-world widths. The current severity score is calibrated for phone-from-windshield or dashcam mounting height (~1.5 m, wide-angle FoV); deploy at radically different capture geometries and severity will drift. Roadmap: add a manual reference-length calibration UI (click two endpoints on a known-length object once per session, mm/px persists in session state).
-- **No ground-truth validation yet.** A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, 377 scored as damage once utility covers are excluded, network PCI 85 'Good'. What is still missing is the part that would make it *verified* — a manual PCI walk-through of the same route to score against. Until that exists, treat the PCI as a repeatable machine measurement, not a validated one.
+- **Blind rating is not field PCI ground truth.** On 31 blind-rated 100 m segments from one drive, Spearman +0.41 with a single model-vision rater (95% CI −0.04 to +0.71); did not meet the pre-registered bar. Rank agreement, not PCI accuracy. A real 3.5 km Toronto dashcam drive now ships with the app: 7 clips, 693 GPS-sampled frames, 613 raw sightings deduplicated to 385 unique defects, 377 scored as damage once utility covers are excluded, network PCI 85 'Good'. A direct field or consultant PCI comparison is still absent.
 - **Custom drone build shelved.** The original roadmap included a custom F450 build for aerial capture; the project pivoted to dashcam and phone capture, which is cheaper, faster to iterate, and matches the cost-of-survey problem better than dedicated drone time per kilometre. The flight-planning module is preserved in `src/mission/` as a record of the pivot.
 - **Historical site-mapping scope is not built or on the current roadmap.** The current product scope is pavement inspection from phone and dashcam imagery.
 - **Distress extent is estimated from detection geometry, and that assumption moves the score.** This is the honest successor to a worse problem. The previous scorer made network PCI depend on a *display* control: the same drive read 89 at 25 m segments and 37 at 300 m, a 52-point swing from a dropdown. Density scoring removed that — the demo drive now reads 85 at every length from 25 m to 500 m, spread 0. What remains is a real modelling assumption rather than an artefact: extent per detection is inferred from bounding geometry, not measured in the field. Halving it reads **90 'Good'**, doubling it reads **78 'Satisfactory'** — measured on the demo drive via `segment_pci(..., extent_scale=)`. A rating change across that band is the honest uncertainty on the headline number, and it is the gap a field calibration would close.
@@ -304,7 +322,7 @@ An earlier roadmap proposed a second site-mapping and surveying module. It was n
 - **Folium** + **streamlit-folium** for maps
 - **xhtml2pdf** for PDF reports
 - **Plotly** for charts
-- **Streamlit Community Cloud** for hosting. A Git push does not redeploy the running app; picking up a new commit requires an explicit console reboot.
+- **Streamlit Community Cloud** for the current public URL; an Ubuntu/systemd/Caddy VPS kit is committed but has not yet been proved on a real server.
 
 ---
 

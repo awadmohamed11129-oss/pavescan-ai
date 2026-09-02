@@ -1,10 +1,22 @@
 # Limitations
 
-## Validation remains indirect
+## Validation evidence is limited
+
+On 31 blind-rated 100 m segments from one drive, Spearman +0.41 with a single model-vision rater (95% CI −0.04 to +0.71); did not meet the pre-registered bar. Rank agreement, not PCI accuracy.
+
+That comparison is a blind second opinion on the same imagery, from one model-vision rater on one drive. It is not a field survey, an independent physical measurement, or a direct segment-PCI reference. The pre-registered protocol is implemented in `src/validation/blind_rating.py`, and the recorded result is committed at `data/validation/blind_rating/result_phase1.json`.
 
 PaveScan has no validated correlation against ground-truth segment PCI. The 3.5 km Toronto reference drive is complete and 693 frames were analysed; the matching and statistics tooling exists under `src/validation/`, and `scripts/correlate_scan.py` runs end to end. The remaining caveat is evidence quality: Toronto publishes capital-work classes as a condition proxy rather than direct segment PCI, and the current drive intersects too little proxy data to support a real verdict. (Source: `data/demo/demo_scan/manifest.json`; `August 23 correlation-test evidence record`, dated 2026-08-23.)
 
-The central claim that PaveScan ranks pavement condition usefully therefore remains open until it is compared with direct field or consultant labels, or with a sufficiently populated and clearly caveated proxy sample. Separately, the pothole judge cannot ship until real potholes are labelled at the deployment dashcam geometry; more street-level RDD2022 training does not resolve that domain gap. (Source: `August 23 correlation-test evidence record`; [Pothole judge](model-cards/pothole-judge.md).)
+The blind-rating comparison did not close the field-ground-truth gap. Direct field or consultant segment labels, or a sufficiently populated and clearly caveated municipal proxy sample, are still absent. Separately, the pothole judge cannot ship until real potholes are labelled at the deployment dashcam geometry; more street-level RDD2022 training does not resolve that domain gap. (Source: `data/validation/blind_rating/result_phase1.json`; `August 23 correlation-test evidence record`; [Pothole judge](model-cards/pothole-judge.md).)
+
+## Street attribution is best-effort
+
+Street matching snaps located frames to nearby drivable OpenStreetMap edges and rejects matches farther than 25 m. GPS drift, incomplete or stale OpenStreetMap names, divided roads, and intersections can still produce a missing or incorrect name. Short runs are absorbed to avoid a single intersection frame splitting a street, which is a reporting heuristic rather than a surveyed street boundary. (Source: `src/mapping/streets.py:72-92,272-317,374-455`.)
+
+Six cached OSM graphs cover the bundled demo. Other routes may require Overpass access on their first Report or Map render. OSMnx, cache, network, and matching failures deliberately fall back to chainage labels, so a successful report does not prove that street attribution succeeded. (Source: `src/mapping/streets.py:15-20,65-70,231-246,325-371`; `src/mapping/street_cache.py:44-100`.)
+
+GeoJSON and CSV downloads contain located, scored defect points only. The GeoPackage is the UI format that also carries segment lines and a metadata row. Defects without usable coordinates do not appear in any spatial export. (Source: `app/pages/4_Report.py:292-371`; `src/reporting/gis_export.py`.)
 
 ## PCI depends on an estimated distress extent
 
@@ -47,5 +59,7 @@ A pothole detection no classifier has confirmed is reported as URGENT, worded as
 ## Planned scope is not implemented scope
 
 A historical site-mapping and surveying concept remains unbuilt and is not on the current roadmap. The custom drone build is shelved; capture shifted to phone and dashcam imagery. (Source: `August 23 repository-truth plan`, dated 2026-08-23.)
+
+The Ubuntu kit under `deploy/vps/` is implemented and dry-run checked, but it has not been installed and smoke-tested on a real server or verified across a reboot. Its presence in the repository is not evidence of a live VPS deployment. (Source: `deploy/vps/README.md`; `deploy/vps/dryrun.sh`; `deploy/vps/smoke.sh`.)
 
 PaveScan should therefore be read as a pavement-imagery prototype with an operating evidence trail. It is not a calibrated survey instrument and should not replace a qualified pavement engineer's field inspection.
