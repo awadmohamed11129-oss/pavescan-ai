@@ -395,7 +395,13 @@ def test_density_is_the_default_and_legacy_is_still_reachable():
 
     legacy_rows = segment_pci(defects, coords, 100.0, method="legacy")
     assert all("method" not in row for row in legacy_rows)
-    assert network_pci(legacy_rows)[0] == 68  # what it showed before the flip
+    # 68 until segments started breaking at clip boundaries, 69 after. The
+    # density row above did not move by a point, and that asymmetry is this
+    # file's whole thesis: legacy scores each bucket on its own, so ANY change
+    # to where the cuts fall changes its answer, while density reads a fixed
+    # sample-unit grid and cannot. Neither number is quotable -- legacy is the
+    # dead scorer, kept only as the demonstration.
+    assert network_pci(legacy_rows)[0] == 69
 
 
 def test_the_segment_length_control_no_longer_moves_the_headline():
@@ -500,13 +506,15 @@ def test_report_legend_matches_the_scale_the_rating_came_from():
 
 
 def test_the_shared_manhole_predicate_costs_no_ml_stack():
-    """`exclude_manhole_suspects` is imported by four count sites in app/pages.
+    """`exclude_manhole_suspects` is what every count site is built on.
 
     The Scans, Map and Detection pages disagreed with the Report on the demo
     scan's critical count (19 vs 14) because this predicate was copy-pasted
     instead of imported, and it was copy-pasted because its only home used to
-    be generator.py, which drags matplotlib and xhtml2pdf. Now that the pages
-    import it for real, the module hosting it must stay cheap in BOTH
+    be generator.py, which drags matplotlib and xhtml2pdf. The Detection page
+    imports it directly; Scans, Map and Report now reach it through
+    src/reporting/counts.py, which shares the whole tally rather than just the
+    predicate. Either way the module hosting it must stay cheap in BOTH
     directions — the existing guards above cover the report renderer; this one
     covers the ML stack, which is what T6 spent a session getting off the demo
     path. A future edit that reaches into src/detection for this predicate

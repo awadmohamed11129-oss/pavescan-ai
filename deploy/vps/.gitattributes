@@ -1,0 +1,8 @@
+# The kit is executed on Linux, and a shell script with CRLF endings dies there
+# with "bad interpreter: /usr/bin/env bash^M". This repo is developed on Windows
+# with core.autocrlf=true, which would hand these files back with CRLF on every
+# checkout, so pin them. Applies to this directory only.
+*.sh text eol=lf
+*.txt text eol=lf
+*.service text eol=lf
+Caddyfile text eol=lf

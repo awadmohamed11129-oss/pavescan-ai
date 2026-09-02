@@ -30,7 +30,9 @@ from src.mapping.geo import (
     build_marker_data,
     compute_heatmap_data,
 )
-from src.reporting.pci import exclude_manhole_suspects
+from src.mapping.street_cache import street_segments_for_session
+from src.mapping.streets import street_by_frame
+from src.reporting.counts import defect_counts
 
 st.set_page_config(
     page_title="Map | PaveScan AI", page_icon=":material/road:", layout="wide"
@@ -153,8 +155,8 @@ else:
 # Utility covers are infrastructure, not damage — off the map and out of the
 # counts, exactly as the Report does it. A red CRITICAL pin dropped on a manhole
 # cover is the precise false alarm the cover judge exists to prevent.
-manholes_excluded = sum(1 for m in all_markers if m.get("manhole_suspect"))
-all_markers = exclude_manhole_suspects(all_markers)
+counts = defect_counts(all_markers)
+all_markers = counts.counted
 
 # Apply severity + priority filters
 markers = [
@@ -173,22 +175,13 @@ markers = [m for m in markers if m.get("lat") is not None and m.get("lon") is no
 # --- Summary metrics ---
 st.subheader("Summary")
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("Total Defects", len(all_markers))
-
-# Priority counts
-critical_count = len([m for m in all_markers if m.get("safety_priority") == "critical"])
-urgent_count = len([m for m in all_markers if m.get("safety_priority") == "urgent"])
-monitor_count = len([m for m in all_markers if m.get("safety_priority") == "monitor"])
-
-col2.metric("Critical", critical_count)
-col3.metric("Urgent", urgent_count)
-col4.metric(
-    "Monitor / Routine",
-    monitor_count + len(all_markers) - critical_count - urgent_count - monitor_count,
-)
-if manholes_excluded:
+col1.metric("Total Defects", counts.total)
+col2.metric("Critical", counts.critical)
+col3.metric("Urgent", counts.urgent)
+col4.metric("Monitor / Routine", counts.monitor_or_routine)
+if counts.manholes_excluded:
     st.caption(
-        f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+        f"{counts.manholes_excluded} detection(s) flagged as possible manhole/utility "
         "covers — excluded from the map and the counts above."
     )
 
@@ -224,6 +217,13 @@ m.get_root().header.add_child(
 # Marker sizing by priority: critical = largest and most visible
 PRIORITY_RADIUS = {"critical": 14, "urgent": 10, "monitor": 6, "routine": 4}
 
+# "f00447.jpg" is not an address. The same cached lookup the Report page uses,
+# so the two pages cannot name the same frame differently -- and so opening the
+# Map after the Report costs a cache hit rather than a second Overpass fetch.
+# Empty for the photo path, for an unreachable OpenStreetMap, and for any frame
+# on a stretch no street was matched to; each of those just means no line.
+street_names = street_by_frame(street_segments_for_session())
+
 # Add priority-colored circle markers with enriched popups
 for marker in markers:
     priority_key = marker.get("safety_priority", "routine")
@@ -244,6 +244,11 @@ for marker in markers:
         <b>Confidence:</b> {marker["confidence"]:.1%}<br>
         <b>Severity:</b> {severity.upper()} ({marker.get("severity_score", 0):.2f})<br>
         <b>File:</b> {esc(str(marker["filename"]))}<br>
+    """
+    street = street_names.get(marker["filename"])
+    if street:
+        popup_html += f"<b>Street:</b> {esc(street)}<br>"
+    popup_html += f"""
         <b>Area:</b> {marker["area_pixels"]:,} px<br>
     """
     if marker.get("width_pixels", 0) > 0:

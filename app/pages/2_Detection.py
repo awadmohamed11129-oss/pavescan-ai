@@ -44,6 +44,7 @@ from src.detection.pothole_filter import judge_status as _pothole_judge_status
 from src.detection.presets import CUSTOM_PRESET, DEFAULT_PRESET, DETECTION_PRESETS
 from src.detection.road_gating import ROAD_MODEL_FILE
 from src.detection.shadow_filter import judge_status as _shadow_judge_status
+from src.reporting.counts import defect_counts
 from src.reporting.pci import exclude_manhole_suspects
 
 st.set_page_config(
@@ -444,9 +445,13 @@ if not uploaded_files:
     # finished defects that they have "no images uploaded" is simply wrong.
     _scan_defects = st.session_state.get("scan_defects") or []
     if _scan_defects:
+        # Display only, and it has to be the same tally the other three pages
+        # show: this caption and the Scans page's "Unique defects" tile are the
+        # same number, seen from two places.
+        _counts = defect_counts(_scan_defects)
         st.info(
             f"A finished scan is open — **{len(_scan_defects)} detections**, "
-            f"**{len(exclude_manhole_suspects(_scan_defects))} scored as damage** "
+            f"**{_counts.total} scored as damage** "
             "once utility covers are excluded. Detection runs on individual "
             "photos, so there is nothing to run on this page. Your results are "
             "waiting on the other three."

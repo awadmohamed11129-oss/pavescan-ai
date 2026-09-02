@@ -28,6 +28,7 @@ from src.reporting.pci import (  # noqa: F401  (deliberate re-exports)
     exclude_manhole_suspects,
     rating_for,
 )
+from src.reporting.segments import condition_bands
 
 # The inventory lists one row per defect. A dashcam scan produces hundreds
 # -- 385 on the reference scan -- and every one of them was going into
@@ -410,6 +411,158 @@ def _build_segment_table_html(segments: list[dict]) -> str:
     )
 
 
+def _build_street_table_html(street_segments: list[dict]) -> str:
+    """Per-street PCI, the table a road-needs study is actually built from.
+
+    The segment table above is cut every 100 m from wherever the drive started,
+    which locates a repair but does not name it. This one is cut where the
+    driven route changes street, so each row is something a city can put on a
+    work order. Both are scored on the same sample-unit grid, so the network
+    average is the same whichever way the route is cut.
+
+    Worst first: a maintenance budget is spent from the bottom of the list up.
+    """
+    cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
+    rows = []
+    for s in sorted(street_segments, key=lambda s: s["pci"]):
+        text_color = "#333333" if s["pci"] >= 55 else "#FFFFFF"
+        rows.append(
+            "<tr>"
+            f'<td style="{cell} text-align: left;">{esc(str(s["name"]))}</td>'
+            f'<td style="{cell}">{s["start_m"]:.0f}&ndash;{s["end_m"]:.0f} m</td>'
+            f'<td style="{cell}">{s["length_m"]:.0f} m</td>'
+            f'<td style="{cell} background-color: {s["color"]}; '
+            f'color: {text_color}; font-weight: bold;">{s["pci"]}</td>'
+            f'<td style="{cell}">{s["rating"]}</td>'
+            f'<td style="{cell}">{s["n_defects"]}</td>'
+            "</tr>"
+        )
+    return (
+        '<h3 style="margin-top: 14px;">Street PCI</h3>'
+        '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
+        f'<tr><th style="{cell}">Street</th><th style="{cell}">Chainage</th>'
+        f'<th style="{cell}">Length</th><th style="{cell}">PCI</th>'
+        f'<th style="{cell}">Rating</th><th style="{cell}">Defects</th></tr>'
+        + "".join(rows)
+        + "</table>"
+        + '<p style="font-size: 9px; color: #555555;">Rows are cut where the '
+        "driven route changes street, and again at every recording break, so a "
+        "row is one street in one place; a street driven in two clips gets one "
+        "row per clip, each labelled with its own chainage. A stretch that "
+        "matched no street is carried by the row next to it: the row before, or "
+        "the row after where the stretch opens a clip. Rows therefore cover "
+        "each clip a street was matched in, end to end. A clip where nothing "
+        "matched contributes no row, so the row lengths need not sum to the "
+        "whole driven route.</p>"
+    )
+
+
+def _build_asset_summary_html(
+    segments: list[dict],
+    street_segments: list[dict] | None,
+    pci_score: int,
+    pci_rating: str,
+) -> str:
+    """The section an asset management plan can quote, rather than read.
+
+    The defect inventory below tells an inspector what to go and look at. A
+    capital plan needs something else: how much road sits in what condition,
+    which streets are worst, and one condition number for the network. Ontario
+    municipalities have to report that last one annually under O. Reg. 588/17,
+    so it is worth stating plainly and worth stating honestly -- this is an
+    automated screen informed by D6433, not a certified field survey, and the
+    section says so in as many words.
+
+    Returns "" for the photo-upload path, which has no route to summarise.
+    Nothing here is invented from thin data: bands no road landed in are left
+    out rather than printed as 0%, and with no street matches there is simply
+    no street list, because a chainage span is not a street name.
+    """
+    bands = condition_bands(segments)
+    if not bands:
+        return ""
+
+    cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
+
+    # The length the segments below actually tile, which is the only one the
+    # condition profile in this section can be read against. The ingest
+    # manifest records a different figure -- 3,489 m against 3,571 m on the
+    # demo scan, 82 m apart -- and printing that one above a profile summing to
+    # this one put both in the section and let the reader pick. Which of the
+    # two is right is B-Phase 5's question; until it is answered the section
+    # states the one it can stand behind, and says which one that is.
+    scored_len_m = sum(float(s.get("length_m", 0.0)) for s in segments)
+    tiles = [
+        (f"{pci_score}", "Network PCI"),
+        (esc(str(pci_rating)), "Condition"),
+        (f"{scored_len_m:,.0f} m", "Scored length"),
+        (f"{len(segments)}", "Segments scored"),
+    ]
+    tile_html = "".join(
+        f'<td><div class="stat-value">{value}</div>'
+        f'<div class="stat-label">{label}</div></td>'
+        for value, label in tiles
+    )
+
+    band_rows = "".join(
+        f'<tr><td style="{cell} text-align: left;">{b["rating"]}</td>'
+        f'<td style="{cell}">{b["length_m"]:,.0f} m</td>'
+        f'<td style="{cell}">{b["share_pct"]:.1f}%</td></tr>'
+        for b in bands
+    )
+    band_html = (
+        '<h3 style="margin-top: 14px;">Condition profile</h3>'
+        '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
+        f'<tr><th style="{cell}">Condition</th>'
+        f'<th style="{cell}">Length</th>'
+        f'<th style="{cell}">Share of surveyed length</th></tr>'
+        + band_rows
+        + "</table>"
+    )
+
+    street_html = ""
+    if street_segments:
+        worst = sorted(street_segments, key=lambda s: s["pci"])[:10]
+        rows = "".join(
+            f'<tr><td style="{cell} text-align: left;">{esc(str(s["name"]))}</td>'
+            f'<td style="{cell}">{s["length_m"]:,.0f} m</td>'
+            f'<td style="{cell}">{s["pci"]}</td>'
+            f'<td style="{cell}">{s["rating"]}</td>'
+            f'<td style="{cell}">{s["n_defects"]}</td></tr>'
+            for s in worst
+        )
+        shown = (
+            f" (worst {len(worst)} of {len(street_segments)})"
+            if len(street_segments) > len(worst)
+            else ""
+        )
+        street_html = (
+            f'<h3 style="margin-top: 14px;">Worst streets{shown}</h3>'
+            '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
+            f'<tr><th style="{cell}">Street</th><th style="{cell}">Length</th>'
+            f'<th style="{cell}">PCI</th><th style="{cell}">Rating</th>'
+            f'<th style="{cell}">Defects</th></tr>' + rows + "</table>"
+        )
+
+    return f"""
+    <div class="section">
+        <h2>Asset Management Summary</h2>
+        <table class="stats-table"><tr>{tile_html}</tr></table>
+        {band_html}
+        {street_html}
+        <div class="notes" style="margin-top: 12px;">
+            Ontario Regulation 588/17 requires municipalities to publish a
+            current level of service for their road assets, including surface
+            condition. The network PCI above is that kind of measure, produced
+            by a D6433-informed automated screen of dashcam imagery. It is not
+            a certified condition survey and does not by itself discharge any
+            reporting obligation; treat it as a screening layer that tells a
+            qualified inspector where to look first.
+        </div>
+    </div>
+    """
+
+
 def generate_report_html(
     detection_results: list[dict],
     geo_results: list[dict] | None,
@@ -417,6 +570,8 @@ def generate_report_html(
     detections_override: list[dict] | None = None,
     pci_override: tuple[int, str, str] | None = None,
     segments: list[dict] | None = None,
+    street_segments: list[dict] | None = None,
+    route_len_m: float | None = None,
 ) -> str:
     """Generate the full HTML report with safety-priority assessment.
 
@@ -432,6 +587,17 @@ def generate_report_html(
             the length-weighted network PCI); None -> compute from detections.
         segments: Per-segment PCI rows from src.reporting.segments.segment_pci;
             when given, a Segment PCI table is added to the PCI section.
+        street_segments: Street-bounded rows from
+            src.mapping.streets.segments_by_street, as dicts. Empty or None
+            whenever street data was unavailable, which is the documented
+            fail-open state -- the report then carries chainage alone, exactly
+            as it did before street matching existed.
+        route_len_m: Surveyed length in metres, from the ingest manifest's
+            cumulative distance. Accepted and deliberately not printed: it
+            disagrees with the length the segments tile by 82 m on the demo
+            scan, and the asset summary quotes the scored length instead so
+            that its condition profile can be read against its own total.
+            B-Phase 5 reconciles the two and decides which one survives.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
@@ -466,6 +632,8 @@ def generate_report_html(
                 "road segments (type-weighted deducts per segment)"
             )
         segment_table_html = _build_segment_table_html(segments)
+        if street_segments:
+            segment_table_html += _build_street_table_html(street_segments)
     else:
         pci_subtitle = (
             "Based on ASTM D6433 type-weighted deduct values with CDV correction"
@@ -496,6 +664,10 @@ def generate_report_html(
         "visible for review on the Detection page.</div></div>"
         if manholes_excluded
         else ""
+    )
+
+    asset_summary_html = _build_asset_summary_html(
+        segments or [], street_segments, pci_score, pci_rating
     )
 
     # Build methodology
@@ -624,6 +796,7 @@ def generate_report_html(
             f"<td>{r['lat']}</td>"
             f"<td>{r['lon']}</td>"
             f"<td style='font-size:8px;'>{r['deterioration']}</td>"
+            f"<td style='font-size:8px;'>{esc(str(r['action']))}</td>"
             f"</tr>"
             for i, r in enumerate(defect_rows[:MAX_INVENTORY_ROWS])
         )
@@ -642,7 +815,7 @@ def generate_report_html(
             "<tr><th>#</th><th>File</th><th>Defect Type</th><th>Priority</th>"
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
-            "<th>Deterioration Risk</th></tr>"
+            "<th>Deterioration Risk</th><th>Action</th></tr>"
             + inventory_rows
             + "</table>"
             + shown_note
@@ -822,7 +995,7 @@ def generate_report_html(
     </table>
     {segment_table_html}
 </div>
-
+{asset_summary_html}
 <div class="section">
     <h2>Safety Priority Summary</h2>
     {priority_summary_html}

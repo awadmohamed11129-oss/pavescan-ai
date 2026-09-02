@@ -9,6 +9,8 @@ path untested. Tests that grade one specific scorer pass ``method=`` explicitly
 and live in ``test_pci_density.py``.
 """
 
+import itertools
+
 import pytest
 
 from src.reporting.generator import compute_pci_score, generate_report_html
@@ -250,3 +252,234 @@ def test_fully_located_scan_is_unaffected_by_the_guard():
     segs = segment_pci(defects, coords, 100.0)
     assert sum(s["n_defects"] for s in segs) == 4
     assert unplaceable_defects(defects, coords) == 0
+
+
+# --------------------------------------------------------------------------
+# condition_bands -- how much of the surveyed road sits in each rating band
+# --------------------------------------------------------------------------
+
+
+def _rated(rating, length_m):
+    return {"rating": rating, "length_m": length_m}
+
+
+def test_condition_bands_shares_add_up_to_the_whole_survey():
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands(
+        [_rated("Good", 300.0), _rated("Fair", 100.0), _rated("Good", 100.0)]
+    )
+
+    assert {b["rating"]: b["length_m"] for b in bands} == {"Good": 400.0, "Fair": 100.0}
+    assert sum(b["share_pct"] for b in bands) == pytest.approx(100.0)
+    assert [b["share_pct"] for b in bands] == pytest.approx([20.0, 80.0])
+
+
+def test_condition_bands_are_ordered_worst_first():
+    """An asset-management summary leads with the road that needs money."""
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands(
+        [
+            _rated("Good", 100.0),
+            _rated("Failed", 100.0),
+            _rated("Satisfactory", 100.0),
+            _rated("Poor", 100.0),
+        ]
+    )
+
+    assert [b["rating"] for b in bands] == ["Failed", "Poor", "Satisfactory", "Good"]
+
+
+def test_condition_bands_omits_bands_no_segment_landed_in():
+    from src.reporting.segments import condition_bands
+
+    bands = condition_bands([_rated("Good", 500.0)])
+
+    assert [b["rating"] for b in bands] == ["Good"]
+    assert bands[0]["share_pct"] == pytest.approx(100.0)
+
+
+def test_condition_bands_is_empty_when_there_is_nothing_to_survey():
+    from src.reporting.segments import condition_bands
+
+    assert condition_bands([]) == []
+    assert condition_bands([_rated("Good", 0.0)]) == []
+    # A segment the scorer could not rate contributes no length to any band.
+    assert condition_bands([_rated(None, 100.0)]) == []
+
+
+def test_condition_bands_reads_the_real_scorers_output():
+    """Not a hand-built fixture: the shape segment_pci actually returns."""
+    from src.reporting.segments import condition_bands
+
+    coords = _coords(40)
+    segs = segment_pci([], coords, 100.0)
+    bands = condition_bands(segs)
+
+    assert bands
+    assert sum(b["share_pct"] for b in bands) == pytest.approx(100.0)
+    assert sum(b["length_m"] for b in bands) == pytest.approx(
+        sum(s["length_m"] for s in segs)
+    )
+
+
+# --------------------------------------------------------------------------
+# Segments break at clip boundaries
+# --------------------------------------------------------------------------
+#
+# build_chainage credits a recording break as 0 m, so the chainage axis is a
+# concatenation: the next clip's first frame sits exactly where the previous
+# clip's last frame ended. Laying a 100 m grid blind across that axis puts a
+# segment across the seam, and on the demo scan one such segment averaged two
+# places 10 km apart under a single PCI. Reported by Lane V, 2026-08-28.
+
+
+# ~0.000045 deg of latitude is ~5 m, the scan's real frame spacing. It has to
+# stay well under DEFAULT_MAX_GAP_M or every frame is its own run -- which is
+# what the first draft of this fixture did at 50.04 m a step.
+_STEP_LAT = 0.000045
+
+
+def _two_clips(n_each=40, jump_deg=0.05):
+    """Two runs of frames with a jump between them no drive could have made."""
+    coords = {f"a{i:03d}.jpg": (43.75 + i * _STEP_LAT, -79.30) for i in range(n_each)}
+    coords.update(
+        {
+            f"b{i:03d}.jpg": (43.75 + jump_deg + i * _STEP_LAT, -79.30)
+            for i in range(n_each)
+        }
+    )
+    return coords
+
+
+def test_run_bounds_finds_the_seam_between_two_clips():
+    from src.reporting.segments import run_bounds
+
+    coords = _two_clips()
+    runs = run_bounds(coords)
+
+    assert len(runs) == 2
+    # They abut: the gap is credited 0 m, so run 2 starts where run 1 ended.
+    assert runs[0][1] == pytest.approx(runs[1][0])
+    assert runs[0][0] == pytest.approx(0.0)
+
+
+def test_run_bounds_is_one_run_for_one_continuous_drive():
+    from src.reporting.segments import run_bounds
+
+    runs = run_bounds(_coords(30))
+
+    assert len(runs) == 1
+
+
+def test_no_segment_straddles_a_clip_boundary():
+    """The defect itself: a segment must describe one stretch of road."""
+    from src.reporting.segments import run_bounds
+
+    coords = _two_clips()
+    seam = run_bounds(coords)[0][1]
+
+    segs = segment_pci([], coords, 100.0)
+
+    straddling = [s for s in segs if s["start_m"] < seam < s["end_m"]]
+    assert not straddling, straddling
+
+
+def test_a_defect_on_the_last_frame_of_a_clip_stays_in_that_clip():
+    """The seam tie: two places share one metre mark, and one frame owns it.
+
+    `start <= pos < end` hands the shared mark to the LATER segment, so a
+    defect photographed at the end of one clip was credited to the start of
+    the next -- on the demo scan, to a street kilometres away.
+    """
+    coords = _two_clips()
+    seam = build_chainage(coords)["a039.jpg"]
+
+    segs = segment_pci([_defect("a039.jpg")], coords, 100.0)
+
+    holder = next(s for s in segs if s["n_defects"])
+    assert holder["end_m"] == pytest.approx(seam)
+    assert holder["start_m"] < seam
+
+
+def test_a_defect_on_the_first_frame_of_a_clip_stays_in_that_clip():
+    """The other half of the tie: the later clip keeps its own first frame."""
+    coords = _two_clips()
+    seam = build_chainage(coords)["b000.jpg"]
+
+    segs = segment_pci([_defect("b000.jpg")], coords, 100.0)
+
+    holder = next(s for s in segs if s["n_defects"])
+    assert holder["start_m"] == pytest.approx(seam)
+
+
+def test_a_clip_boundary_starts_a_new_segment_exactly_there():
+    from src.reporting.segments import run_bounds
+
+    coords = _two_clips()
+    seam = run_bounds(coords)[0][1]
+
+    segs = segment_pci([], coords, 100.0)
+
+    assert any(s["start_m"] == pytest.approx(seam) for s in segs)
+    # The run's last segment is whatever remained of it, not a padded 100 m.
+    remainder = next(s for s in segs if s["end_m"] == pytest.approx(seam))
+    assert remainder["length_m"] < 100.0
+
+
+def test_breaking_at_clip_boundaries_leaves_the_network_average_alone():
+    """The property the density scorer exists for.
+
+    Its segment score is the overlap-weighted mean of a fixed sample-unit grid,
+    so a length-weighted average over any partition of the same interval is the
+    same number. Where the cuts fall cannot move the headline -- which is what
+    makes fixing the cut safe to ship.
+    """
+    coords = _two_clips()
+    defects = [
+        {
+            "class_name": "D40",
+            "severity": "high",
+            "area_pixels": 4000,
+            "best_frame": f,
+        }
+        for f in list(coords)[::3]
+    ]
+
+    segs = segment_pci(defects, coords, 100.0)
+    assert network_pci(segs)[0] == network_pci(segment_pci(defects, coords, 50.0))[0]
+
+
+def test_segments_still_tile_the_whole_route_without_gaps():
+    coords = _two_clips()
+    segs = segment_pci([], coords, 100.0)
+
+    for prev, nxt in itertools.pairwise(segs):
+        assert nxt["start_m"] == pytest.approx(prev["end_m"])
+    assert segs[0]["start_m"] == pytest.approx(0.0)
+
+
+def test_every_placeable_defect_still_lands_in_a_segment():
+    """A defect on the very last frame used to be saved by a clamp.
+
+    Half-open intervals drop it unless the last segment claims it, and losing
+    one defect from the inventory would be silent.
+    """
+    coords = _two_clips()
+    defects = [
+        {"class_name": "D40", "severity": "low", "area_pixels": 200, "best_frame": f}
+        for f in coords
+    ]
+
+    segs = segment_pci(defects, coords, 100.0)
+
+    assert sum(s["n_defects"] for s in segs) == len(defects)
+
+
+def test_a_one_frame_scan_still_gets_one_segment():
+    """The degenerate case both scorers have to agree on."""
+    coords = {"only.jpg": (43.75, -79.30)}
+
+    assert len(segment_pci([], coords, 100.0)) == 1
+    assert len(segment_pci([], coords, 100.0, method="legacy")) == 1

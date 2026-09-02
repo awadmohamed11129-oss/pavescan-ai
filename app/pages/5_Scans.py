@@ -16,8 +16,8 @@ sys.path.insert(0, str(project_root))
 
 from app.nav import sidebar_nav
 from app.ui import NOTE, apply_theme, page_header, status_chip
-from src.detection.taxonomy import defect_sort_key, is_suspected_pothole
-from src.reporting.pci import exclude_manhole_suspects
+from src.detection.taxonomy import defect_sort_key
+from src.reporting.counts import defect_counts
 from src.video import jobs, scan_store
 
 st.set_page_config(
@@ -81,6 +81,7 @@ def _open_scan(scan_path: str) -> None:
         "compare_labels",
         "report_html",
         "report_pdf",
+        "gis_export",
     ):
         st.session_state.pop(k, None)
     st.session_state["priority_overrides"] = {}
@@ -224,30 +225,25 @@ if active and _results_mtime(active) is not None:
     # so this page agrees with the Report, which excludes them before it counts
     # anything. `defects` stays raw below: the filters and the table are the
     # review surface and a flagged cover has to remain reviewable there.
-    counted = exclude_manhole_suspects(defects)
-    manholes_excluded = len(defects) - len(counted)
+    counts = defect_counts(defects)
     m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("Unique defects", len(counted))
-    m2.metric(
-        "Critical",
-        sum(d.get("safety_priority") == "critical" for d in counted),
-    )
-    m3.metric("Urgent", sum(d.get("safety_priority") == "urgent" for d in counted))
+    m1.metric("Unique defects", counts.total)
+    m2.metric("Critical", counts.critical)
+    m3.metric("Urgent", counts.urgent)
     m4.metric("Frames analyzed", len(frames))
     m5.metric("Distance", f"{dist_m / 1000:.1f} km")
     # "Critical" above means confirmed. Potholes the classifier has not
     # confirmed sit in Urgent as suspected, and this says how many.
-    suspected = sum(1 for d in counted if is_suspected_pothole(d))
-    if suspected:
+    if counts.suspected_potholes:
         st.caption(
-            f"{sum(d.get('safety_priority') == 'critical' for d in counted)} "
-            f"confirmed critical · {suspected} suspected pothole(s) "
+            f"{counts.critical} confirmed critical · "
+            f"{counts.suspected_potholes} suspected pothole(s) "
             "— field-verify within 48 h; detector confidence is low for "
             "this class, so they are not promoted to critical."
         )
-    if manholes_excluded:
+    if counts.manholes_excluded:
         st.caption(
-            f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
+            f"{counts.manholes_excluded} detection(s) flagged as possible manhole/utility "
             "covers — excluded from the counts above. They stay listed below for review."
         )
     st.caption(

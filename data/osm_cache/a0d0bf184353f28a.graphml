@@ -1,0 +1,2473 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d17" for="edge" attr.name="bridge" attr.type="string" />
+  <key id="d16" for="edge" attr.name="maxspeed" attr.type="string" />
+  <key id="d15" for="edge" attr.name="geometry" attr.type="string" />
+  <key id="d14" for="edge" attr.name="length" attr.type="string" />
+  <key id="d13" for="edge" attr.name="reversed" attr.type="string" />
+  <key id="d12" for="edge" attr.name="oneway" attr.type="string" />
+  <key id="d11" for="edge" attr.name="name" attr.type="string" />
+  <key id="d10" for="edge" attr.name="lanes" attr.type="string" />
+  <key id="d9" for="edge" attr.name="highway" attr.type="string" />
+  <key id="d8" for="edge" attr.name="osmid" attr.type="string" />
+  <key id="d7" for="node" attr.name="street_count" attr.type="string" />
+  <key id="d6" for="node" attr.name="highway" attr.type="string" />
+  <key id="d5" for="node" attr.name="x" attr.type="string" />
+  <key id="d4" for="node" attr.name="y" attr.type="string" />
+  <key id="d3" for="graph" attr.name="simplified" attr.type="string" />
+  <key id="d2" for="graph" attr.name="crs" attr.type="string" />
+  <key id="d1" for="graph" attr.name="created_with" attr.type="string" />
+  <key id="d0" for="graph" attr.name="created_date" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="32348079">
+      <data key="d4">43.7950789</data>
+      <data key="d5">-79.2164113</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="32420617">
+      <data key="d4">43.8042935</data>
+      <data key="d5">-79.2171548</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="249723797">
+      <data key="d4">43.7951059</data>
+      <data key="d5">-79.2162737</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="249723798">
+      <data key="d4">43.7981007</data>
+      <data key="d5">-79.2175441</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="249723799">
+      <data key="d4">43.7982044</data>
+      <data key="d5">-79.2175935</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="257892821">
+      <data key="d4">43.8051531</data>
+      <data key="d5">-79.2267173</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="257892823">
+      <data key="d4">43.8062045</data>
+      <data key="d5">-79.2254068</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="257894544">
+      <data key="d4">43.7991976</data>
+      <data key="d5">-79.2128899</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="290782395">
+      <data key="d4">43.7961646</data>
+      <data key="d5">-79.2275366</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="290782889">
+      <data key="d4">43.800915</data>
+      <data key="d5">-79.2262248</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="290783095">
+      <data key="d4">43.8025087</data>
+      <data key="d5">-79.2244897</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="292139776">
+      <data key="d4">43.8066216</data>
+      <data key="d5">-79.2185855</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="292139869">
+      <data key="d4">43.8078004</data>
+      <data key="d5">-79.2156103</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="298845579">
+      <data key="d4">43.8020522</data>
+      <data key="d5">-79.2177037</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="301925069">
+      <data key="d4">43.8017805</data>
+      <data key="d5">-79.2167081</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="301925082">
+      <data key="d4">43.8008052</data>
+      <data key="d5">-79.2173678</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="353143573">
+      <data key="d4">43.8044826</data>
+      <data key="d5">-79.2241942</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="414431597">
+      <data key="d4">43.8040095</data>
+      <data key="d5">-79.2162536</data>
+      <data key="d7">1</data>
+    </node>
+    <node id="414437822">
+      <data key="d4">43.807358</data>
+      <data key="d5">-79.219285</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="414451882">
+      <data key="d4">43.8042777</data>
+      <data key="d5">-79.2172992</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="414461641">
+      <data key="d4">43.8020951</data>
+      <data key="d5">-79.2178478</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="414463960">
+      <data key="d4">43.7972607</data>
+      <data key="d5">-79.2171926</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="414469220">
+      <data key="d4">43.7972288</data>
+      <data key="d5">-79.2173376</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427019548">
+      <data key="d4">43.8016088</data>
+      <data key="d5">-79.2160301</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427019731">
+      <data key="d4">43.8029865</data>
+      <data key="d5">-79.2143912</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427019923">
+      <data key="d4">43.8011816</data>
+      <data key="d5">-79.215347</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427019937">
+      <data key="d4">43.8043516</data>
+      <data key="d5">-79.2164875</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427019939">
+      <data key="d4">43.8042634</data>
+      <data key="d5">-79.2163008</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427031920">
+      <data key="d4">43.8012721</data>
+      <data key="d5">-79.2203956</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427031924">
+      <data key="d4">43.8025344</data>
+      <data key="d5">-79.2230161</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427031959">
+      <data key="d4">43.799183</data>
+      <data key="d5">-79.2267545</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427031979">
+      <data key="d4">43.8026001</data>
+      <data key="d5">-79.2211698</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032000">
+      <data key="d4">43.7990335</data>
+      <data key="d5">-79.2244677</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032003">
+      <data key="d4">43.8055621</data>
+      <data key="d5">-79.220886</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427032022">
+      <data key="d4">43.7995598</data>
+      <data key="d5">-79.2214879</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427032025">
+      <data key="d4">43.8031282</data>
+      <data key="d5">-79.2196032</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427032048">
+      <data key="d4">43.8003188</data>
+      <data key="d5">-79.2217307</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032086">
+      <data key="d4">43.8023681</data>
+      <data key="d5">-79.219405</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032102">
+      <data key="d4">43.7998513</data>
+      <data key="d5">-79.2206234</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032110">
+      <data key="d4">43.7982644</data>
+      <data key="d5">-79.2243243</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032112">
+      <data key="d4">43.8012523</data>
+      <data key="d5">-79.2244947</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032120">
+      <data key="d4">43.7974561</data>
+      <data key="d5">-79.2256083</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032122">
+      <data key="d4">43.7997656</data>
+      <data key="d5">-79.2243333</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427032124">
+      <data key="d4">43.797305</data>
+      <data key="d5">-79.2253242</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032183">
+      <data key="d4">43.7981995</data>
+      <data key="d5">-79.226832</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032207">
+      <data key="d4">43.8004838</data>
+      <data key="d5">-79.2203534</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032282">
+      <data key="d4">43.8013166</data>
+      <data key="d5">-79.21931</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032289">
+      <data key="d4">43.8021945</data>
+      <data key="d5">-79.223851</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032308">
+      <data key="d4">43.8010372</data>
+      <data key="d5">-79.2245107</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032310">
+      <data key="d4">43.7993466</data>
+      <data key="d5">-79.2268491</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032325">
+      <data key="d4">43.8035669</data>
+      <data key="d5">-79.2201145</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032378">
+      <data key="d4">43.800271</data>
+      <data key="d5">-79.2232546</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032397">
+      <data key="d4">43.7993592</data>
+      <data key="d5">-79.2225307</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032566">
+      <data key="d4">43.7981735</data>
+      <data key="d5">-79.2177426</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427032591">
+      <data key="d4">43.8002706</data>
+      <data key="d5">-79.2251486</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032740">
+      <data key="d4">43.8059215</data>
+      <data key="d5">-79.2250181</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032757">
+      <data key="d4">43.8074662</data>
+      <data key="d5">-79.2238197</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427032792">
+      <data key="d4">43.8053297</data>
+      <data key="d5">-79.224537</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041799">
+      <data key="d4">43.8056306</data>
+      <data key="d5">-79.2209419</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041801">
+      <data key="d4">43.8068001</data>
+      <data key="d5">-79.2180121</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041802">
+      <data key="d4">43.8052262</data>
+      <data key="d5">-79.2217832</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041807">
+      <data key="d4">43.8065321</data>
+      <data key="d5">-79.218522</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427041808">
+      <data key="d4">43.8061174</data>
+      <data key="d5">-79.2182152</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041812">
+      <data key="d4">43.8070308</data>
+      <data key="d5">-79.2190131</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041813">
+      <data key="d4">43.8065657</data>
+      <data key="d5">-79.2187453</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427041815">
+      <data key="d4">43.8060677</data>
+      <data key="d5">-79.2183424</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427041816">
+      <data key="d4">43.8064805</data>
+      <data key="d5">-79.2186788</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427045159">
+      <data key="d4">43.7946694</data>
+      <data key="d5">-79.223538</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427045386">
+      <data key="d4">43.7961459</data>
+      <data key="d5">-79.2199241</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427045388">
+      <data key="d4">43.7957827</data>
+      <data key="d5">-79.2237065</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427045660">
+      <data key="d4">43.7959673</data>
+      <data key="d5">-79.224923</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427045769">
+      <data key="d4">43.7950867</data>
+      <data key="d5">-79.224382</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427045957">
+      <data key="d4">43.7954104</data>
+      <data key="d5">-79.2197619</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427051010">
+      <data key="d4">43.7980655</data>
+      <data key="d5">-79.2176995</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="427051014">
+      <data key="d4">43.7982935</data>
+      <data key="d5">-79.2168892</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427051017">
+      <data key="d4">43.7979869</data>
+      <data key="d5">-79.2183677</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427051491">
+      <data key="d4">43.7971355</data>
+      <data key="d5">-79.2190891</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427051518">
+      <data key="d4">43.7968935</data>
+      <data key="d5">-79.2191207</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427181371">
+      <data key="d4">43.8049249</data>
+      <data key="d5">-79.226159</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="427181372">
+      <data key="d4">43.8052137</data>
+      <data key="d5">-79.2266382</data>
+      <data key="d6">traffic_signals</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="747148684">
+      <data key="d4">43.8078433</data>
+      <data key="d5">-79.2241678</data>
+      <data key="d7">3</data>
+    </node>
+    <node id="747148689">
+      <data key="d4">43.806564</data>
+      <data key="d5">-79.2259303</data>
+      <data key="d7">4</data>
+    </node>
+    <node id="747148701">
+      <data key="d4">43.8057924</data>
+      <data key="d5">-79.2271093</data>
+      <data key="d6">turning_circle</data>
+      <data key="d7">1</data>
+    </node>
+    <node id="747148703">
+      <data key="d4">43.8069806</data>
+      <data key="d5">-79.2265274</data>
+      <data key="d7">3</data>
+    </node>
+    <edge source="32420617" target="414451882" id="0">
+      <data key="d8">36738448</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silverbell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">11.72058629943688</data>
+    </edge>
+    <edge source="32420617" target="427019937" id="0">
+      <data key="d8">36737504</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silverbell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">54.0376474469923</data>
+      <data key="d15">LINESTRING (-79.2171548 43.8042935, -79.2170274 43.804311, -79.2169879 43.8043157, -79.2167751 43.804341, -79.2164875 43.8043516)</data>
+    </edge>
+    <edge source="32420617" target="427041808" id="0">
+      <data key="d8">299887484</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">221.84631221614399</data>
+      <data key="d15">LINESTRING (-79.2171548 43.8042935, -79.2172018 43.8045097, -79.2172874 43.8047585, -79.2173582 43.8049217, -79.217482 43.8051546, -79.2176056 43.8053455, -79.2177211 43.8055093, -79.2179304 43.8057645, -79.2181034 43.8059799, -79.2182152 43.8061174)</data>
+    </edge>
+    <edge source="249723797" target="32348079" id="0">
+      <data key="d8">300527076</data>
+      <data key="d9">motorway_link</data>
+      <data key="d10">3</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">11.444957358282696</data>
+    </edge>
+    <edge source="249723797" target="414463960" id="0">
+      <data key="d8">[26720932, 23128749, 26720933]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">50</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">250.75653155865126</data>
+      <data key="d17">yes</data>
+      <data key="d15">LINESTRING (-79.2162737 43.7951059, -79.216331 43.7952399, -79.2163816 43.7953287, -79.2165492 43.7957186, -79.2166413 43.7959203, -79.2169109 43.7965885, -79.2171926 43.7972607)</data>
+    </edge>
+    <edge source="249723798" target="249723799" id="0">
+      <data key="d8">1122061652</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">12.193515409816797</data>
+    </edge>
+    <edge source="249723798" target="427051014" id="0">
+      <data key="d8">36739311</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">57.24236767339228</data>
+      <data key="d15">LINESTRING (-79.2175441 43.7981007, -79.2174195 43.7981278, -79.2170889 43.798201, -79.2168892 43.7982935)</data>
+    </edge>
+    <edge source="249723799" target="427032566" id="0">
+      <data key="d8">36739309</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">12.450067138079206</data>
+    </edge>
+    <edge source="249723799" target="298845579" id="0">
+      <data key="d8">[299887486, 44311414, 36745631]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '4']</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">441.2622616769496</data>
+      <data key="d15">LINESTRING (-79.2175935 43.7982044, -79.2176329 43.7982926, -79.2179574 43.79908, -79.2180687 43.7993537, -79.2181724 43.799659, -79.2182401 43.799919, -79.2182586 43.8001755, -79.2182634 43.8003084, -79.2182602 43.80043, -79.2182397 43.8006505, -79.2181967 43.8008681, -79.2181317 43.8010913, -79.2180516 43.8012957, -79.2179527 43.8015064, -79.2177536 43.8019634, -79.2177037 43.8020522)</data>
+    </edge>
+    <edge source="257892821" target="427181372" id="0">
+      <data key="d8">282947945</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">9.257418770470256</data>
+    </edge>
+    <edge source="257892821" target="427181371" id="0">
+      <data key="d8">36745569</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">52.84616026558278</data>
+      <data key="d15">LINESTRING (-79.2267173 43.8051531, -79.22661 43.8050978, -79.2262861 43.8049291, -79.226159 43.8049249)</data>
+    </edge>
+    <edge source="257892823" target="747148689" id="0">
+      <data key="d8">60142804</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">57.991768124324594</data>
+      <data key="d15">LINESTRING (-79.2254068 43.8062045, -79.2255151 43.8062763, -79.2258615 43.8065164, -79.2259303 43.806564)</data>
+    </edge>
+    <edge source="257892823" target="427032757" id="0">
+      <data key="d8">282947946</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">189.48395437625376</data>
+      <data key="d15">LINESTRING (-79.2254068 43.8062045, -79.2253386 43.8062614, -79.2238197 43.8074662)</data>
+    </edge>
+    <edge source="257892823" target="427181372" id="0">
+      <data key="d8">282947946</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">148.01094910880735</data>
+      <data key="d15">LINESTRING (-79.2254068 43.8062045, -79.2254909 43.8061436, -79.2265329 43.8052975, -79.2266382 43.8052137)</data>
+    </edge>
+    <edge source="257892823" target="427032740" id="0">
+      <data key="d8">1494487721</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">44.44361775836274</data>
+      <data key="d15">LINESTRING (-79.2254068 43.8062045, -79.22531 43.8061431, -79.2251732 43.8060564, -79.2250181 43.8059215)</data>
+    </edge>
+    <edge source="257894544" target="427051014" id="0">
+      <data key="d8">1267116687</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">336.3829641130313</data>
+      <data key="d15">LINESTRING (-79.2128899 43.7991976, -79.2129755 43.7991785, -79.2140293 43.7989267, -79.2158232 43.7985357, -79.2165159 43.7983851, -79.2168892 43.7982935)</data>
+    </edge>
+    <edge source="290782395" target="427051017" id="0">
+      <data key="d8">[1266807654, 552654534, 1266807655]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['5', '4']</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">763.3368328076617</data>
+      <data key="d15">LINESTRING (-79.2275366 43.7961646, -79.2274145 43.796183, -79.2265686 43.7963415, -79.2259816 43.7964586, -79.2233104 43.7969914, -79.2230795 43.7970375, -79.221398 43.7973729, -79.2201307 43.7976146, -79.2187669 43.7979026, -79.2183677 43.7979869)</data>
+    </edge>
+    <edge source="290782889" target="290783095" id="0">
+      <data key="d8">31560508</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">Washburn Way</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">225.76898424312506</data>
+      <data key="d15">LINESTRING (-79.2262248 43.800915, -79.2261521 43.8009741, -79.2250372 43.8019381, -79.2249325 43.8020317, -79.2246654 43.8022884, -79.2245246 43.8024579, -79.2244897 43.8025087)</data>
+    </edge>
+    <edge source="290782889" target="427032591" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">112.2242315018037</data>
+      <data key="d15">LINESTRING (-79.2262248 43.800915, -79.2261194 43.8008526, -79.2251991 43.8003009, -79.2251486 43.8002706)</data>
+    </edge>
+    <edge source="290783095" target="290782889" id="0">
+      <data key="d8">31560508</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">Washburn Way</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">225.76898424312506</data>
+      <data key="d15">LINESTRING (-79.2244897 43.8025087, -79.2245246 43.8024579, -79.2246654 43.8022884, -79.2249325 43.8020317, -79.2250372 43.8019381, -79.2261521 43.8009741, -79.2262248 43.800915)</data>
+    </edge>
+    <edge source="290783095" target="353143573" id="0">
+      <data key="d8">31560508</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">Washburn Way</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">223.89249434824927</data>
+      <data key="d15">LINESTRING (-79.2244897 43.8025087, -79.2244462 43.8025777, -79.2243712 43.8027035, -79.224291 43.8028729, -79.2242064 43.8031362, -79.2241461 43.8034407, -79.2241472 43.8037214, -79.2241665 43.803964, -79.2242079 43.8043836, -79.2241942 43.8044826)</data>
+    </edge>
+    <edge source="290783095" target="427032289" id="0">
+      <data key="d8">36737774</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">62.41027009030833</data>
+      <data key="d15">LINESTRING (-79.2244897 43.8025087, -79.2243781 43.8024623, -79.2243415 43.802447, -79.2241494 43.8023569, -79.2239692 43.8022826, -79.2238801 43.8022176, -79.223851 43.8021945)</data>
+    </edge>
+    <edge source="292139776" target="427041813" id="0">
+      <data key="d8">36738434</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">14.250578615649825</data>
+    </edge>
+    <edge source="292139776" target="427041812" id="0">
+      <data key="d8">299319605</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">59.35322273918401</data>
+      <data key="d15">LINESTRING (-79.2185855 43.8066216, -79.2186318 43.8066887, -79.2188709 43.8069923, -79.2190131 43.8070308)</data>
+    </edge>
+    <edge source="292139869" target="427041801" id="0">
+      <data key="d8">282947948</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">Sewells Road</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">222.56112379714457</data>
+      <data key="d15">LINESTRING (-79.2156103 43.8078004, -79.2157402 43.8077539, -79.2160796 43.8076142, -79.2161027 43.8076048, -79.216116 43.8075994, -79.2162588 43.8075414, -79.2163198 43.8075172, -79.2169681 43.8072428, -79.2170863 43.8071942, -79.2171442 43.8071685, -79.2171713 43.8071565, -79.2175476 43.806998, -79.2178594 43.8068652, -79.2180121 43.8068001)</data>
+    </edge>
+    <edge source="298845579" target="414461641" id="0">
+      <data key="d8">36738000</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">12.509735594927978</data>
+    </edge>
+    <edge source="298845579" target="301925069" id="0">
+      <data key="d8">36737482</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">85.45801372179615</data>
+      <data key="d15">LINESTRING (-79.2177037 43.8020522, -79.2175766 43.8020094, -79.2167081 43.8017805)</data>
+    </edge>
+    <edge source="298845579" target="32420617" id="0">
+      <data key="d8">299887484</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">256.49691036839107</data>
+      <data key="d15">LINESTRING (-79.2177037 43.8020522, -79.2176667 43.8021296, -79.2174145 43.802632, -79.2172775 43.8029353, -79.2172052 43.8031314, -79.2171515 43.8033592, -79.2171211 43.80356, -79.217104 43.8038392, -79.2171196 43.8040712, -79.2171548 43.8042935)</data>
+    </edge>
+    <edge source="301925069" target="301925082" id="0">
+      <data key="d8">27501144</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Kessack Court</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">123.47926727468598</data>
+      <data key="d15">LINESTRING (-79.2167081 43.8017805, -79.2167454 43.8017053, -79.2167574 43.8016811, -79.2168569 43.8014805, -79.2169722 43.8013674, -79.2171321 43.8012482, -79.2172647 43.801131, -79.2173678 43.8008052)</data>
+    </edge>
+    <edge source="301925069" target="427019548" id="0">
+      <data key="d8">36737479</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">57.664498639938415</data>
+      <data key="d15">LINESTRING (-79.2167081 43.8017805, -79.2166215 43.8017586, -79.2160301 43.8016088)</data>
+    </edge>
+    <edge source="301925069" target="298845579" id="0">
+      <data key="d8">36737482</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">85.45801372179615</data>
+      <data key="d15">LINESTRING (-79.2167081 43.8017805, -79.2175766 43.8020094, -79.2177037 43.8020522)</data>
+    </edge>
+    <edge source="301925082" target="301925082" id="0">
+      <data key="d8">27501144</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Kessack Court</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">86.36511666552457</data>
+      <data key="d15">LINESTRING (-79.2173678 43.8008052, -79.2174369 43.8007058, -79.2174653 43.8006309, -79.2174344 43.8005684, -79.2173585 43.8005297, -79.217272 43.8005278, -79.2171989 43.8005563, -79.2171524 43.800607, -79.2171554 43.8006574, -79.2172088 43.8007338, -79.2173678 43.8008052)</data>
+    </edge>
+    <edge source="301925082" target="301925082" id="1">
+      <data key="d8">27501144</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Kessack Court</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">86.36511666552457</data>
+      <data key="d15">LINESTRING (-79.2173678 43.8008052, -79.2172088 43.8007338, -79.2171554 43.8006574, -79.2171524 43.800607, -79.2171989 43.8005563, -79.217272 43.8005278, -79.2173585 43.8005297, -79.2174344 43.8005684, -79.2174653 43.8006309, -79.2174369 43.8007058, -79.2173678 43.8008052)</data>
+    </edge>
+    <edge source="301925082" target="301925069" id="0">
+      <data key="d8">27501144</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Kessack Court</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">123.47926727468598</data>
+      <data key="d15">LINESTRING (-79.2173678 43.8008052, -79.2172647 43.801131, -79.2171321 43.8012482, -79.2169722 43.8013674, -79.2168569 43.8014805, -79.2167574 43.8016811, -79.2167454 43.8017053, -79.2167081 43.8017805)</data>
+    </edge>
+    <edge source="353143573" target="290783095" id="0">
+      <data key="d8">31560508</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">Washburn Way</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">223.89249434824922</data>
+      <data key="d15">LINESTRING (-79.2241942 43.8044826, -79.2242079 43.8043836, -79.2241665 43.803964, -79.2241472 43.8037214, -79.2241461 43.8034407, -79.2242064 43.8031362, -79.224291 43.8028729, -79.2243712 43.8027035, -79.2244462 43.8025777, -79.2244897 43.8025087)</data>
+    </edge>
+    <edge source="353143573" target="427032792" id="0">
+      <data key="d8">36737809</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">99.86310984026456</data>
+      <data key="d15">LINESTRING (-79.2241942 43.8044826, -79.2242172 43.8046035, -79.2242408 43.8047263, -79.2242625 43.8048926, -79.2242836 43.8049955, -79.2243514 43.8050878, -79.2244531 43.8052255, -79.224537 43.8053297)</data>
+    </edge>
+    <edge source="353143573" target="427181371" id="0">
+      <data key="d8">552654535</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">168.52674831463543</data>
+      <data key="d15">LINESTRING (-79.2241942 43.8044826, -79.224362 43.8044822, -79.2244473 43.8044832, -79.2246202 43.8044988, -79.2250395 43.8045365, -79.2252834 43.8045924, -79.2253077 43.804598, -79.2254825 43.804638, -79.2260299 43.8048592, -79.226159 43.8049249)</data>
+    </edge>
+    <edge source="353143573" target="427041802" id="0">
+      <data key="d8">[1483416073, 36737801]</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">['5', '4']</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">212.5905436654981</data>
+      <data key="d15">LINESTRING (-79.2241942 43.8044826, -79.2240821 43.8044926, -79.2238769 43.8045156, -79.2237381 43.8045394, -79.2235992 43.8045632, -79.2233563 43.8046117, -79.2231431 43.8046749, -79.2230007 43.8047214, -79.2226003 43.8048811, -79.2224168 43.8049585, -79.2220088 43.8051273, -79.2217832 43.8052262)</data>
+    </edge>
+    <edge source="414431597" target="427019939" id="0">
+      <data key="d8">36737462</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">28.48539730755705</data>
+      <data key="d15">LINESTRING (-79.2162536 43.8040095, -79.2162883 43.8041962, -79.2163008 43.8042634)</data>
+    </edge>
+    <edge source="414437822" target="427041812" id="0">
+      <data key="d8">42140833</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">42.4239913657546</data>
+    </edge>
+    <edge source="414451882" target="32420617" id="0">
+      <data key="d8">36738448</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silverbell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">11.72058629943688</data>
+    </edge>
+    <edge source="414451882" target="414461641" id="0">
+      <data key="d8">[35347651, 299887485]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '4']</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">250.06656907200215</data>
+      <data key="d15">LINESTRING (-79.2172992 43.8042777, -79.2172673 43.8040671, -79.2172563 43.8038378, -79.2172661 43.8035674, -79.217299 43.8033758, -79.2173521 43.8031612, -79.2174171 43.8029574, -79.217531 43.8026974, -79.217804 43.8021783, -79.2178478 43.8020951)</data>
+    </edge>
+    <edge source="414461641" target="298845579" id="0">
+      <data key="d8">36738000</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">12.509735594927978</data>
+    </edge>
+    <edge source="414461641" target="427032086" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">130.30749378405318</data>
+      <data key="d15">LINESTRING (-79.2178478 43.8020951, -79.2179635 43.8021198, -79.218314 43.8022212, -79.2185713 43.802288, -79.2187037 43.8023224, -79.2189139 43.8023616, -79.2190006 43.802372, -79.2191122 43.8023827, -79.2192822 43.8023782, -79.219405 43.8023681)</data>
+    </edge>
+    <edge source="414461641" target="427032566" id="0">
+      <data key="d8">[36737782, 352702263]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '4']</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">449.36944036044304</data>
+      <data key="d15">LINESTRING (-79.2178478 43.8020951, -79.217887 43.8020144, -79.2180759 43.8016299, -79.2181386 43.8014514, -79.2182301 43.8012408, -79.2183204 43.8009848, -79.2183724 43.8007605, -79.2184121 43.8004385, -79.2184154 43.8002819, -79.2184043 43.8001263, -79.2183891 43.7999694, -79.2183503 43.7997611, -79.2182978 43.7995577, -79.2181467 43.7991575, -79.2179336 43.7986724, -79.2177741 43.7982609, -79.2177426 43.7981735)</data>
+    </edge>
+    <edge source="414463960" target="414469220" id="0">
+      <data key="d8">35350345</data>
+      <data key="d9">secondary_link</data>
+      <data key="d10">2</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">12.166255484870844</data>
+    </edge>
+    <edge source="414463960" target="249723798" id="0">
+      <data key="d8">[26720932, 352702262]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '4']</data>
+      <data key="d16">50</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">97.57344516232449</data>
+      <data key="d15">LINESTRING (-79.2171926 43.7972607, -79.2173028 43.7975255, -79.2175078 43.7980081, -79.2175441 43.7981007)</data>
+    </edge>
+    <edge source="414469220" target="414463960" id="0">
+      <data key="d8">35350345</data>
+      <data key="d9">secondary_link</data>
+      <data key="d10">2</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">12.166255484870844</data>
+    </edge>
+    <edge source="414469220" target="32348079" id="0">
+      <data key="d8">[26720930, 36739306, 26720931, 305653327]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '3']</data>
+      <data key="d16">50</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">250.39568574527172</data>
+      <data key="d17">yes</data>
+      <data key="d15">LINESTRING (-79.2173376 43.7972288, -79.2168918 43.7962135, -79.2166837 43.7956869, -79.2165198 43.7952979, -79.2164716 43.7952038, -79.2164113 43.7950789)</data>
+    </edge>
+    <edge source="427019548" target="427019731" id="0">
+      <data key="d8">36737460</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Quantrell Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">395.85997935867493</data>
+      <data key="d15">LINESTRING (-79.2160301 43.8016088, -79.215995 43.8016731, -79.2159811 43.8016943, -79.2157556 43.8020702, -79.2156937 43.8021436, -79.2156287 43.8022069, -79.2156167 43.8022579, -79.215632 43.8022877, -79.215656 43.802315, -79.2157173 43.802343, -79.2164286 43.8025273, -79.2164845 43.8025667, -79.2165221 43.8026138, -79.2165107 43.8026858, -79.2164693 43.8027827, -79.21633 43.8031876, -79.2162855 43.8032471, -79.2161973 43.8032695, -79.2160969 43.8032515, -79.2159605 43.8032139, -79.2149503 43.8030077, -79.2147571 43.8029883, -79.2144622 43.8029868, -79.2143912 43.8029865)</data>
+    </edge>
+    <edge source="427019548" target="301925069" id="0">
+      <data key="d8">36737479</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">57.664498639938415</data>
+      <data key="d15">LINESTRING (-79.2160301 43.8016088, -79.2166215 43.8017586, -79.2167081 43.8017805)</data>
+    </edge>
+    <edge source="427019548" target="427019923" id="0">
+      <data key="d8">36737493</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">73.70139737736098</data>
+      <data key="d15">LINESTRING (-79.2160301 43.8016088, -79.2159407 43.8015827, -79.2158998 43.8015707, -79.2158072 43.8015281, -79.2157084 43.8014754, -79.2155882 43.8013862, -79.2154675 43.8012944, -79.2154033 43.8012343, -79.215347 43.8011816)</data>
+    </edge>
+    <edge source="427019731" target="427019548" id="0">
+      <data key="d8">36737460</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Quantrell Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">395.859979358675</data>
+      <data key="d15">LINESTRING (-79.2143912 43.8029865, -79.2144622 43.8029868, -79.2147571 43.8029883, -79.2149503 43.8030077, -79.2159605 43.8032139, -79.2160969 43.8032515, -79.2161973 43.8032695, -79.2162855 43.8032471, -79.21633 43.8031876, -79.2164693 43.8027827, -79.2165107 43.8026858, -79.2165221 43.8026138, -79.2164845 43.8025667, -79.2164286 43.8025273, -79.2157173 43.802343, -79.215656 43.802315, -79.215632 43.8022877, -79.2156167 43.8022579, -79.2156287 43.8022069, -79.2156937 43.8021436, -79.2157556 43.8020702, -79.2159811 43.8016943, -79.215995 43.8016731, -79.2160301 43.8016088)</data>
+    </edge>
+    <edge source="427019923" target="427019548" id="0">
+      <data key="d8">36737493</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Wickson Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">73.70139737736096</data>
+      <data key="d15">LINESTRING (-79.215347 43.8011816, -79.2154033 43.8012343, -79.2154675 43.8012944, -79.2155882 43.8013862, -79.2157084 43.8014754, -79.2158072 43.8015281, -79.2158998 43.8015707, -79.2159407 43.8015827, -79.2160301 43.8016088)</data>
+    </edge>
+    <edge source="427019937" target="427019939" id="0">
+      <data key="d8">36737503</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">19.263298368632192</data>
+      <data key="d15">LINESTRING (-79.2164875 43.8043516, -79.2164184 43.8042808, -79.2163008 43.8042634)</data>
+    </edge>
+    <edge source="427019937" target="427019939" id="1">
+      <data key="d8">36737503</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">61.57858698114047</data>
+      <data key="d15">LINESTRING (-79.2164875 43.8043516, -79.2164814 43.8044208, -79.2164223 43.8044755, -79.2163308 43.8044965, -79.2162386 43.8044767, -79.2161781 43.8044227, -79.2161668 43.8043716, -79.2161869 43.804322, -79.2162347 43.8042834, -79.2163008 43.8042634)</data>
+    </edge>
+    <edge source="427019937" target="32420617" id="0">
+      <data key="d8">36737504</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silverbell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">54.0376474469923</data>
+      <data key="d15">LINESTRING (-79.2164875 43.8043516, -79.2167751 43.804341, -79.2169879 43.8043157, -79.2170274 43.804311, -79.2171548 43.8042935)</data>
+    </edge>
+    <edge source="427019939" target="414431597" id="0">
+      <data key="d8">36737462</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">28.48539730755705</data>
+      <data key="d15">LINESTRING (-79.2163008 43.8042634, -79.2162883 43.8041962, -79.2162536 43.8040095)</data>
+    </edge>
+    <edge source="427019939" target="427019937" id="0">
+      <data key="d8">36737503</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">61.57858698114046</data>
+      <data key="d15">LINESTRING (-79.2163008 43.8042634, -79.2162347 43.8042834, -79.2161869 43.804322, -79.2161668 43.8043716, -79.2161781 43.8044227, -79.2162386 43.8044767, -79.2163308 43.8044965, -79.2164223 43.8044755, -79.2164814 43.8044208, -79.2164875 43.8043516)</data>
+    </edge>
+    <edge source="427019939" target="427019937" id="1">
+      <data key="d8">36737503</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Silver Bell Grove</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">19.263298368632192</data>
+      <data key="d15">LINESTRING (-79.2163008 43.8042634, -79.2164184 43.8042808, -79.2164875 43.8043516)</data>
+    </edge>
+    <edge source="427031920" target="427032282" id="0">
+      <data key="d8">36737747</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hatchet Place</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">87.46078957117818</data>
+      <data key="d15">LINESTRING (-79.2203956 43.8012721, -79.2202968 43.8012737, -79.2202594 43.8012743, -79.2194319 43.8012976, -79.2193226 43.8013115, -79.21931 43.8013166)</data>
+    </edge>
+    <edge source="427031920" target="427032207" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">87.73462277649162</data>
+      <data key="d15">LINESTRING (-79.2203956 43.8012721, -79.220393 43.801173, -79.2203812 43.8009828, -79.2203803 43.8009679, -79.2203762 43.8009026, -79.2203618 43.8005512, -79.2203534 43.8004838)</data>
+    </edge>
+    <edge source="427031920" target="427032086" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">159.64592559369328</data>
+      <data key="d15">LINESTRING (-79.2203956 43.8012721, -79.2204065 43.8015104, -79.2203905 43.80162, -79.2203519 43.8017203, -79.2201739 43.801979, -79.220032 43.8021169, -79.2198491 43.802222, -79.2196356 43.8023095, -79.2194285 43.8023621, -79.219405 43.8023681)</data>
+    </edge>
+    <edge source="427031924" target="427031924" id="0">
+      <data key="d8">36737773</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Wiggens Court</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">81.84739747518952</data>
+      <data key="d15">LINESTRING (-79.2230161 43.8025344, -79.2227632 43.8025684, -79.2227208 43.8026448, -79.2227462 43.8027121, -79.2228309 43.8027518, -79.2229283 43.8027549, -79.2230131 43.8027151, -79.22303 43.8026295, -79.2230161 43.8025344)</data>
+    </edge>
+    <edge source="427031924" target="427032289" id="0">
+      <data key="d8">1301846660</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Wiggens Court</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">77.08398296060348</data>
+      <data key="d15">LINESTRING (-79.2230161 43.8025344, -79.2231333 43.8024709, -79.223743 43.8022425, -79.2237831 43.8022275, -79.223851 43.8021945)</data>
+    </edge>
+    <edge source="427031959" target="427032310" id="0">
+      <data key="d8">36737760</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">51.61601785966001</data>
+      <data key="d15">LINESTRING (-79.2267545 43.799183, -79.2268555 43.7991306, -79.2269792 43.7991505, -79.2270389 43.7992325, -79.2269948 43.7993013, -79.2268491 43.7993466)</data>
+    </edge>
+    <edge source="427031959" target="427032310" id="1">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">20.616891132665298</data>
+      <data key="d15">LINESTRING (-79.2267545 43.799183, -79.2267785 43.7992104, -79.226851 43.7992836, -79.2268491 43.7993466)</data>
+    </edge>
+    <edge source="427031959" target="427032110" id="0">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">234.01232132534955</data>
+      <data key="d15">LINESTRING (-79.2267545 43.799183, -79.2267276 43.7991682, -79.2266199 43.7991089, -79.2253993 43.7983517, -79.2253261 43.7983055, -79.2252647 43.7982776, -79.2252034 43.7982496, -79.2251418 43.7982306, -79.2250802 43.7982117, -79.2249933 43.7982103, -79.2249311 43.7982093, -79.2248439 43.798217, -79.2244815 43.79825, -79.22443 43.7982547, -79.2243243 43.7982644)</data>
+    </edge>
+    <edge source="427031979" target="427032025" id="0">
+      <data key="d8">36737768</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Osterhout Place</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">143.61836768619597</data>
+      <data key="d15">LINESTRING (-79.2211698 43.8026001, -79.2210469 43.8025967, -79.2208335 43.8026654, -79.2207071 43.8027355, -79.2205173 43.8028496, -79.2204284 43.8029241, -79.2202784 43.803014, -79.2201344 43.8030537, -79.2197399 43.8031079, -79.2197096 43.8031124, -79.2196032 43.8031282)</data>
+    </edge>
+    <edge source="427031979" target="427031979" id="0">
+      <data key="d8">36737998</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Osterhout Place</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">100.40326356836344</data>
+      <data key="d15">LINESTRING (-79.2211698 43.8026001, -79.2212287 43.8027914, -79.2213092 43.8028372, -79.221432 43.8028281, -79.2215246 43.8027889, -79.2215459 43.8027308, -79.2215248 43.8026103, -79.2214763 43.8025676, -79.2214145 43.8025531, -79.2211698 43.8026001)</data>
+    </edge>
+    <edge source="427032000" target="427032110" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">86.29108404183529</data>
+    </edge>
+    <edge source="427032000" target="427032122" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">85.94686122179918</data>
+      <data key="d15">LINESTRING (-79.2244677 43.7990335, -79.2244731 43.7990695, -79.2245224 43.7994028, -79.2245273 43.7994785, -79.2245191 43.7995424, -79.2244802 43.7996082, -79.2244188 43.7996828, -79.2244022 43.7996989, -79.2243333 43.7997656)</data>
+    </edge>
+    <edge source="427032000" target="427032310" id="0">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">256.7651513013434</data>
+      <data key="d15">LINESTRING (-79.2244677 43.7990335, -79.2245339 43.7990315, -79.2245672 43.799032, -79.2246084 43.7990327, -79.2247002 43.7990386, -79.224754 43.7990424, -79.2248274 43.7990611, -79.2248929 43.7990821, -79.2249418 43.7991099, -79.2250028 43.7991468, -79.225076 43.799193, -79.2261003 43.7998016, -79.2261783 43.799848, -79.2262272 43.7998757, -79.2262767 43.7998855, -79.2263264 43.7998863, -79.2263763 43.799878, -79.2264144 43.7998516, -79.2264796 43.7997319, -79.2268189 43.7993941, -79.2268491 43.7993466)</data>
+    </edge>
+    <edge source="427032003" target="427041799" id="0">
+      <data key="d8">36738435</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">8.839678209234867</data>
+    </edge>
+    <edge source="427032003" target="427032325" id="0">
+      <data key="d8">[36737753, 36737785]</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">251.36774906563298</data>
+      <data key="d15">LINESTRING (-79.220886 43.8055621, -79.2208353 43.8054955, -79.2207288 43.8053559, -79.2206566 43.8052737, -79.2205966 43.8052008, -79.220561 43.8051462, -79.2205499 43.805101, -79.2205393 43.8050378, -79.220547 43.8049958, -79.2205542 43.804957, -79.2207048 43.8046646, -79.2207445 43.8045731, -79.2207879 43.8044515, -79.2207821 43.8043913, -79.2207627 43.8043399, -79.2207518 43.8043035, -79.2206994 43.8041876, -79.2206516 43.8040955, -79.2205719 43.8039399, -79.2205254 43.8038311, -79.2204654 43.8037581, -79.220433 43.8037178, -79.2203684 43.8036756, -79.2202163 43.8036083, -79.2201145 43.8035669)</data>
+    </edge>
+    <edge source="427032003" target="427041816" id="0">
+      <data key="d8">[36738440, 253709260]</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">['2', '3']</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">204.48312167282984</data>
+      <data key="d15">LINESTRING (-79.220886 43.8055621, -79.2207463 43.805615, -79.2199593 43.8059342, -79.2197322 43.8060335, -79.2187997 43.8064327, -79.2186788 43.8064805)</data>
+    </edge>
+    <edge source="427032022" target="427032397" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">86.61354493603247</data>
+      <data key="d15">LINESTRING (-79.2214879 43.7995598, -79.2215927 43.7995395, -79.2223365 43.799396, -79.2225307 43.7993592)</data>
+    </edge>
+    <edge source="427032022" target="427032397" id="1">
+      <data key="d8">36737786</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Howell Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">573.4114135274593</data>
+      <data key="d15">LINESTRING (-79.2214879 43.7995598, -79.2214592 43.7994871, -79.2214509 43.7994662, -79.2213234 43.7991436, -79.2210709 43.7984374, -79.2210252 43.7983017, -79.2210017 43.7982563, -79.221003 43.7982113, -79.2210168 43.7981665, -79.2210427 43.7981309, -79.2210808 43.7981044, -79.2211313 43.7980782, -79.2212152 43.7980727, -79.2224528 43.7978275, -79.2227414 43.7977762, -79.2228779 43.7977414, -79.2229441 43.7977283, -79.2229812 43.7977175, -79.2230402 43.7977203, -79.2231335 43.7977695, -79.2231694 43.797874, -79.2232382 43.7982911, -79.2232493 43.7983363, -79.2232479 43.7983813, -79.2232469 43.7984173, -79.2232209 43.7984529, -79.223182 43.7984936, -79.2231268 43.7985099, -79.2224672 43.7986415, -79.2223821 43.7986559, -79.222344 43.7986823, -79.2223305 43.7987181, -79.222317 43.7987539, -79.2223278 43.7988081, -79.2224903 43.7992495, -79.2225036 43.7992855, -79.2225307 43.7993592)</data>
+    </edge>
+    <edge source="427032022" target="427032102" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">77.6566184984135</data>
+      <data key="d15">LINESTRING (-79.2214879 43.7995598, -79.2213873 43.7995804, -79.2210552 43.7996487, -79.2208422 43.799726, -79.2206234 43.7998513)</data>
+    </edge>
+    <edge source="427032022" target="427032048" id="0">
+      <data key="d8">36737757</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Sachems Place</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">87.19091452612008</data>
+      <data key="d15">LINESTRING (-79.2214879 43.7995598, -79.2215194 43.7996409, -79.2215321 43.7996738, -79.2217331 43.8001924, -79.2217419 43.8002397, -79.2217307 43.8003188)</data>
+    </edge>
+    <edge source="427032025" target="427032325" id="0">
+      <data key="d8">36737745</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Coxworth Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">378.1600057725102</data>
+      <data key="d15">LINESTRING (-79.2196032 43.8031282, -79.2195065 43.8031437, -79.2194766 43.8031485, -79.2193431 43.8031662, -79.2192429 43.8031764, -79.21914 43.8031793, -79.219053 43.8031779, -79.2189671 43.8031737, -79.2189042 43.8031666, -79.2188423 43.803161, -79.2187161 43.8031411, -79.2186319 43.8031263, -79.2185328 43.8031158, -79.2184587 43.8030966, -79.2184093 43.8030868, -79.2183474 43.8030769, -79.2182975 43.8030851, -79.2182597 43.8031025, -79.2182218 43.8031199, -79.2181959 43.8031555, -79.21817 43.8031912, -79.2181687 43.8032362, -79.2181673 43.8032812, -79.2181533 43.803335, -79.2180789 43.803748, -79.2180902 43.8037842, -79.2181143 43.8038115, -79.2181521 43.8038526, -79.2182462 43.8038733, -79.2183597 43.8038935, -79.2187035 43.8039454, -79.2188123 43.8039647, -79.2189018 43.8039731, -79.2190086 43.8039765, -79.2191938 43.8039687, -79.2195674 43.8039502, -79.2196509 43.8039435, -79.2197185 43.8039282, -79.2197625 43.803909, -79.2198128 43.8038873, -79.219856 43.8038582, -79.2198881 43.8038289, -79.2199352 43.8037784, -79.220042 43.8036531, -79.22006 43.8036316, -79.2201145 43.8035669)</data>
+    </edge>
+    <edge source="427032025" target="427032325" id="1">
+      <data key="d8">36737770</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">66.890271564655</data>
+      <data key="d15">LINESTRING (-79.2196032 43.8031282, -79.2196244 43.8031958, -79.2196291 43.8032067, -79.2196476 43.8032502, -79.2196709 43.8033046, -79.2197071 43.8033412, -79.2197679 43.8033871, -79.2198408 43.8034423, -79.2199267 43.8034796, -79.2200112 43.8035221, -79.2201145 43.8035669)</data>
+    </edge>
+    <edge source="427032025" target="427032086" id="0">
+      <data key="d8">36737750</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">86.0031590161286</data>
+      <data key="d15">LINESTRING (-79.2196032 43.8031282, -79.2195865 43.8030625, -79.2194297 43.8024625, -79.2194223 43.8024341, -79.219405 43.8023681)</data>
+    </edge>
+    <edge source="427032025" target="427031979" id="0">
+      <data key="d8">36737768</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Osterhout Place</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">143.61836768619594</data>
+      <data key="d15">LINESTRING (-79.2196032 43.8031282, -79.2197096 43.8031124, -79.2197399 43.8031079, -79.2201344 43.8030537, -79.2202784 43.803014, -79.2204284 43.8029241, -79.2205173 43.8028496, -79.2207071 43.8027355, -79.2208335 43.8026654, -79.2210469 43.8025967, -79.2211698 43.8026001)</data>
+    </edge>
+    <edge source="427032048" target="427032022" id="0">
+      <data key="d8">36737757</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Sachems Place</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">87.19091452612008</data>
+      <data key="d15">LINESTRING (-79.2217307 43.8003188, -79.2217419 43.8002397, -79.2217331 43.8001924, -79.2215321 43.7996738, -79.2215194 43.7996409, -79.2214879 43.7995598)</data>
+    </edge>
+    <edge source="427032048" target="427032048" id="0">
+      <data key="d8">36737796</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Sachems Place</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">94.08750646786285</data>
+      <data key="d15">LINESTRING (-79.2217307 43.8003188, -79.2214979 43.8003893, -79.2214573 43.8004347, -79.2214418 43.8004867, -79.2214653 43.8005468, -79.2215543 43.8005896, -79.2216517 43.8005804, -79.2217506 43.8005672, -79.2218089 43.8005184, -79.2217957 43.8004367, -79.2217307 43.8003188)</data>
+    </edge>
+    <edge source="427032086" target="427032025" id="0">
+      <data key="d8">36737750</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">86.00315901612862</data>
+      <data key="d15">LINESTRING (-79.219405 43.8023681, -79.2194223 43.8024341, -79.2194297 43.8024625, -79.2195865 43.8030625, -79.2196032 43.8031282)</data>
+    </edge>
+    <edge source="427032086" target="427031920" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">159.6459255936933</data>
+      <data key="d15">LINESTRING (-79.219405 43.8023681, -79.2194285 43.8023621, -79.2196356 43.8023095, -79.2198491 43.802222, -79.220032 43.8021169, -79.2201739 43.801979, -79.2203519 43.8017203, -79.2203905 43.80162, -79.2204065 43.8015104, -79.2203956 43.8012721)</data>
+    </edge>
+    <edge source="427032086" target="414461641" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">130.30749378405318</data>
+      <data key="d15">LINESTRING (-79.219405 43.8023681, -79.2192822 43.8023782, -79.2191122 43.8023827, -79.2190006 43.802372, -79.2189139 43.8023616, -79.2187037 43.8023224, -79.2185713 43.802288, -79.218314 43.8022212, -79.2179635 43.8021198, -79.2178478 43.8020951)</data>
+    </edge>
+    <edge source="427032102" target="427032022" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">77.6566184984135</data>
+      <data key="d15">LINESTRING (-79.2206234 43.7998513, -79.2208422 43.799726, -79.2210552 43.7996487, -79.2213873 43.7995804, -79.2214879 43.7995598)</data>
+    </edge>
+    <edge source="427032102" target="427032207" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">75.33934254205693</data>
+      <data key="d15">LINESTRING (-79.2206234 43.7998513, -79.2205925 43.7998794, -79.2205004 43.7999812, -79.2204077 43.8001505, -79.2203542 43.8003053, -79.2203534 43.8004838)</data>
+    </edge>
+    <edge source="427032102" target="427032207" id="1">
+      <data key="d8">36737772</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hutcherson Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">563.802073093053</data>
+      <data key="d15">LINESTRING (-79.2206234 43.7998513, -79.2205577 43.7998127, -79.2205209 43.7997912, -79.2204847 43.7997608, -79.2204482 43.7997333, -79.2204244 43.7996969, -79.220389 43.7996333, -79.2203539 43.7995607, -79.2200984 43.7989535, -79.2198646 43.7984547, -79.2198411 43.7984093, -79.2198049 43.7983727, -79.2197433 43.7983537, -79.2196936 43.7983529, -79.2196061 43.7983696, -79.2189052 43.7985297, -79.2188674 43.7985472, -79.2188418 43.7985738, -79.2188159 43.7986094, -79.2188145 43.7986544, -79.218838 43.7986998, -79.2188848 43.7987995, -79.2189429 43.7989355, -79.2190251 43.7990988, -79.2190791 43.7992436, -79.2191364 43.7994075, -79.2191738 43.7995333, -79.2192099 43.7996534, -79.2192297 43.7997413, -79.2192454 43.7998405, -79.2192611 43.7999399, -79.2192695 43.800075, -79.2192788 43.8001832, -79.2192758 43.8002822, -79.2192729 43.8003812, -79.219284 43.8004264, -79.2192953 43.8004626, -79.2193321 43.8004812, -79.2193815 43.8004909, -79.2194434 43.8005009, -79.2195555 43.8004937, -79.2198664 43.8004895, -79.2202023 43.8004889, -79.22025 43.8004873, -79.2203534 43.8004838)</data>
+    </edge>
+    <edge source="427032110" target="427032000" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">86.29108404183529</data>
+    </edge>
+    <edge source="427032110" target="427032124" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">177.92330384226818</data>
+      <data key="d15">LINESTRING (-79.2243243 43.7982644, -79.2243172 43.7982267, -79.2242393 43.7978148, -79.2242145 43.7976839, -79.2241981 43.7975998, -79.2241927 43.7975406, -79.2242313 43.7974962, -79.2243007 43.7974656, -79.2243756 43.7974583, -79.2250758 43.7973244, -79.225195 43.797305, -79.2253242 43.797305)</data>
+    </edge>
+    <edge source="427032110" target="427031959" id="0">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">234.01232132534957</data>
+      <data key="d15">LINESTRING (-79.2243243 43.7982644, -79.22443 43.7982547, -79.2244815 43.79825, -79.2248439 43.798217, -79.2249311 43.7982093, -79.2249933 43.7982103, -79.2250802 43.7982117, -79.2251418 43.7982306, -79.2252034 43.7982496, -79.2252647 43.7982776, -79.2253261 43.7983055, -79.2253993 43.7983517, -79.2266199 43.7991089, -79.2267276 43.7991682, -79.2267545 43.799183)</data>
+    </edge>
+    <edge source="427032112" target="427032308" id="0">
+      <data key="d8">36737761</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">61.15017170730667</data>
+      <data key="d15">LINESTRING (-79.2244947 43.8012523, -79.2245499 43.8012706, -79.2245779 43.8012799, -79.2246468 43.8012836, -79.2247411 43.8012558, -79.2247809 43.8011907, -79.2247755 43.8011173, -79.2247131 43.8010685, -79.2245107 43.8010372)</data>
+    </edge>
+    <edge source="427032112" target="427032308" id="1">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">23.96090365989041</data>
+      <data key="d15">LINESTRING (-79.2244947 43.8012523, -79.2245053 43.8011623, -79.2245107 43.8010372)</data>
+    </edge>
+    <edge source="427032112" target="427032289" id="0">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">122.11714125647259</data>
+      <data key="d15">LINESTRING (-79.2244947 43.8012523, -79.2244627 43.801389, -79.2244378 43.801434, -79.2244142 43.8014893, -79.2243426 43.8015736, -79.2242035 43.8016819, -79.22388 43.8019671, -79.2238553 43.8020018, -79.223825 43.8020546, -79.2238276 43.8020988, -79.2238369 43.8021647, -79.223851 43.8021945)</data>
+    </edge>
+    <edge source="427032120" target="427032183" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">128.37010343561533</data>
+    </edge>
+    <edge source="427032120" target="427032124" id="0">
+      <data key="d8">36737746</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">61.46742105413263</data>
+      <data key="d15">LINESTRING (-79.2256083 43.7974561, -79.2256628 43.7973383, -79.2256676 43.7972419, -79.2256127 43.7972004, -79.2255455 43.7971785, -79.2254615 43.7971799, -79.2253591 43.7972578, -79.2253242 43.797305)</data>
+    </edge>
+    <edge source="427032120" target="427032124" id="1">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">28.347509123985887</data>
+      <data key="d15">LINESTRING (-79.2256083 43.7974561, -79.2255142 43.7974081, -79.2253932 43.7973376, -79.2253242 43.797305)</data>
+    </edge>
+    <edge source="427032122" target="427032591" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">86.22469828099744</data>
+      <data key="d15">LINESTRING (-79.2243333 43.7997656, -79.2244093 43.7998132, -79.2251486 43.8002706)</data>
+    </edge>
+    <edge source="427032122" target="427032397" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">160.52290631026048</data>
+      <data key="d15">LINESTRING (-79.2243333 43.7997656, -79.2237877 43.7994611, -79.2234803 43.7993483, -79.2232352 43.7993079, -79.2229971 43.7992957, -79.222759 43.7993177, -79.2225307 43.7993592)</data>
+    </edge>
+    <edge source="427032122" target="427032000" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">85.9468612217992</data>
+      <data key="d15">LINESTRING (-79.2243333 43.7997656, -79.2244022 43.7996989, -79.2244188 43.7996828, -79.2244802 43.7996082, -79.2245191 43.7995424, -79.2245273 43.7994785, -79.2245224 43.7994028, -79.2244731 43.7990695, -79.2244677 43.7990335)</data>
+    </edge>
+    <edge source="427032122" target="427032378" id="0">
+      <data key="d8">36737759</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Cheatham Place</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">107.97547688886806</data>
+      <data key="d15">LINESTRING (-79.2243333 43.7997656, -79.22426 43.7998297, -79.2242388 43.7998482, -79.223956 43.800076, -79.2239049 43.8001202, -79.2238542 43.8001554, -79.2237537 43.8001899, -79.2236662 43.8002065, -79.2235787 43.8002231, -79.2233664 43.8002559, -79.2232546 43.800271)</data>
+    </edge>
+    <edge source="427032124" target="427032120" id="0">
+      <data key="d8">36737746</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">61.467421054132615</data>
+      <data key="d15">LINESTRING (-79.2253242 43.797305, -79.2253591 43.7972578, -79.2254615 43.7971799, -79.2255455 43.7971785, -79.2256127 43.7972004, -79.2256676 43.7972419, -79.2256628 43.7973383, -79.2256083 43.7974561)</data>
+    </edge>
+    <edge source="427032124" target="427032120" id="1">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">28.347509123985887</data>
+      <data key="d15">LINESTRING (-79.2253242 43.797305, -79.2253932 43.7973376, -79.2255142 43.7974081, -79.2256083 43.7974561)</data>
+    </edge>
+    <edge source="427032124" target="427032110" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">177.92330384226824</data>
+      <data key="d15">LINESTRING (-79.2253242 43.797305, -79.225195 43.797305, -79.2250758 43.7973244, -79.2243756 43.7974583, -79.2243007 43.7974656, -79.2242313 43.7974962, -79.2241927 43.7975406, -79.2241981 43.7975998, -79.2242145 43.7976839, -79.2242393 43.7978148, -79.2243172 43.7982267, -79.2243243 43.7982644)</data>
+    </edge>
+    <edge source="427032183" target="427032120" id="0">
+      <data key="d8">36737755</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Griffen Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">128.37010343561533</data>
+    </edge>
+    <edge source="427032207" target="427032102" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">75.33934254205693</data>
+      <data key="d15">LINESTRING (-79.2203534 43.8004838, -79.2203542 43.8003053, -79.2204077 43.8001505, -79.2205004 43.7999812, -79.2205925 43.7998794, -79.2206234 43.7998513)</data>
+    </edge>
+    <edge source="427032207" target="427032102" id="1">
+      <data key="d8">36737772</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hutcherson Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">563.8020730930532</data>
+      <data key="d15">LINESTRING (-79.2203534 43.8004838, -79.22025 43.8004873, -79.2202023 43.8004889, -79.2198664 43.8004895, -79.2195555 43.8004937, -79.2194434 43.8005009, -79.2193815 43.8004909, -79.2193321 43.8004812, -79.2192953 43.8004626, -79.219284 43.8004264, -79.2192729 43.8003812, -79.2192758 43.8002822, -79.2192788 43.8001832, -79.2192695 43.800075, -79.2192611 43.7999399, -79.2192454 43.7998405, -79.2192297 43.7997413, -79.2192099 43.7996534, -79.2191738 43.7995333, -79.2191364 43.7994075, -79.2190791 43.7992436, -79.2190251 43.7990988, -79.2189429 43.7989355, -79.2188848 43.7987995, -79.218838 43.7986998, -79.2188145 43.7986544, -79.2188159 43.7986094, -79.2188418 43.7985738, -79.2188674 43.7985472, -79.2189052 43.7985297, -79.2196061 43.7983696, -79.2196936 43.7983529, -79.2197433 43.7983537, -79.2198049 43.7983727, -79.2198411 43.7984093, -79.2198646 43.7984547, -79.2200984 43.7989535, -79.2203539 43.7995607, -79.220389 43.7996333, -79.2204244 43.7996969, -79.2204482 43.7997333, -79.2204847 43.7997608, -79.2205209 43.7997912, -79.2205577 43.7998127, -79.2206234 43.7998513)</data>
+    </edge>
+    <edge source="427032207" target="427031920" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">87.73462277649162</data>
+      <data key="d15">LINESTRING (-79.2203534 43.8004838, -79.2203618 43.8005512, -79.2203762 43.8009026, -79.2203803 43.8009679, -79.2203812 43.8009828, -79.220393 43.801173, -79.2203956 43.8012721)</data>
+    </edge>
+    <edge source="427032282" target="427031920" id="0">
+      <data key="d8">36737747</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hatchet Place</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">87.46078957117818</data>
+      <data key="d15">LINESTRING (-79.21931 43.8013166, -79.2193226 43.8013115, -79.2194319 43.8012976, -79.2202594 43.8012743, -79.2202968 43.8012737, -79.2203956 43.8012721)</data>
+    </edge>
+    <edge source="427032282" target="427032282" id="0">
+      <data key="d8">36737999</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hatchet Place</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">87.23479984090878</data>
+      <data key="d15">LINESTRING (-79.21931 43.8013166, -79.2192196 43.8012956, -79.2191223 43.801294, -79.219031 43.8013204, -79.2189708 43.8013834, -79.2189807 43.801458, -79.2190235 43.8015079, -79.2190959 43.8015369, -79.219186 43.8015228, -79.2192476 43.8014887, -79.2192986 43.8014248, -79.21931 43.8013166)</data>
+    </edge>
+    <edge source="427032282" target="427032282" id="1">
+      <data key="d8">36737999</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Hatchet Place</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">87.23479984090878</data>
+      <data key="d15">LINESTRING (-79.21931 43.8013166, -79.2192986 43.8014248, -79.2192476 43.8014887, -79.219186 43.8015228, -79.2190959 43.8015369, -79.2190235 43.8015079, -79.2189807 43.801458, -79.2189708 43.8013834, -79.219031 43.8013204, -79.2191223 43.801294, -79.2192196 43.8012956, -79.21931 43.8013166)</data>
+    </edge>
+    <edge source="427032289" target="290783095" id="0">
+      <data key="d8">36737774</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">62.41027009030833</data>
+      <data key="d15">LINESTRING (-79.223851 43.8021945, -79.2238801 43.8022176, -79.2239692 43.8022826, -79.2241494 43.8023569, -79.2243415 43.802447, -79.2243781 43.8024623, -79.2244897 43.8025087)</data>
+    </edge>
+    <edge source="427032289" target="427032112" id="0">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">122.11714125647258</data>
+      <data key="d15">LINESTRING (-79.223851 43.8021945, -79.2238369 43.8021647, -79.2238276 43.8020988, -79.223825 43.8020546, -79.2238553 43.8020018, -79.22388 43.8019671, -79.2242035 43.8016819, -79.2243426 43.8015736, -79.2244142 43.8014893, -79.2244378 43.801434, -79.2244627 43.801389, -79.2244947 43.8012523)</data>
+    </edge>
+    <edge source="427032289" target="427031924" id="0">
+      <data key="d8">1301846660</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Wiggens Court</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">77.08398296060346</data>
+      <data key="d15">LINESTRING (-79.223851 43.8021945, -79.2237831 43.8022275, -79.223743 43.8022425, -79.2231333 43.8024709, -79.2230161 43.8025344)</data>
+    </edge>
+    <edge source="427032308" target="427032112" id="0">
+      <data key="d8">36737761</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">61.15017170730667</data>
+      <data key="d15">LINESTRING (-79.2245107 43.8010372, -79.2247131 43.8010685, -79.2247755 43.8011173, -79.2247809 43.8011907, -79.2247411 43.8012558, -79.2246468 43.8012836, -79.2245779 43.8012799, -79.2245499 43.8012706, -79.2244947 43.8012523)</data>
+    </edge>
+    <edge source="427032308" target="427032112" id="1">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">23.96090365989041</data>
+      <data key="d15">LINESTRING (-79.2245107 43.8010372, -79.2245053 43.8011623, -79.2244947 43.8012523)</data>
+    </edge>
+    <edge source="427032308" target="427032591" id="0">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">102.5001996544028</data>
+      <data key="d15">LINESTRING (-79.2245107 43.8010372, -79.2245195 43.8009806, -79.2245276 43.8008948, -79.2245427 43.8008324, -79.2245751 43.8007739, -79.2246052 43.8007342, -79.2250542 43.8003497, -79.2250808 43.8003274, -79.2251486 43.8002706)</data>
+    </edge>
+    <edge source="427032310" target="427031959" id="0">
+      <data key="d8">36737760</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">51.61601785966001</data>
+      <data key="d15">LINESTRING (-79.2268491 43.7993466, -79.2269948 43.7993013, -79.2270389 43.7992325, -79.2269792 43.7991505, -79.2268555 43.7991306, -79.2267545 43.799183)</data>
+    </edge>
+    <edge source="427032310" target="427031959" id="1">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">20.616891132665298</data>
+      <data key="d15">LINESTRING (-79.2268491 43.7993466, -79.226851 43.7992836, -79.2267785 43.7992104, -79.2267545 43.799183)</data>
+    </edge>
+    <edge source="427032310" target="427032000" id="0">
+      <data key="d8">36737771</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Gorsey Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">256.7651513013433</data>
+      <data key="d15">LINESTRING (-79.2268491 43.7993466, -79.2268189 43.7993941, -79.2264796 43.7997319, -79.2264144 43.7998516, -79.2263763 43.799878, -79.2263264 43.7998863, -79.2262767 43.7998855, -79.2262272 43.7998757, -79.2261783 43.799848, -79.2261003 43.7998016, -79.225076 43.799193, -79.2250028 43.7991468, -79.2249418 43.7991099, -79.2248929 43.7990821, -79.2248274 43.7990611, -79.224754 43.7990424, -79.2247002 43.7990386, -79.2246084 43.7990327, -79.2245672 43.799032, -79.2245339 43.7990315, -79.2244677 43.7990335)</data>
+    </edge>
+    <edge source="427032325" target="427032025" id="0">
+      <data key="d8">36737745</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Coxworth Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">378.16000577251015</data>
+      <data key="d15">LINESTRING (-79.2201145 43.8035669, -79.22006 43.8036316, -79.220042 43.8036531, -79.2199352 43.8037784, -79.2198881 43.8038289, -79.219856 43.8038582, -79.2198128 43.8038873, -79.2197625 43.803909, -79.2197185 43.8039282, -79.2196509 43.8039435, -79.2195674 43.8039502, -79.2191938 43.8039687, -79.2190086 43.8039765, -79.2189018 43.8039731, -79.2188123 43.8039647, -79.2187035 43.8039454, -79.2183597 43.8038935, -79.2182462 43.8038733, -79.2181521 43.8038526, -79.2181143 43.8038115, -79.2180902 43.8037842, -79.2180789 43.803748, -79.2181533 43.803335, -79.2181673 43.8032812, -79.2181687 43.8032362, -79.21817 43.8031912, -79.2181959 43.8031555, -79.2182218 43.8031199, -79.2182597 43.8031025, -79.2182975 43.8030851, -79.2183474 43.8030769, -79.2184093 43.8030868, -79.2184587 43.8030966, -79.2185328 43.8031158, -79.2186319 43.8031263, -79.2187161 43.8031411, -79.2188423 43.803161, -79.2189042 43.8031666, -79.2189671 43.8031737, -79.219053 43.8031779, -79.21914 43.8031793, -79.2192429 43.8031764, -79.2193431 43.8031662, -79.2194766 43.8031485, -79.2195065 43.8031437, -79.2196032 43.8031282)</data>
+    </edge>
+    <edge source="427032325" target="427032025" id="1">
+      <data key="d8">36737770</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">66.89027156465501</data>
+      <data key="d15">LINESTRING (-79.2201145 43.8035669, -79.2200112 43.8035221, -79.2199267 43.8034796, -79.2198408 43.8034423, -79.2197679 43.8033871, -79.2197071 43.8033412, -79.2196709 43.8033046, -79.2196476 43.8032502, -79.2196291 43.8032067, -79.2196244 43.8031958, -79.2196032 43.8031282)</data>
+    </edge>
+    <edge source="427032325" target="427032003" id="0">
+      <data key="d8">[36737785, 36737753]</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">251.367749065633</data>
+      <data key="d15">LINESTRING (-79.2201145 43.8035669, -79.2202163 43.8036083, -79.2203684 43.8036756, -79.220433 43.8037178, -79.2204654 43.8037581, -79.2205254 43.8038311, -79.2205719 43.8039399, -79.2206516 43.8040955, -79.2206994 43.8041876, -79.2207518 43.8043035, -79.2207627 43.8043399, -79.2207821 43.8043913, -79.2207879 43.8044515, -79.2207445 43.8045731, -79.2207048 43.8046646, -79.2205542 43.804957, -79.220547 43.8049958, -79.2205393 43.8050378, -79.2205499 43.805101, -79.220561 43.8051462, -79.2205966 43.8052008, -79.2206566 43.8052737, -79.2207288 43.8053559, -79.2208353 43.8054955, -79.220886 43.8055621)</data>
+    </edge>
+    <edge source="427032378" target="427032122" id="0">
+      <data key="d8">36737759</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Cheatham Place</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">107.97547688886806</data>
+      <data key="d15">LINESTRING (-79.2232546 43.800271, -79.2233664 43.8002559, -79.2235787 43.8002231, -79.2236662 43.8002065, -79.2237537 43.8001899, -79.2238542 43.8001554, -79.2239049 43.8001202, -79.223956 43.800076, -79.2242388 43.7998482, -79.22426 43.7998297, -79.2243333 43.7997656)</data>
+    </edge>
+    <edge source="427032378" target="427032378" id="0">
+      <data key="d8">36737795</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Cheatham Place</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">95.17648243632837</data>
+      <data key="d15">LINESTRING (-79.2232546 43.800271, -79.2230627 43.8001051, -79.222942 43.8000899, -79.2228509 43.8001265, -79.2228419 43.8002015, -79.222861 43.8002726, -79.2228763 43.8003161, -79.2229304 43.8003242, -79.222978 43.8003314, -79.2232546 43.800271)</data>
+    </edge>
+    <edge source="427032397" target="427032122" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">160.52290631026048</data>
+      <data key="d15">LINESTRING (-79.2225307 43.7993592, -79.222759 43.7993177, -79.2229971 43.7992957, -79.2232352 43.7993079, -79.2234803 43.7993483, -79.2237877 43.7994611, -79.2243333 43.7997656)</data>
+    </edge>
+    <edge source="427032397" target="427032022" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">86.61354493603247</data>
+      <data key="d15">LINESTRING (-79.2225307 43.7993592, -79.2223365 43.799396, -79.2215927 43.7995395, -79.2214879 43.7995598)</data>
+    </edge>
+    <edge source="427032397" target="427032022" id="1">
+      <data key="d8">36737786</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Howell Square</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">573.4114135274594</data>
+      <data key="d15">LINESTRING (-79.2225307 43.7993592, -79.2225036 43.7992855, -79.2224903 43.7992495, -79.2223278 43.7988081, -79.222317 43.7987539, -79.2223305 43.7987181, -79.222344 43.7986823, -79.2223821 43.7986559, -79.2224672 43.7986415, -79.2231268 43.7985099, -79.223182 43.7984936, -79.2232209 43.7984529, -79.2232469 43.7984173, -79.2232479 43.7983813, -79.2232493 43.7983363, -79.2232382 43.7982911, -79.2231694 43.797874, -79.2231335 43.7977695, -79.2230402 43.7977203, -79.2229812 43.7977175, -79.2229441 43.7977283, -79.2228779 43.7977414, -79.2227414 43.7977762, -79.2224528 43.7978275, -79.2212152 43.7980727, -79.2211313 43.7980782, -79.2210808 43.7981044, -79.2210427 43.7981309, -79.2210168 43.7981665, -79.221003 43.7982113, -79.2210017 43.7982563, -79.2210252 43.7983017, -79.2210709 43.7984374, -79.2213234 43.7991436, -79.2214509 43.7994662, -79.2214592 43.7994871, -79.2214879 43.7995598)</data>
+    </edge>
+    <edge source="427032566" target="427051010" id="0">
+      <data key="d8">36739307</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">12.497338205303041</data>
+    </edge>
+    <edge source="427032566" target="427051017" id="0">
+      <data key="d8">36739312</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">54.84347875142482</data>
+      <data key="d15">LINESTRING (-79.2177426 43.7981735, -79.2178703 43.7981441, -79.2182209 43.798064, -79.2183677 43.7979869)</data>
+    </edge>
+    <edge source="427032591" target="290782889" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">112.2242315018037</data>
+      <data key="d15">LINESTRING (-79.2251486 43.8002706, -79.2251991 43.8003009, -79.2261194 43.8008526, -79.2262248 43.800915)</data>
+    </edge>
+    <edge source="427032591" target="427032122" id="0">
+      <data key="d8">36737754</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Berner Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">86.22469828099744</data>
+      <data key="d15">LINESTRING (-79.2251486 43.8002706, -79.2244093 43.7998132, -79.2243333 43.7997656)</data>
+    </edge>
+    <edge source="427032591" target="427032308" id="0">
+      <data key="d8">36737781</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Nahanni Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">102.50019965440282</data>
+      <data key="d15">LINESTRING (-79.2251486 43.8002706, -79.2250808 43.8003274, -79.2250542 43.8003497, -79.2246052 43.8007342, -79.2245751 43.8007739, -79.2245427 43.8008324, -79.2245276 43.8008948, -79.2245195 43.8009806, -79.2245107 43.8010372)</data>
+    </edge>
+    <edge source="427032740" target="427032792" id="0">
+      <data key="d8">[1348026763, 1494487717]</data>
+      <data key="d9">residential</data>
+      <data key="d11">Priya Lane</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">228.3554883871213</data>
+      <data key="d15">LINESTRING (-79.2250181 43.8059215, -79.225095 43.805892, -79.2252939 43.8058156, -79.2253299 43.8057866, -79.2254508 43.8056893, -79.2257851 43.8054202, -79.2258819 43.8053423, -79.2258624 43.8052579, -79.2256566 43.8051492, -79.2254513 43.8050407, -79.2254206 43.8050354, -79.225339 43.8050212, -79.2252121 43.8050698, -79.2248705 43.8052013, -79.2246261 43.8052953, -79.224537 43.8053297)</data>
+    </edge>
+    <edge source="427032740" target="427032792" id="1">
+      <data key="d8">1494487721</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">76.29567402900672</data>
+      <data key="d15">LINESTRING (-79.2250181 43.8059215, -79.2248435 43.8057034, -79.224537 43.8053297)</data>
+    </edge>
+    <edge source="427032740" target="257892823" id="0">
+      <data key="d8">1494487721</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">44.443617758362734</data>
+      <data key="d15">LINESTRING (-79.2250181 43.8059215, -79.2251732 43.8060564, -79.22531 43.8061431, -79.2254068 43.8062045)</data>
+    </edge>
+    <edge source="427032757" target="747148684" id="0">
+      <data key="d8">60142799</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">51.15627425063276</data>
+      <data key="d15">LINESTRING (-79.2238197 43.8074662, -79.2239135 43.8075442, -79.2239399 43.8075669, -79.2240564 43.8076568, -79.2241178 43.8077347, -79.2241678 43.8078433)</data>
+    </edge>
+    <edge source="427032757" target="257892823" id="0">
+      <data key="d8">282947946</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">189.48395437625376</data>
+      <data key="d15">LINESTRING (-79.2238197 43.8074662, -79.2253386 43.8062614, -79.2254068 43.8062045)</data>
+    </edge>
+    <edge source="427032792" target="353143573" id="0">
+      <data key="d8">36737809</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">99.86310984026457</data>
+      <data key="d15">LINESTRING (-79.224537 43.8053297, -79.2244531 43.8052255, -79.2243514 43.8050878, -79.2242836 43.8049955, -79.2242625 43.8048926, -79.2242408 43.8047263, -79.2242172 43.8046035, -79.2241942 43.8044826)</data>
+    </edge>
+    <edge source="427032792" target="427032740" id="0">
+      <data key="d8">[1348026763, 1494487717]</data>
+      <data key="d9">residential</data>
+      <data key="d11">Priya Lane</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">228.3554883871213</data>
+      <data key="d15">LINESTRING (-79.224537 43.8053297, -79.2246261 43.8052953, -79.2248705 43.8052013, -79.2252121 43.8050698, -79.225339 43.8050212, -79.2254206 43.8050354, -79.2254513 43.8050407, -79.2256566 43.8051492, -79.2258624 43.8052579, -79.2258819 43.8053423, -79.2257851 43.8054202, -79.2254508 43.8056893, -79.2253299 43.8057866, -79.2252939 43.8058156, -79.225095 43.805892, -79.2250181 43.8059215)</data>
+    </edge>
+    <edge source="427032792" target="427032740" id="1">
+      <data key="d8">1494487721</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Liben Way</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">76.29567402900672</data>
+      <data key="d15">LINESTRING (-79.224537 43.8053297, -79.2248435 43.8057034, -79.2250181 43.8059215)</data>
+    </edge>
+    <edge source="427041799" target="427032003" id="0">
+      <data key="d8">36738435</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Blackwell Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">8.839678209234867</data>
+    </edge>
+    <edge source="427041799" target="427041802" id="0">
+      <data key="d8">36738433</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">82.15425633124516</data>
+      <data key="d15">LINESTRING (-79.2209419 43.8056306, -79.221091 43.8055739, -79.2216975 43.8053164, -79.2217832 43.8052262)</data>
+    </edge>
+    <edge source="427041801" target="292139776" id="0">
+      <data key="d8">36738439</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">3</data>
+      <data key="d11">Sewells Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">50.77229281003025</data>
+      <data key="d15">LINESTRING (-79.2180121 43.8068001, -79.2181843 43.8067818, -79.218295 43.8067401, -79.2184913 43.8066573, -79.2185855 43.8066216)</data>
+    </edge>
+    <edge source="427041801" target="292139869" id="0">
+      <data key="d8">282947948</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">Sewells Road</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">222.56112379714457</data>
+      <data key="d15">LINESTRING (-79.2180121 43.8068001, -79.2178594 43.8068652, -79.2175476 43.806998, -79.2171713 43.8071565, -79.2171442 43.8071685, -79.2170863 43.8071942, -79.2169681 43.8072428, -79.2163198 43.8075172, -79.2162588 43.8075414, -79.216116 43.8075994, -79.2161027 43.8076048, -79.2160796 43.8076142, -79.2157402 43.8077539, -79.2156103 43.8078004)</data>
+    </edge>
+    <edge source="427041802" target="353143573" id="0">
+      <data key="d8">[36737801, 1483416073]</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">['5', '4']</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">212.59054366549813</data>
+      <data key="d15">LINESTRING (-79.2217832 43.8052262, -79.2220088 43.8051273, -79.2224168 43.8049585, -79.2226003 43.8048811, -79.2230007 43.8047214, -79.2231431 43.8046749, -79.2233563 43.8046117, -79.2235992 43.8045632, -79.2237381 43.8045394, -79.2238769 43.8045156, -79.2240821 43.8044926, -79.2241942 43.8044826)</data>
+    </edge>
+    <edge source="427041802" target="427032003" id="0">
+      <data key="d8">36738437</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">81.60879234201366</data>
+      <data key="d15">LINESTRING (-79.2217832 43.8052262, -79.22163 43.8052508, -79.2210347 43.8054993, -79.220886 43.8055621)</data>
+    </edge>
+    <edge source="427041807" target="292139776" id="0">
+      <data key="d8">1122061739</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">11.180685908520571</data>
+    </edge>
+    <edge source="427041807" target="427041801" id="0">
+      <data key="d8">36738441</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Sewells Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">51.37225035531766</data>
+      <data key="d15">LINESTRING (-79.218522 43.8065321, -79.2184252 43.8065709, -79.2181071 43.8067084, -79.2180121 43.8068001)</data>
+    </edge>
+    <edge source="427041808" target="427041815" id="0">
+      <data key="d8">36738443</data>
+      <data key="d9">secondary_link</data>
+      <data key="d10">2</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">11.60754273360348</data>
+    </edge>
+    <edge source="427041808" target="427041807" id="0">
+      <data key="d8">299319603</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">52.27364050730721</data>
+      <data key="d15">LINESTRING (-79.2182152 43.8061174, -79.2184676 43.8064576, -79.218522 43.8065321)</data>
+    </edge>
+    <edge source="427041812" target="414437822" id="0">
+      <data key="d8">42140833</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">42.4239913657546</data>
+    </edge>
+    <edge source="427041812" target="427041813" id="0">
+      <data key="d8">36738444</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">57.569620116705806</data>
+      <data key="d15">LINESTRING (-79.2190131 43.8070308, -79.2190282 43.806941, -79.2187923 43.8066326, -79.2187453 43.8065657)</data>
+    </edge>
+    <edge source="427041813" target="427041816" id="0">
+      <data key="d8">36738446</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">10.873409149376874</data>
+    </edge>
+    <edge source="427041813" target="427041799" id="0">
+      <data key="d8">36738436</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">204.67188678417014</data>
+      <data key="d15">LINESTRING (-79.2187453 43.8065657, -79.2188706 43.8065186, -79.2191575 43.8063943, -79.2208014 43.8056907, -79.2209419 43.8056306)</data>
+    </edge>
+    <edge source="427041815" target="427041808" id="0">
+      <data key="d8">36738443</data>
+      <data key="d9">secondary_link</data>
+      <data key="d10">2</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">11.60754273360348</data>
+    </edge>
+    <edge source="427041815" target="414451882" id="0">
+      <data key="d8">[299887785, 36738447]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '3']</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">217.69086602422465</data>
+      <data key="d15">LINESTRING (-79.2183424 43.8060677, -79.2178594 43.8054604, -79.2177451 43.8053057, -79.2176246 43.8051231, -79.2175046 43.8048973, -79.2174307 43.8047341, -79.2173472 43.8044812, -79.2172992 43.8042777)</data>
+    </edge>
+    <edge source="427041816" target="427041807" id="0">
+      <data key="d8">36738438</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">13.829232449465103</data>
+    </edge>
+    <edge source="427041816" target="427041815" id="0">
+      <data key="d8">36738445</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">53.252211695606874</data>
+      <data key="d15">LINESTRING (-79.2186788 43.8064805, -79.2186208 43.8064116, -79.2183424 43.8060677)</data>
+    </edge>
+    <edge source="427045159" target="427045388" id="0">
+      <data key="d8">36738921</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Dowswell Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">536.7347065163488</data>
+      <data key="d15">LINESTRING (-79.223538 43.7946694, -79.2234776 43.7946819, -79.2233819 43.7947009, -79.2232366 43.794734, -79.2226748 43.7948461, -79.2212503 43.795121, -79.2210165 43.7951488, -79.2209175 43.7951505, -79.2208332 43.7951752, -79.2207971 43.7952108, -79.2207824 43.7952564, -79.2208268 43.7953244, -79.2208616 43.7954547, -79.2209292 43.7957964, -79.2209361 43.7958434, -79.2209677 43.795878, -79.2210225 43.7959097, -79.2211198 43.7959214, -79.2212097 43.7958994, -79.2226485 43.7956132, -79.2227997 43.795582, -79.2229768 43.7955783, -79.2231773 43.7956353, -79.2235762 43.7957464, -79.2236107 43.795756, -79.2237065 43.7957827)</data>
+    </edge>
+    <edge source="427045386" target="427045957" id="0">
+      <data key="d8">36738906</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">82.81365049494384</data>
+    </edge>
+    <edge source="427045386" target="427045388" id="0">
+      <data key="d8">36738906</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">366.1088531208866</data>
+      <data key="d15">LINESTRING (-79.2199241 43.7961459, -79.2200057 43.7962912, -79.2201347 43.7964138, -79.220279 43.7965298, -79.2204383 43.7966016, -79.2206111 43.7966588, -79.2208424 43.7966967, -79.2211172 43.7966956, -79.2219903 43.7965296, -79.2228224 43.7963679, -79.2231205 43.7962937, -79.2232516 43.7962432, -79.2233624 43.796183, -79.2235682 43.7960002, -79.2237065 43.7957827)</data>
+    </edge>
+    <edge source="427045386" target="427051518" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">138.08873013570133</data>
+      <data key="d15">LINESTRING (-79.2199241 43.7961459, -79.2198303 43.796167, -79.2197863 43.7961768, -79.219301 43.7962858, -79.2191509 43.7963176, -79.21908 43.7963361, -79.2190422 43.7963535, -79.2190168 43.7963712, -79.2189912 43.7963978, -79.2189779 43.7964246, -79.2189644 43.7964604, -79.2189755 43.7965056, -79.2191207 43.7968935)</data>
+    </edge>
+    <edge source="427045388" target="427045769" id="0">
+      <data key="d8">36738829</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">96.37078265565349</data>
+      <data key="d15">LINESTRING (-79.2237065 43.7957827, -79.2239753 43.795368, -79.2240899 43.7952608, -79.2243142 43.7951271, -79.224382 43.7950867)</data>
+    </edge>
+    <edge source="427045388" target="427045386" id="0">
+      <data key="d8">36738906</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">366.1088531208865</data>
+      <data key="d15">LINESTRING (-79.2237065 43.7957827, -79.2235682 43.7960002, -79.2233624 43.796183, -79.2232516 43.7962432, -79.2231205 43.7962937, -79.2228224 43.7963679, -79.2219903 43.7965296, -79.2211172 43.7966956, -79.2208424 43.7966967, -79.2206111 43.7966588, -79.2204383 43.7966016, -79.220279 43.7965298, -79.2201347 43.7964138, -79.2200057 43.7962912, -79.2199241 43.7961459)</data>
+    </edge>
+    <edge source="427045388" target="427045159" id="0">
+      <data key="d8">36738921</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Dowswell Drive</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">536.7347065163486</data>
+      <data key="d15">LINESTRING (-79.2237065 43.7957827, -79.2236107 43.795756, -79.2235762 43.7957464, -79.2231773 43.7956353, -79.2229768 43.7955783, -79.2227997 43.795582, -79.2226485 43.7956132, -79.2212097 43.7958994, -79.2211198 43.7959214, -79.2210225 43.7959097, -79.2209677 43.795878, -79.2209361 43.7958434, -79.2209292 43.7957964, -79.2208616 43.7954547, -79.2208268 43.7953244, -79.2207824 43.7952564, -79.2207971 43.7952108, -79.2208332 43.7951752, -79.2209175 43.7951505, -79.2210165 43.7951488, -79.2212503 43.795121, -79.2226748 43.7948461, -79.2232366 43.794734, -79.2233819 43.7947009, -79.2234776 43.7946819, -79.223538 43.7946694)</data>
+    </edge>
+    <edge source="427045388" target="427045660" id="0">
+      <data key="d8">36745890</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Goskin Court</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">104.98859028430671</data>
+      <data key="d15">LINESTRING (-79.2237065 43.7957827, -79.2238123 43.7958148, -79.2238493 43.7958261, -79.2244398 43.7960208, -79.2245813 43.7960431, -79.2246756 43.79603, -79.2247459 43.7960189, -79.2248101 43.7960016, -79.2248727 43.7959845, -79.224923 43.7959673)</data>
+    </edge>
+    <edge source="427045660" target="427045388" id="0">
+      <data key="d8">36745890</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Goskin Court</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">104.98859028430671</data>
+      <data key="d15">LINESTRING (-79.224923 43.7959673, -79.2248727 43.7959845, -79.2248101 43.7960016, -79.2247459 43.7960189, -79.2246756 43.79603, -79.2245813 43.7960431, -79.2244398 43.7960208, -79.2238493 43.7958261, -79.2238123 43.7958148, -79.2237065 43.7957827)</data>
+    </edge>
+    <edge source="427045660" target="427045660" id="0">
+      <data key="d8">1493519292</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Goskin Court</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">76.26437811765521</data>
+      <data key="d15">LINESTRING (-79.224923 43.7959673, -79.2250743 43.7959869, -79.2251728 43.7959482, -79.2252013 43.795877, -79.2251743 43.7958103, -79.2251092 43.7957721, -79.225043 43.7957665, -79.2249807 43.7957833, -79.2249496 43.7958143, -79.2249301 43.7958564, -79.224923 43.7959673)</data>
+    </edge>
+    <edge source="427045769" target="427045388" id="0">
+      <data key="d8">36738829</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">96.37078265565349</data>
+      <data key="d15">LINESTRING (-79.224382 43.7950867, -79.2243142 43.7951271, -79.2240899 43.7952608, -79.2239753 43.795368, -79.2237065 43.7957827)</data>
+    </edge>
+    <edge source="427045957" target="427045386" id="0">
+      <data key="d8">36738906</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Burrows Hall Boulevard</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">82.81365049494384</data>
+    </edge>
+    <edge source="427045957" target="427051491" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">403.17716413257455</data>
+      <data key="d15">LINESTRING (-79.2197619 43.7954104, -79.2196601 43.7954329, -79.2196172 43.7954423, -79.2183378 43.7957246, -79.2179023 43.7958186, -79.2178394 43.7958447, -79.2178016 43.7958621, -79.217776 43.7958887, -79.2177627 43.7959155, -79.2177614 43.7959605, -79.2177727 43.7959967, -79.2178025 43.7961152, -79.2179196 43.7964611, -79.2181395 43.7971332, -79.2181465 43.7972253, -79.2181827 43.7972619, -79.2182194 43.7972805, -79.2182562 43.797299, -79.2182934 43.7972996, -79.2183431 43.7973004, -79.2189796 43.7971537, -79.2190891 43.7971355)</data>
+    </edge>
+    <edge source="427051010" target="249723798" id="0">
+      <data key="d8">36739313</data>
+      <data key="d9">secondary</data>
+      <data key="d10">2</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">13.071954319558124</data>
+    </edge>
+    <edge source="427051010" target="414469220" id="0">
+      <data key="d8">[36739308, 404568549]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['2', '3']</data>
+      <data key="d16">50</data>
+      <data key="d11">Neilson Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">97.47271840549108</data>
+      <data key="d15">LINESTRING (-79.2176995 43.7980655, -79.2176632 43.7979743, -79.2175932 43.7978218, -79.2175052 43.7976106, -79.2173376 43.7972288)</data>
+    </edge>
+    <edge source="427051014" target="249723799" id="0">
+      <data key="d8">36739310</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">58.12387459734676</data>
+      <data key="d15">LINESTRING (-79.2168892 43.7982935, -79.2171387 43.7983019, -79.2174657 43.7982317, -79.2175935 43.7982044)</data>
+    </edge>
+    <edge source="427051014" target="257894544" id="0">
+      <data key="d8">1267116687</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">336.3829641130313</data>
+      <data key="d15">LINESTRING (-79.2168892 43.7982935, -79.2165159 43.7983851, -79.2158232 43.7985357, -79.2140293 43.7989267, -79.2129755 43.7991785, -79.2128899 43.7991976)</data>
+    </edge>
+    <edge source="427051017" target="427051010" id="0">
+      <data key="d8">36739314</data>
+      <data key="d9">secondary</data>
+      <data key="d10">4</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">55.83114867236897</data>
+      <data key="d15">LINESTRING (-79.2183677 43.7979869, -79.2181925 43.7979568, -79.2178169 43.7980372, -79.2176995 43.7980655)</data>
+    </edge>
+    <edge source="427051017" target="290782395" id="0">
+      <data key="d8">[552654534, 1266807654, 1266807655]</data>
+      <data key="d9">secondary</data>
+      <data key="d10">['5', '4']</data>
+      <data key="d16">60</data>
+      <data key="d11">Sheppard Avenue East</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">763.3368328076617</data>
+      <data key="d15">LINESTRING (-79.2183677 43.7979869, -79.2187669 43.7979026, -79.2201307 43.7976146, -79.221398 43.7973729, -79.2230795 43.7970375, -79.2233104 43.7969914, -79.2259816 43.7964586, -79.2265686 43.7963415, -79.2274145 43.796183, -79.2275366 43.7961646)</data>
+    </edge>
+    <edge source="427051491" target="427051518" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">28.384977337963836</data>
+      <data key="d15">LINESTRING (-79.2190891 43.7971355, -79.2191354 43.7970749, -79.2191563 43.7969914, -79.2191207 43.7968935)</data>
+    </edge>
+    <edge source="427051491" target="427051518" id="1">
+      <data key="d8">48715971</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">55.170735746680954</data>
+      <data key="d15">LINESTRING (-79.2190891 43.7971355, -79.2191482 43.7971603, -79.2191959 43.7971647, -79.2192529 43.797155, -79.2192973 43.7971257, -79.2193195 43.797083, -79.219341 43.7970133, -79.219314 43.7969652, -79.2192551 43.7969359, -79.2191207 43.7968935)</data>
+    </edge>
+    <edge source="427051491" target="427045957" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">403.1771641325745</data>
+      <data key="d15">LINESTRING (-79.2190891 43.7971355, -79.2189796 43.7971537, -79.2183431 43.7973004, -79.2182934 43.7972996, -79.2182562 43.797299, -79.2182194 43.7972805, -79.2181827 43.7972619, -79.2181465 43.7972253, -79.2181395 43.7971332, -79.2179196 43.7964611, -79.2178025 43.7961152, -79.2177727 43.7959967, -79.2177614 43.7959605, -79.2177627 43.7959155, -79.217776 43.7958887, -79.2178016 43.7958621, -79.2178394 43.7958447, -79.2179023 43.7958186, -79.2183378 43.7957246, -79.2196172 43.7954423, -79.2196601 43.7954329, -79.2197619 43.7954104)</data>
+    </edge>
+    <edge source="427051518" target="427045386" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">138.08873013570133</data>
+      <data key="d15">LINESTRING (-79.2191207 43.7968935, -79.2189755 43.7965056, -79.2189644 43.7964604, -79.2189779 43.7964246, -79.2189912 43.7963978, -79.2190168 43.7963712, -79.2190422 43.7963535, -79.21908 43.7963361, -79.2191509 43.7963176, -79.219301 43.7962858, -79.2197863 43.7961768, -79.2198303 43.796167, -79.2199241 43.7961459)</data>
+    </edge>
+    <edge source="427051518" target="427051491" id="0">
+      <data key="d8">36739379</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">28.384977337963836</data>
+      <data key="d15">LINESTRING (-79.2191207 43.7968935, -79.2191563 43.7969914, -79.2191354 43.7970749, -79.2190891 43.7971355)</data>
+    </edge>
+    <edge source="427051518" target="427051491" id="1">
+      <data key="d8">48715971</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">McClure Crescent</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">55.17073574668096</data>
+      <data key="d15">LINESTRING (-79.2191207 43.7968935, -79.2192551 43.7969359, -79.219314 43.7969652, -79.219341 43.7970133, -79.2193195 43.797083, -79.2192973 43.7971257, -79.2192529 43.797155, -79.2191959 43.7971647, -79.2191482 43.7971603, -79.2190891 43.7971355)</data>
+    </edge>
+    <edge source="427181371" target="427181372" id="0">
+      <data key="d8">36745570</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">2</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">True</data>
+      <data key="d13">False</data>
+      <data key="d14">50.76064364003735</data>
+      <data key="d15">LINESTRING (-79.226159 43.8049249, -79.2262218 43.8050001, -79.2265351 43.8051597, -79.2266382 43.8052137)</data>
+    </edge>
+    <edge source="427181371" target="353143573" id="0">
+      <data key="d8">552654535</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">Tapscott Road</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">168.5267483146354</data>
+      <data key="d15">LINESTRING (-79.226159 43.8049249, -79.2260299 43.8048592, -79.2254825 43.804638, -79.2253077 43.804598, -79.2252834 43.8045924, -79.2250395 43.8045365, -79.2246202 43.8044988, -79.2244473 43.8044832, -79.224362 43.8044822, -79.2241942 43.8044826)</data>
+    </edge>
+    <edge source="427181372" target="257892821" id="0">
+      <data key="d8">282947945</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">9.257418770470256</data>
+    </edge>
+    <edge source="427181372" target="257892823" id="0">
+      <data key="d8">282947946</data>
+      <data key="d9">tertiary</data>
+      <data key="d10">4</data>
+      <data key="d16">50</data>
+      <data key="d11">McLevin Avenue</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">148.01094910880732</data>
+      <data key="d15">LINESTRING (-79.2266382 43.8052137, -79.2265329 43.8052975, -79.2254909 43.8061436, -79.2254068 43.8062045)</data>
+    </edge>
+    <edge source="747148684" target="747148689" id="0">
+      <data key="d8">60142798</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Flatfield Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">202.53625913721245</data>
+      <data key="d15">LINESTRING (-79.2241678 43.8078433, -79.2242576 43.8078252, -79.22433 43.8078107, -79.2244214 43.807752, -79.2258127 43.8066516, -79.2258559 43.8066174, -79.2259303 43.806564)</data>
+    </edge>
+    <edge source="747148684" target="427032757" id="0">
+      <data key="d8">60142799</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">51.15627425063276</data>
+      <data key="d15">LINESTRING (-79.2241678 43.8078433, -79.2241178 43.8077347, -79.2240564 43.8076568, -79.2239399 43.8075669, -79.2239135 43.8075442, -79.2238197 43.8074662)</data>
+    </edge>
+    <edge source="747148689" target="747148684" id="0">
+      <data key="d8">60142798</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Flatfield Terrace</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">202.53625913721245</data>
+      <data key="d15">LINESTRING (-79.2259303 43.806564, -79.2258559 43.8066174, -79.2258127 43.8066516, -79.2244214 43.807752, -79.22433 43.8078107, -79.2242576 43.8078252, -79.2241678 43.8078433)</data>
+    </edge>
+    <edge source="747148689" target="747148701" id="0">
+      <data key="d8">60142802</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Bon Echo Court</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">131.3221762937549</data>
+      <data key="d15">LINESTRING (-79.2259303 43.806564, -79.2259977 43.806509, -79.2260283 43.8064841, -79.2269123 43.8058053, -79.2271093 43.8057924)</data>
+    </edge>
+    <edge source="747148689" target="747148703" id="0">
+      <data key="d8">60142803</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">66.64683166780904</data>
+      <data key="d15">LINESTRING (-79.2259303 43.806564, -79.226377 43.8068756, -79.2264639 43.8069363, -79.2265274 43.8069806)</data>
+    </edge>
+    <edge source="747148689" target="257892823" id="0">
+      <data key="d8">60142804</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">57.991768124324594</data>
+      <data key="d15">LINESTRING (-79.2259303 43.806564, -79.2258615 43.8065164, -79.2255151 43.8062763, -79.2254068 43.8062045)</data>
+    </edge>
+    <edge source="747148701" target="747148689" id="0">
+      <data key="d8">60142802</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Bon Echo Court</data>
+      <data key="d12">False</data>
+      <data key="d13">False</data>
+      <data key="d14">131.3221762937549</data>
+      <data key="d15">LINESTRING (-79.2271093 43.8057924, -79.2269123 43.8058053, -79.2260283 43.8064841, -79.2259977 43.806509, -79.2259303 43.806564)</data>
+    </edge>
+    <edge source="747148703" target="747148689" id="0">
+      <data key="d8">60142803</data>
+      <data key="d9">residential</data>
+      <data key="d10">2</data>
+      <data key="d11">Pinery Trail</data>
+      <data key="d12">False</data>
+      <data key="d13">True</data>
+      <data key="d14">66.64683166780904</data>
+      <data key="d15">LINESTRING (-79.2265274 43.8069806, -79.2264639 43.8069363, -79.226377 43.8068756, -79.2259303 43.806564)</data>
+    </edge>
+    <data key="d0">2026-08-28 15:51:48</data>
+    <data key="d1">OSMnx 2.1.1</data>
+    <data key="d2">epsg:4326</data>
+    <data key="d3">True</data>
+  </graph>
+</graphml>
