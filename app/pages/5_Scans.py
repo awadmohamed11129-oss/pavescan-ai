@@ -18,6 +18,7 @@ from app.nav import sidebar_nav
 from app.ui import NOTE, apply_theme, page_header, status_chip
 from src.detection.taxonomy import defect_sort_key
 from src.reporting.counts import defect_counts
+from src.reporting.segments import build_chainage
 from src.video import jobs, scan_store
 
 st.set_page_config(
@@ -245,6 +246,20 @@ if active and _results_mtime(active) is not None:
         st.caption(
             f"{counts.manholes_excluded} detection(s) flagged as possible manhole/utility "
             "covers — excluded from the counts above. They stay listed below for review."
+        )
+    # "Distance" above is the dashcam's own odometer, and it is the smaller of
+    # the two lengths this scan has. Everything that gets scored -- segments,
+    # sample units, street rows -- is positioned on the chainage polyline through
+    # the GPS fixes, which is biased a few percent long and is the number the
+    # Report headlines. Printing the odometer here with no caption let the two
+    # read as one disagreeing measurement instead of two different things.
+    _coords = {f["file"]: (f["lat"], f["lon"]) for f in frames}
+    _chainage = build_chainage(_coords)
+    if _chainage:
+        st.caption(
+            f"Distance is the dashcam odometer. Scored route length is "
+            f"{max(_chainage.values()):,.0f} m -- the polyline through the GPS "
+            "fixes, which is what the Report and PCI are measured on."
         )
     st.caption(
         "Defect positions come from the drive's GPS track. Open the Map for the "

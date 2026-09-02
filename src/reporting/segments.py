@@ -139,7 +139,8 @@ def build_sample_units(
     rather than once for the whole route, so no unit spans a recording break. A
     run shorter than about 43 m is therefore tiled as a single undersized unit,
     which is the honest answer for a stretch of road too short to hold a
-    standard sample unit -- and is flagged as such rather than padded.
+    standard sample unit. It is not padded, and nothing marks it either: its
+    area can fall below the band above, and it is scored like any other unit.
     """
     if route_len_m <= 0:
         return []
