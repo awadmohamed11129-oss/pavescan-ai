@@ -3,8 +3,8 @@
 Two things get generated, both from artifacts that already exist locally:
 
   data/demo/samples/     four real road photos the app can load with one click
-  data/demo/demo_scan/   a finished dashcam scan (results + the annotated frames
-                         the Scans defect viewer shows first)
+  data/demo/demo_scan/   a finished dashcam scan (results + matching raw and
+                         annotated frames the defect viewer shows first)
 
 Everything here is reproducible, so the tracked binaries under data/demo/ are
 never mystery files. The script is idempotent: re-running it rewrites identical
@@ -104,6 +104,19 @@ def _encode_jpeg(image, quality: int) -> bytes:
     if not ok:
         raise SystemExit("ERROR: JPEG encode failed")
     return buf.tobytes()
+
+
+def _demo_frame_payload(image) -> bytes:
+    """Size one frame for the demo while preserving the dashcam aspect ratio."""
+    height, width = image.shape[:2]
+    if width > ANNOTATED_WIDTH:
+        scale = ANNOTATED_WIDTH / width
+        image = cv2.resize(
+            image,
+            (ANNOTATED_WIDTH, round(height * scale)),
+            interpolation=cv2.INTER_AREA,
+        )
+    return _encode_jpeg(image, ANNOTATED_QUALITY)
 
 
 def build_samples() -> None:
@@ -230,6 +243,8 @@ def build_demo_scan() -> None:
     DEMO_SCAN_DIR.mkdir(parents=True, exist_ok=True)
     annotated_out = DEMO_SCAN_DIR / "annotated"
     annotated_out.mkdir(exist_ok=True)
+    frames_out = DEMO_SCAN_DIR / "frames"
+    frames_out.mkdir(exist_ok=True)
 
     src_results = SOURCE_SCAN / "results.json"
     _require(src_results, "scan results.json")
@@ -266,13 +281,7 @@ def build_demo_scan() -> None:
         if image is None:
             raise SystemExit(f"ERROR: could not decode annotated frame {name}")
         redrawn += int(was_redrawn)
-        h, w = image.shape[:2]
-        if w > ANNOTATED_WIDTH:
-            scale = ANNOTATED_WIDTH / w
-            image = cv2.resize(
-                image, (ANNOTATED_WIDTH, round(h * scale)), interpolation=cv2.INTER_AREA
-            )
-        payload = _encode_jpeg(image, ANNOTATED_QUALITY)
+        payload = _demo_frame_payload(image)
         _write_bytes_if_changed(annotated_out / name, payload)
         total_kb += len(payload) / 1024
 
@@ -286,6 +295,27 @@ def build_demo_scan() -> None:
         f"  demo_scan/annotated/            {total_kb:7.0f} KB  "
         f"{len(wanted)} frames for the top {TOP_N_DEFECTS} defects"
         f" ({redrawn} re-drawn for the new pothole labels)"
+    )
+
+    raw_kb = 0.0
+    for name in wanted:
+        src = SOURCE_SCAN / "frames" / name
+        _require(src, f"source frame {name}")
+        image = cv2.imread(str(src))
+        if image is None:
+            raise SystemExit(f"ERROR: could not decode source frame {name}")
+        payload = _demo_frame_payload(image)
+        _write_bytes_if_changed(frames_out / name, payload)
+        raw_kb += len(payload) / 1024
+
+    for stale in frames_out.iterdir():
+        if stale.name not in wanted:
+            stale.unlink()
+            print(f"  removed stale frames/{stale.name}")
+
+    print(
+        f"  demo_scan/frames/               {raw_kb:7.0f} KB  "
+        f"{len(wanted)} raw frames matching annotated thumbnails"
     )
 
 
