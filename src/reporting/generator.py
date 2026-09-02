@@ -484,13 +484,14 @@ def _build_asset_summary_html(
 
     cell = "border: 1px solid #CCCCCC; padding: 4px; text-align: center;"
 
-    # The length the segments below actually tile, which is the only one the
-    # condition profile in this section can be read against. The ingest
-    # manifest records a different figure -- 3,489 m against 3,571 m on the
-    # demo scan, 82 m apart -- and printing that one above a profile summing to
-    # this one put both in the section and let the reader pick. Which of the
-    # two is right is B-Phase 5's question; until it is answered the section
-    # states the one it can stand behind, and says which one that is.
+    # The length the segments below actually tile, and since B-Phase 5 the only
+    # route length this app publishes anywhere. The ingest manifest records a
+    # second figure -- 3,489 m against 3,571 m on the demo scan -- which is the
+    # dashcam's speed-integrated odometer rather than a measurement of the
+    # chainage axis these segments live on. The odometer is the better estimate
+    # of metres driven; it is not the number a condition profile can be read
+    # against. See app/pages/4_Report.py for the measurement and the 0.30-point
+    # bound on what the disagreement is worth.
     scored_len_m = sum(float(s.get("length_m", 0.0)) for s in segments)
     tiles = [
         (f"{pci_score}", "Network PCI"),
@@ -515,16 +516,18 @@ def _build_asset_summary_html(
         '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
         f'<tr><th style="{cell}">Condition</th>'
         f'<th style="{cell}">Length</th>'
-        f'<th style="{cell}">Share of surveyed length</th></tr>'
-        + band_rows
-        + "</table>"
+        f'<th style="{cell}">Share of scored length</th></tr>' + band_rows + "</table>"
     )
 
     street_html = ""
     if street_segments:
         worst = sorted(street_segments, key=lambda s: s["pci"])[:10]
+        # The chainage column is not decoration: a street driven in two clips
+        # gets one row per clip, and without a range the two read as duplicates
+        # of each other. On the demo scan Sheppard Avenue East is exactly that.
         rows = "".join(
             f'<tr><td style="{cell} text-align: left;">{esc(str(s["name"]))}</td>'
+            f'<td style="{cell}">{s["start_m"]:,.0f}–{s["end_m"]:,.0f} m</td>'
             f'<td style="{cell}">{s["length_m"]:,.0f} m</td>'
             f'<td style="{cell}">{s["pci"]}</td>'
             f'<td style="{cell}">{s["rating"]}</td>'
@@ -539,7 +542,8 @@ def _build_asset_summary_html(
         street_html = (
             f'<h3 style="margin-top: 14px;">Worst streets{shown}</h3>'
             '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">'
-            f'<tr><th style="{cell}">Street</th><th style="{cell}">Length</th>'
+            f'<tr><th style="{cell}">Street</th>'
+            f'<th style="{cell}">Chainage</th><th style="{cell}">Length</th>'
             f'<th style="{cell}">PCI</th><th style="{cell}">Rating</th>'
             f'<th style="{cell}">Defects</th></tr>' + rows + "</table>"
         )
@@ -592,10 +596,11 @@ def generate_report_html(
             whenever street data was unavailable, which is the documented
             fail-open state -- the report then carries chainage alone, exactly
             as it did before street matching existed.
-        route_len_m: Surveyed length in metres, from the ingest manifest's
-            cumulative distance. Accepted and deliberately not printed: it
-            disagrees with the length the segments tile by 82 m on the demo
-            scan, and the asset summary quotes the scored length instead so
+        route_len_m: Scored length in metres -- the length the segments tile.
+            Since B-Phase 5 the caller passes exactly that, so this and the
+            asset summary's own sum are the same number by construction. It is
+            accepted and deliberately not printed here: the asset summary
+            derives it from the segments it is printing, so
             that its condition profile can be read against its own total.
             B-Phase 5 reconciles the two and decides which one survives.
     """

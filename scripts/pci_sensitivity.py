@@ -97,7 +97,7 @@ def write_json(
     dest.write_text(
         json.dumps(
             {
-                "schema": "pavescan.pci_sensitivity/1",
+                "schema": "pavescan.pci_sensitivity/2",
                 "generated_by": "scripts/pci_sensitivity.py --json",
                 "reproduce": (
                     "python scripts/pci_sensitivity.py"
@@ -129,8 +129,24 @@ def write_json(
                 },
                 "sample_units": {
                     "count": len(units),
-                    "length_m": units[0]["length_m"] if units else None,
-                    "area_m2": units[0]["area_m2"] if units else None,
+                    "note": (
+                        "The grid is tiled inside each driven run, not across"
+                        " the concatenated chainage axis, so no unit spans a"
+                        " recording break. Units are equal within a run and"
+                        " differ between runs, which is why these are ranges."
+                    ),
+                    "length_m": [
+                        min(u["length_m"] for u in units),
+                        max(u["length_m"] for u in units),
+                    ]
+                    if units
+                    else None,
+                    "area_m2": [
+                        min(u["area_m2"] for u in units),
+                        max(u["area_m2"] for u in units),
+                    ]
+                    if units
+                    else None,
                     "astm_asphalt_area_band_m2": [139, 325],
                     "pci_min": pcis[0] if pcis else None,
                     "pci_median": statistics.median(pcis) if pcis else None,
@@ -235,9 +251,23 @@ def main() -> int:
     if units:
         pcis = sorted(u["pci"] for u in units)
         counts = [u["n_defects"] for u in units]
+        lengths = sorted(u["length_m"] for u in units)
+        areas = sorted(u["area_m2"] for u in units)
+        # One tiling per driven run, so the units are equal within a run and
+        # differ between runs. A range is the only honest single line.
+        span = (
+            f"{lengths[0]:.1f} m"
+            if lengths[0] == lengths[-1]
+            else f"{lengths[0]:.1f}-{lengths[-1]:.1f} m"
+        )
+        area_span = (
+            f"{areas[0]:.0f} m2"
+            if areas[0] == areas[-1]
+            else f"{areas[0]:.0f}-{areas[-1]:.0f} m2"
+        )
         print(
-            f"\nSample units  {len(units)} x {units[0]['length_m']:.1f} m"
-            f" = {units[0]['area_m2']:.0f} m2 each"
+            f"\nSample units  {len(units)} tiling each driven run: {span}"
+            f" = {area_span}"
             " (the standard allows 139-325 m2 for asphalt)"
         )
         print(

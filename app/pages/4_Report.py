@@ -37,7 +37,6 @@ from src.reporting.segments import (
     segment_pci,
     unplaceable_defects,
 )
-from src.video import scan_store
 
 st.set_page_config(
     page_title="Report | PaveScan AI", page_icon=":material/road:", layout="wide"
@@ -230,16 +229,24 @@ if unplaceable:
 # documented signal to keep the chainage labels exactly as they were.
 street_segments = street_segments_for_session() if segments else []
 
-# Surveyed length comes from the ingest manifest, the same place the Scans page
-# reads it. build_chainage recomputes a slightly different number from the
-# haversine track; quoting that one here would put two route lengths in front
-# of the same user.
+# ONE route length, everywhere: the length the scored segments tile.
+#
+# The ingest manifest carries a second figure -- 3,489.2 m against 3,571.4 m on
+# the demo drive -- and B-Phase 5 measured which is which rather than picking.
+# The manifest's cum_dist_m is the dashcam's own odometer, the trapezoid of its
+# speed readout over media time (mean |predicted - recorded| = 0.04 m over 686
+# steps). build_chainage sums haversine between consecutive frame fixes. A
+# polyline through noisy fixes is biased long, and the bias reproduces: +3.72%
+# on this drive and +4.67% on an unrelated second scan.
+#
+# The odometer is the better estimate of metres driven. It is NOT the number
+# this report can print, because every segment, sample unit, street row and map
+# line below is positioned on the chainage axis, and a headline has to be the
+# sum of the parts underneath it. So the scored length is what ships, the
+# odometer disagreement is stated as a caveat, and it is worth 0.30 PCI points
+# (84.92 -> 84.62, both reporting 85). Ledger: B-Phase 5.
 active_scan = st.session_state.get("active_scan")
-route_len_m = None
-if active_scan:
-    _manifest = scan_store.read_manifest(Path(active_scan)) or {}
-    if _manifest.get("frames"):
-        route_len_m = round(float(_manifest["frames"][-1]["cum_dist_m"]), 1)
+route_len_m = sum(float(s.get("length_m", 0.0)) for s in segments) or None
 
 if segments:
     worst = sorted(segments, key=lambda s: s["pci"])[:5]
