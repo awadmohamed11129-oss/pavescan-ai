@@ -105,8 +105,24 @@ with st.sidebar:
     )
 
 # --- Map tile providers ---
+#
+# Dark was folium's "CartoDB dark_matter" until 2026-09-01. CARTO now requires
+# an API key for that basemap and serves the unkeyed request as a normal 200
+# with "API KEY REQUIRED · carto.com/basemaps/apikey" stamped diagonally across
+# every tile -- so the default map, which is the first thing a visitor sees
+# after opening the demo drive, came up watermarked. Verified by fetching one
+# tile directly (z15/9168/11942 over the demo route) as well as on the rendered
+# page.
+#
+# Esri's World_Dark_Gray_Base needs no key, renders clean at the same tile, and
+# is the same service family the Satellite option already depends on, so this
+# adds no new provider. Anything keyed does not belong in this dict: there is
+# no error to catch, the tile just arrives with an advert on it.
 TILE_OPTIONS = {
-    "Dark": {"tiles": "CartoDB dark_matter"},
+    "Dark": {
+        "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        "attr": "Esri",
+    },
     "Street": {"tiles": "OpenStreetMap"},
     "Satellite": {
         "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
