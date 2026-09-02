@@ -19,6 +19,7 @@ import argparse
 import json
 import statistics
 import sys
+import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -32,6 +33,17 @@ from src.reporting.segments import (
 
 LENGTHS = (25.0, 50.0, 100.0, 150.0, 200.0, 300.0)
 GATE_POINTS = 5
+
+# Printed at the end of every run and carried into --json, so the page and the
+# terminal cannot end up saying different things about what the score is not.
+NOT_A_SURVEY = (
+    "The density score is NOT an ASTM D6433 survey result. It applies the"
+    " TM 5-623 calculation to estimated quantities: pothole counts are exact,"
+    " crack and alligator quantities are detection counts times an assumed"
+    " extent, and only 3 of the 19 asphalt distress families are detected at"
+    " all. The undetected ones can only push a true PCI down, so treat this"
+    " as an upper bound."
+)
 
 
 def load(scan_dir: Path | None, results: Path | None):
@@ -53,10 +65,139 @@ def sweep(defects, coords, **kw) -> list[int]:
     ]
 
 
+def write_json(
+    dest: Path,
+    *,
+    scan: str,
+    detected: int,
+    excluded: int,
+    scored: int,
+    frames: int,
+    spacing: float,
+    density: list[int],
+    d_spread: int,
+    units: list[dict],
+    extent: list[dict],
+    unit_lengths: list[dict],
+    widths: list[dict],
+) -> None:
+    """Serialise the sweep this run just printed.
+
+    Every field is a value the run already computed. Nothing is recomputed here,
+    so the file and the terminal output are the same numbers by construction --
+    which is the whole reason the Evidence page reads a file instead of calling
+    ``segment_pci`` at render time.
+    """
+    pcis = sorted(u["pci"] for u in units)
+    counts = [u["n_defects"] for u in units]
+    scores = [p["pci"] for p in extent]
+    reported = next(p["pci"] for p in extent if p["as_reported"])
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(
+        json.dumps(
+            {
+                "schema": "pavescan.pci_sensitivity/1",
+                "generated_by": "scripts/pci_sensitivity.py --json",
+                "reproduce": (
+                    "python scripts/pci_sensitivity.py"
+                    " --results data/demo/demo_scan/results.json --json <path>"
+                ),
+                "scan": scan,
+                "what_this_is": (
+                    "How far the reported network PCI moves when the assumptions"
+                    " under it move. Measured on the bundled demo drive."
+                ),
+                "defects": {
+                    "detected": detected,
+                    "excluded_as_utility_covers": excluded,
+                    "scored": scored,
+                },
+                "frames": {"with_gps_fix": frames, "sample_spacing_m": spacing},
+                "reported_pci": reported,
+                "segment_length_invariance": {
+                    "note": (
+                        "The reporting segment length is a display control, not a"
+                        " property of the road. Under the density scorer the score"
+                        " does not move with it."
+                    ),
+                    "lengths_m": list(LENGTHS),
+                    "pci": density,
+                    "spread": d_spread,
+                    "gate_points": GATE_POINTS,
+                    "verdict": "PASS" if d_spread <= GATE_POINTS else "FAIL",
+                },
+                "sample_units": {
+                    "count": len(units),
+                    "length_m": units[0]["length_m"] if units else None,
+                    "area_m2": units[0]["area_m2"] if units else None,
+                    "astm_asphalt_area_band_m2": [139, 325],
+                    "pci_min": pcis[0] if pcis else None,
+                    "pci_median": statistics.median(pcis) if pcis else None,
+                    "pci_max": pcis[-1] if pcis else None,
+                    "defects_min": min(counts) if counts else None,
+                    "defects_median": statistics.median(counts) if counts else None,
+                    "defects_max": max(counts) if counts else None,
+                    "units_with_no_defects": sum(1 for c in counts if c == 0),
+                },
+                "assumptions": {
+                    "note": "All three measured at a 100 m reporting segment.",
+                    "distress_extent_per_detection": {
+                        "label": "Assumed distress extent per detection",
+                        "why_it_matters": (
+                            "The detector returns a count, not a quantity. Crack and"
+                            " alligator areas are that count times an assumed extent,"
+                            " so this knob moves the score more than any other."
+                        ),
+                        "band_pci": [min(scores), max(scores)],
+                        "points": extent,
+                    },
+                    "sample_unit_length": {
+                        "label": "Sample unit length, across the band ASTM allows",
+                        "band_pci": [
+                            min(p["pci"] for p in unit_lengths),
+                            max(p["pci"] for p in unit_lengths),
+                        ],
+                        "points": unit_lengths,
+                    },
+                    "lane_width": {
+                        "label": "Assumed lane width",
+                        "band_pci": [
+                            min(p["pci"] for p in widths),
+                            max(p["pci"] for p in widths),
+                        ],
+                        "points": widths,
+                    },
+                },
+                "headline_band": {
+                    "low": min(scores),
+                    "high": max(scores),
+                    "as_reported": reported,
+                    "driver": "assumed distress extent per detection",
+                },
+                "not_an_astm_survey": NOT_A_SURVEY,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="PCI sensitivity sweep.")
     ap.add_argument("scan_dir", nargs="?", type=Path)
     ap.add_argument("--results", type=Path)
+    ap.add_argument(
+        "--json",
+        type=Path,
+        metavar="PATH",
+        help=(
+            "also write the sweep as JSON. The file is filled from the same run"
+            " that prints the table above it, so the two cannot drift; the"
+            " Evidence page renders that file and never recomputes a score."
+        ),
+    )
     args = ap.parse_args()
 
     data, coords, path = load(args.scan_dir, args.results)
@@ -111,6 +252,7 @@ def main() -> int:
 
     print("\nWhat the density score still depends on, measured at 100 m")
     print("  assumed distress extent per detection (the big one):")
+    extent: list[dict] = []
     for scale in (0.5, 1.0, 2.0):
         score, rating, _ = network_pci(
             segment_pci(
@@ -124,7 +266,16 @@ def main() -> int:
         )
         mark = "  <- as reported" if scale == 1.0 else ""
         print(f"    x{scale:<4} -> {score:3d} {rating}{mark}")
+        extent.append(
+            {
+                "scale": scale,
+                "pci": score,
+                "rating": rating,
+                "as_reported": scale == 1.0,
+            }
+        )
     print("  sample unit length, across the whole band the standard allows:")
+    unit_lengths: list[dict] = []
     for unit_m in (43.0, 64.0, 90.0):
         score, _, _ = network_pci(
             segment_pci(
@@ -137,7 +288,9 @@ def main() -> int:
             )
         )
         print(f"    {unit_m:4.0f} m -> {score:3d}")
+        unit_lengths.append({"sample_unit_m": unit_m, "pci": score})
     print("  assumed lane width:")
+    widths: list[dict] = []
     for width in (3.0, 3.5, 4.0):
         score, _, _ = network_pci(
             segment_pci(
@@ -150,15 +303,27 @@ def main() -> int:
             )
         )
         print(f"    {width:.1f} m -> {score:3d}")
+        widths.append({"lane_width_m": width, "pci": score})
 
-    print(
-        "\nThe density score is NOT an ASTM D6433 survey result. It applies the"
-        "\nTM 5-623 calculation to estimated quantities: pothole counts are exact,"
-        "\ncrack and alligator quantities are detection counts times an assumed"
-        "\nextent, and only 3 of the 19 asphalt distress families are detected at"
-        "\nall. The undetected ones can only push a true PCI down, so treat this"
-        "\nas an upper bound."
-    )
+    if args.json:
+        write_json(
+            args.json,
+            scan=path.parent.name,
+            detected=len(all_defects),
+            excluded=excluded,
+            scored=len(defects),
+            frames=len(coords),
+            spacing=spacing,
+            density=density,
+            d_spread=d_spread,
+            units=units,
+            extent=extent,
+            unit_lengths=unit_lengths,
+            widths=widths,
+        )
+        print(f"\nwrote {args.json}")
+
+    print("\n" + textwrap.fill(NOT_A_SURVEY, width=72))
     return 0 if d_spread <= GATE_POINTS else 1
 
 

@@ -24,6 +24,7 @@ _PAGES: list[tuple[str, str, str]] = [
     ("pages/3_Map.py", "Map", ":material/map:"),
     ("pages/4_Report.py", "Report", ":material/description:"),
     ("pages/5_Scans.py", "Dashcam scans", ":material/videocam:"),
+    ("pages/6_Evidence.py", "Evidence & limits", ":material/fact_check:"),
 ]
 
 

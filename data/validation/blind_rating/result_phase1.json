@@ -1,0 +1,225 @@
+{
+  "schema": "pavescan.blind_rating.result/1",
+  "generated_by": "scripts/analyze_blind_ratings.py",
+  "phase": "Lane V Phase 1",
+  "rubric_version": "blind-rating-1.0",
+  "framing": "Rank agreement with blind ratings on the same footage -- not PCI accuracy. No ASTM D6433 field survey of this road exists, so there is no true PCI here to be accurate against.",
+  "headline": "quotable_sentence",
+  "quotable_sentence": "On 31 blind-rated 100 m segments from one drive, PaveScan's segment order had Spearman +0.41 with a single model-vision rater (95% block-bootstrap CI -0.04 to +0.71, permutation p 0.02); this did not meet the pre-registered agreement bar. Rank agreement on the same footage, not PCI accuracy.",
+  "never_say": [
+    "validated",
+    "validates",
+    "accuracy of",
+    "compliant",
+    "agrees with blind ratings",
+    "the sensitivity number on its own"
+  ],
+  "verdict": "NO AGREEMENT - rho +0.41 (95% CI -0.04 to +0.71), the interval includes zero. This is 'we measured no relationship', NOT 'we measured the opposite'.",
+  "verdict_taken_from": "PRIMARY, scan-grouped CI (the pre-registered literal)",
+  "primary": {
+    "label": "PRIMARY (single-clip segments)",
+    "n": 31,
+    "n_clips": 6,
+    "rho": 0.4055650149187912,
+    "p": 0.02360108480288443,
+    "rho_on_rounded_pci": 0.40622073889575305,
+    "ci_95": [
+      -0.03695627953244431,
+      0.7107709429032258
+    ],
+    "ci_95_grouping": "scan",
+    "ci_95_by_grouping": {
+      "scan": [
+        -0.03695627953244431,
+        0.7107709429032258
+      ],
+      "clip": [
+        0.08760438362728136,
+        0.4968331462365048
+      ]
+    },
+    "permutation_p": 0.02448775612193903,
+    "permutation_null_ci": [
+      -0.3540254243683929,
+      0.35215829922844466
+    ],
+    "auc": "AUC not computed: 19 good / 1 bad, floor 5 per group. The split is the pre-registered one and was not moved to produce a number.",
+    "smallest_detectable_rho": 0.49684024832501805,
+    "validity_failures": [],
+    "verdict": "NO AGREEMENT - rho +0.41 (95% CI -0.04 to +0.71), the interval includes zero. This is 'we measured no relationship', NOT 'we measured the opposite'."
+  },
+  "sensitivity": {
+    "label": "SENSITIVITY (adds clip-straddlers)",
+    "n": 36,
+    "n_clips": 6,
+    "rho": 0.4881793532972771,
+    "p": 0.002523161501461298,
+    "rho_on_rounded_pci": 0.49038034967036076,
+    "ci_95": [
+      0.10938430820966032,
+      0.723767607058604
+    ],
+    "ci_95_grouping": "scan",
+    "ci_95_by_grouping": {
+      "scan": [
+        0.10938430820966032,
+        0.723767607058604
+      ],
+      "clip": [
+        0.09271498193981158,
+        0.5788611980485734
+      ]
+    },
+    "permutation_p": 0.004497751124437781,
+    "permutation_null_ci": [
+      -0.32666097871349997,
+      0.3354231722342199
+    ],
+    "auc": "AUC not computed: 22 good / 1 bad, floor 5 per group. The split is the pre-registered one and was not moved to produce a number.",
+    "smallest_detectable_rho": 0.4637757862375224,
+    "validity_failures": [],
+    "verdict": "MODERATE - rho +0.49 (95% CI +0.11 to +0.72). Agreement is present but not decisive."
+  },
+  "robustness_post_hoc": {
+    "provenance": "post-hoc round-4 review 2026-08-29; never an input to any pre-registered statistic, band or verdict",
+    "within_clip": {
+      "rho": 0.2112288955867511,
+      "p": 0.2625056670644697,
+      "n": 30,
+      "method": "clip mean removed from both sides, then Spearman"
+    },
+    "clip_means": {
+      "rho": 0.8116794499134279,
+      "p": 0.04985758510134036,
+      "n_clips": 6
+    },
+    "leave_one_clip_out": [
+      {
+        "dropped_clip": 6,
+        "n": 24,
+        "rho": 0.22988159242574166,
+        "p": 0.27986617032420813
+      },
+      {
+        "dropped_clip": 2,
+        "n": 27,
+        "rho": 0.34198864789969435,
+        "p": 0.08080674681899631
+      },
+      {
+        "dropped_clip": 3,
+        "n": 30,
+        "rho": 0.36276051383523783,
+        "p": 0.04881669470291753
+      },
+      {
+        "dropped_clip": 1,
+        "n": 25,
+        "rho": 0.40767531268036106,
+        "p": 0.04308665770109287
+      },
+      {
+        "dropped_clip": 0,
+        "n": 24,
+        "rho": 0.4417596074558026,
+        "p": 0.030677876684221464
+      },
+      {
+        "dropped_clip": 5,
+        "n": 25,
+        "rho": 0.5925850582676306,
+        "p": 0.0018001936581213697
+      }
+    ],
+    "block_length_sweep": {
+      "1": [
+        0.04076045388830009,
+        0.7010368222948001
+      ],
+      "3": [
+        -0.03695627953244431,
+        0.7107709429032258
+      ],
+      "5": [
+        0.017463025941070163,
+        0.6942990677400076
+      ]
+    },
+    "seed_stability": {
+      "seeds": 20,
+      "block": 3,
+      "lower_bound_range": [
+        -0.0472290778555303,
+        -0.025608251343039276
+      ],
+      "upper_bound_range": [
+        0.6948662745091915,
+        0.7138308553401079
+      ],
+      "lower_bound_crosses_zero_every_seed": true
+    }
+  },
+  "caveats": [
+    "Effective sample size is closer to 6 than to 31. One rater, one drive, 6 clips: Spearman of the clip means is +0.81 while the Spearman within clips, after each clip's own mean is removed, is +0.21. Dropping the single most influential clip (6) moves the primary rho to +0.23 (p 0.28). Most of the agreement is between corridors, not between stretches of the same corridor.",
+    "Blindness is SELF-ATTESTED, not enforced. The un-blinding key was written at 2026-08-28T15:58:39-04:00 and the ratings file at 2026-08-28T16:07:25-04:00, in one session, so the key sat readable on disk for the ~9 minutes the rating took. Commit order proves the ratings were committed before the key was opened in git; it proves nothing about the rater. The within-clip rho of +0.21 and notes that are purely visual make peeking unlikely, not impossible.",
+    "The sign of the interval's lower bound turns on the pre-registered block length, not on the seed: block 1 gives +0.04 to +0.70, block 3 gives -0.04 to +0.71, block 5 gives +0.02 to +0.69. Across 20 bootstrap seeds at the pre-registered block of 3, the lower bound stays within -0.047 to -0.026. Report the sweep with the interval.",
+    "The printed null write-up is the pre-registered template and overstates its case on this result. Read it with the C2 correction below, never alone.",
+    "Sheets for this run were written to disk in route order, so their file timestamps recover which stretches are adjacent (limitation L2). The rater's notes show cross-sheet recognition of corridors. Fixed for future builds; it cannot be undone for this one."
+  ],
+  "caveats_provenance": "post-hoc round-4 review 2026-08-29; never an input to any pre-registered statistic, band or verdict",
+  "null_correction_C2": "C2 correction, which must be quoted wherever the null write-up above is quoted: its fixed sentence -- 'could not be distinguished from an arbitrary ordering by this test' -- was drafted for a clean null and does not fit this result, whose permutation control came back significant. The two negative controls disagree, and that disagreement is itself the finding: the permutation test treats the segments as exchangeable, the block bootstrap does not. The bootstrap is the more conservative and it is what the pre-registered bands read, so NO AGREEMENT stands -- but 'we measured no relationship at this sample size', never 'the ordering was arbitrary'. The template ships unedited because editing pre-registered prose after seeing the number is what a pre-registration exists to prevent.",
+  "inter_rater": "Inter-rater agreement: NOT AVAILABLE -- one rater only. This is a limitation, not an omission. Agreement between two independent raters of the same frames is the ceiling on what any method could score on this footage; without it there is no way to tell a low number here from footage that is simply hard to rate.",
+  "protocol": {
+    "segment_length_m": 100.0,
+    "bootstrap_rounds": 5000,
+    "bootstrap_block_segments": 3,
+    "permutation_rounds": 2000,
+    "alpha": 0.05,
+    "primary_excludes_multi_clip": true
+  },
+  "pre_registration": {
+    "file": "src/validation/blind_rating.py",
+    "commits": [
+      {
+        "hash": "3c08684",
+        "iso": "2026-08-28T15:43:43-04:00",
+        "what": "the pre-registration: rubric, statistics, bands, null template"
+      },
+      {
+        "hash": "8df8f45",
+        "iso": "2026-08-28T15:49:07-04:00",
+        "what": "pre-rating amendment: the frame crop pinned into the protocol"
+      },
+      {
+        "hash": "4a354ff",
+        "iso": "2026-08-28T15:59:22-04:00",
+        "what": "pre-rating amendment: two byte-identical scans dropped (51 -> 36 sheets) and the PRIMARY/SENSITIVITY split introduced. The split was NOT in the 15:43 registration. It did not flatter the result -- the straddlers it moves out of PRIMARY are the extreme-PCI segments, and PRIMARY is the weaker of the two numbers."
+      },
+      {
+        "hash": "14fa1ee",
+        "iso": "2026-08-28T23:59:12-04:00",
+        "what": "the ratings, committed before the key was opened"
+      }
+    ],
+    "note": "The pre-registration was committed before any contact sheet existed and has not been edited since the first rating. The two amendments below are both pre-rating, and one of them introduced the PRIMARY/SENSITIVITY split -- it was not in the original 15:43 registration."
+  },
+  "rating": {
+    "rater": "claude",
+    "file": "data/validation/blind_rating/ratings_claude.jsonl",
+    "file_mtime": "2026-08-28T16:07:25-04:00",
+    "key_file_mtime": "2026-08-28T15:58:39-04:00",
+    "blindness": "self-attested: the key was on disk and readable while the rating was produced, in the same session"
+  },
+  "limitations": [
+    "Rank agreement with blind ratings on the same footage. Not PCI accuracy -- no field survey of this road exists to be accurate against.",
+    "The rater sees the same frames the detector saw, so a defect invisible at this camera mount and resolution is invisible to both. This design cannot detect that shared blind spot.",
+    "Seven manhole/utility cover sightings on this footage are not flagged by the cover judge and still count as pavement damage inside PaveScan's score, while the rubric tells raters a sound cover is not distress. Those seven push the two sides apart and are deliberately left in.",
+    "One vehicle, one city, one day, six usable clips of a single scan. Two of the three scan directories on disk turned out to be byte-identical copies of clips already inside the third and were dropped, which is why the sample is 31 segments and not the 51 a naive count gives.",
+    "Segments along a drive are spatially autocorrelated, which is why the confidence interval is a block bootstrap and why an underpowered result has its own verdict instead of being read as a null. At this n the test resolves rank agreement of about 0.50 and no weaker.",
+    "Five 100 m buckets span a join between two clips, where the chainage credits the gap as zero metres, so they are not contiguous road. They are excluded from the primary result and reported as a sensitivity check, never silently dropped.",
+    "A model-vision rater is not a certified pavement inspector. Its ratings are a blind second opinion on the imagery, not a reference standard.",
+    "L1. The 100 m grid used here ran across a chainage axis that concatenates separate recording runs, so 5 buckets spanned a run boundary; they are excluded from PRIMARY and reported as SENSITIVITY. The segmentation was corrected after this analysis was pre-registered and run (Lane B, c15d9ad), giving 38 segments instead of 36. This result is on the original cut and has not been recomputed on the corrected one, because that needs new contact sheets and fresh ratings from a rater who has not seen the key.",
+    "L2. The contact sheets for this run were written to disk in route order, so their file timestamps recover which stretches are adjacent -- a channel the shuffled sheet IDs were meant to close, and the rater's notes do show cross-sheet recognition of corridors. Fixed for future builds (scripts/build_contact_sheets.py writes in sheet-ID order); it cannot be undone for this run.",
+    "L3. The pre-registration says the crop keeps road surface only. On this footage the top third to two fifths of a strip is sky and horizon, so the rater saw more than the protocol claims. The crop is pre-registered and was not changed after the fact; the claim about it is what is wrong."
+  ]
+}

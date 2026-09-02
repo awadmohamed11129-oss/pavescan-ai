@@ -1,0 +1,87 @@
+Ground-truth source data - provenance and licence
+Retrieved: 2026-08-23
+
+Per-dataset licence as declared by the City's CKAN API:
+  resurfacing - Road Resurfacing Program
+    package id     : a0ca21b7-9ee0-4ffa-8bde-d538037ad8ba
+    license_id     : 'notspecified'
+    license_title  : 'License not specified'
+    last_refreshed : 2026-08-20 14:54:34.010251
+    refresh_rate   : As available
+    download       : https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/a0ca21b7-9ee0-4ffa-8bde-d538037ad8ba/resource/c5ba749e-11c5-4899-8f90-d23ada8664b8/download/road-resurfacing-program-4326.geojson
+  reconstruction - Road Reconstruction Program
+    package id     : 0de9b414-6966-4a96-997b-1e261de9239f
+    license_id     : 'notspecified'
+    license_title  : 'License not specified'
+    last_refreshed : 2026-08-20 14:59:21.322296
+    refresh_rate   : As available
+    download       : https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/0de9b414-6966-4a96-997b-1e261de9239f/resource/b6178842-4268-4251-8905-d00ab1ca4d14/download/road-reconstruction-program-4326.geojson
+
+Neither dataset declares a licence of its own. Reuse is therefore
+governed by the portal-wide terms: Open Data Licence - City of Toronto
+  https://open.toronto.ca/open-data-licence/
+
+That is a site policy, not dataset metadata. Confirm it with the City
+before republishing anything derived from these files.
+
+
+================================================================
+Lane V additions - imagery + external PCI sources (2026-08-28)
+================================================================
+
+MAPILLARY (street-level imagery, both candidate routes)
+  Imagery licence : CC BY-SA 4.0, per Mapillary's own help centre
+                    https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data
+  Attribution     : per-photographer. Uploaders retain full rights; the
+                    required credit form is
+                    "<title> <link to image> by <username> <link to profile>,
+                     licensed under CC BY-SA".
+                    Derived metadata may additionally be tagged source=Mapillary.
+  API terms       : https://www.mapillary.com/terms  (governs API use separately
+                    from the image licence)
+  Access          : an access token is MANDATORY. Verified 2026-08-28 by direct
+                    request - graph.mapillary.com returns
+                    {"error":{"message":"Invalid OAuth 2.0 Access Token","code":190}}
+                    and tiles.mapillary.com returns HTTP 403. Network was fine
+                    in the same test (github.com 200, mapillary.com 200).
+  Rate limits     : entity 60,000/min, search 10,000/min, tiles 50,000/day (per app).
+  bbox limit      : search bbox must be smaller than 0.01 degrees square
+                    (formalised 2026-01-16). Long blocks must be tiled.
+  PRACTICAL RULE for this project: publish DERIVED NUMBERS (PCI, rank
+  correlations) with a source credit; do NOT republish the images themselves
+  in any report or artifact without per-photographer attribution, because
+  CC BY-SA is copyleft and would attach to the figure. Images are cached to
+  data/validation/ and are NEVER committed.
+
+WASHINGTON DC - DDOT Pavement Condition Index (PRIMARY external-PCI candidate)
+  Endpoint  : https://rh.dcgis.dc.gov/dcgis/rest/services/DDOT/PavementConditionIndex/FeatureServer
+              layer 14 = FY-24 (layers 0-13 = FY-12 .. FY-23)
+  Access    : public ArcGIS REST, no key, no account. Verified 2026-08-28.
+  Licence   : Open Data DC terms - https://opendata.dc.gov/pages/terms-of-use
+              The FeatureServer itself returns an EMPTY copyrightText field,
+              so the portal-wide terms govern. CONFIRM before republishing.
+  Method    : PAVER / ASTM D6433 family - the layer carries the distress-cause
+              split PCPCTCLMT / PCIPCTLOAD / PCIPCTOTHR (climate / load / other)
+              and SCI, which are PAVER outputs. It is NOT an IRI/roughness index.
+              Service description states it "requires manual survey of the pavement".
+
+SAN FRANCISCO - DataSF Streets Data PCI Scores (BACKUP external-PCI candidate)
+  Endpoint  : https://data.sfgov.org/resource/5aye-4rtt.json  (Socrata, no key
+              needed for modest volumes; an app token raises the throttle)
+  Licence   : DataSF terms - https://datasf.org/opendata/terms-of-use/
+  Method    : MTC StreetSaver Rater Program (surface distress + ride quality).
+  CAVEAT    : this dataset carries POINT coordinates only (latitude/longitude,
+              plus x/y in the state-plane grid). Line geometry requires a join
+              on CNN to the DataSF street-centreline dataset.
+  CAVEAT    : pci_change_date is the date the SCORE CHANGED, not always a survey.
+              The treatment_or_survey field separates the two - 13,596 Survey
+              vs 5,844 Treatment rows. Only Survey rows are usable as ground truth.
+
+LOS ANGELES - REJECTED. data.lacity.org resource d9rz-k88a returns
+  {"error":true,"message":"You must be logged in to access this resource"}
+  (verified 2026-08-28), so it does not meet the "open data" requirement.
+
+AUSTIN - NOT PURSUED. datahub.austintexas.gov resource hik3-m8t2 returned an
+  empty result set on 2026-08-28, and the published dataset is aggregated by
+  fiscal year with only one third to one half of the city surveyed each year,
+  which is a poor fit for per-block date alignment.
