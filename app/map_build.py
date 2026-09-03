@@ -23,7 +23,6 @@ from app.ui import CONDITION_INK, GROUND, LABEL, PRIORITY_INK, RULE, ink_on
 from src.detection.model import SAFETY_PRIORITIES
 from src.detection.taxonomy import defect_sort_key
 from src.mapping.geo import (
-    DEMO_CENTER,
     assign_coordinates_to_results,
     build_marker_data,
 )
@@ -229,16 +228,25 @@ def build_route_map(
     street_names: dict[str, str],
     tile_config: dict,
     annotated_dir: Path | None = None,
-) -> folium.Map:
+) -> folium.Map | None:
     """The condition polyline with the defect markers on top.
 
     ``annotated_dir`` is where the rendered frames live. Passed in rather than
     read from session state so the map can be built, and measured, outside a
     Streamlit run -- the page size gate depends on being able to do that.
+
+    None when there is nothing with a position to draw. It used to fall back to
+    `DEMO_CENTER`, a hardcoded University of Toronto coordinate, so a set of
+    photos with no GPS produced a confident empty map of downtown Toronto for a
+    reader who may never have been there. A map centred on nothing says less
+    than a sentence saying there is no location.
     """
     placed = [
         m for m in markers if m.get("lat") is not None and m.get("lon") is not None
     ]
+    if not placed and not features:
+        return None
+
     with_thumbnails = thumbnail_markers(placed, annotated_dir)
 
     if placed:
@@ -247,7 +255,20 @@ def build_route_map(
             sum(m["lon"] for m in placed) / len(placed),
         )
     else:
-        centre = DEMO_CENTER
+        lons_lats = [
+            point
+            for f in features
+            for part in (
+                [f["geometry"]["coordinates"]]
+                if f["geometry"]["type"] == "LineString"
+                else f["geometry"]["coordinates"]
+            )
+            for point in part
+        ]
+        centre = (
+            sum(lat for _lon, lat in lons_lats) / len(lons_lats),
+            sum(lon for lon, _lat in lons_lats) / len(lons_lats),
+        )
 
     route_map = folium.Map(location=list(centre), zoom_start=15, **tile_config)
     route_map.get_root().header.add_child(

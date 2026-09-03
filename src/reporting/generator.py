@@ -29,7 +29,7 @@ from src.reporting.pci import (  # noqa: F401  (deliberate re-exports)
     exclude_manhole_suspects,
     rating_for,
 )
-from src.reporting.segments import condition_bands
+from src.reporting.segments import condition_bands, network_pci
 
 # The inventory lists one row per defect. A dashcam scan produces hundreds
 # -- 385 on the reference scan -- and every one of them was going into
@@ -37,6 +37,11 @@ from src.reporting.segments import condition_bands
 # already ordered worst-first, so a cap keeps the part anyone reads and
 # says out loud what it dropped. Nothing is hidden silently.
 MAX_INVENTORY_ROWS = 100
+
+# What the Latitude/Longitude columns print for a defect with no fix. It was
+# "N/A", which reads as a missing value in a table that otherwise has one;
+# on the photo path every row is now this, so it says what it means.
+NO_LOCATION = "No location"
 
 SEVERITY_COLORS = {
     "low": "#00C853",
@@ -133,10 +138,15 @@ def _generate_priority_chart_base64(by_priority: dict) -> str:
 
 def _build_safety_assessment_html(
     summary: dict,
-    pci_score: int,
+    pci_score: int | None,
     inspector_has_overrides: bool = False,
 ) -> str:
-    """Build the safety assessment alert box at the top of the report."""
+    """Build the safety assessment alert box at the top of the report.
+
+    `pci_score` is None on the photo path, where there is no route to score and
+    so no index to quote. The two branches that read it are skipped rather than
+    given a substitute number (B-Phase 7).
+    """
     by_priority = summary.get("by_priority", {})
     critical = by_priority.get("critical", 0)
     urgent = by_priority.get("urgent", 0)
@@ -174,6 +184,16 @@ def _build_safety_assessment_html(
             f"this route for inspection and repair. The legislated deadline "
             f"depends on the defect type and the highway's class — see the "
             f"repair-timeline table below."
+        )
+    elif pci_score is None:
+        bg_color = "#F5F5F5"
+        border_color = "#9E9E9E"
+        icon = "&#10004;"
+        title = "NO CRITICAL OR URGENT DEFECTS"
+        body = (
+            "Nothing in these images was classified critical or urgent. "
+            "Condition is not scored here: a PCI covers a surveyed route, and "
+            "individual images are not one."
         )
     elif pci_score < 55:
         bg_color = "#FFF8E1"
@@ -801,10 +821,24 @@ def generate_report_html(
             [d for r in detection_results for d in r["result"]["detections"]]
         )
     summary = summarize_detections(all_detections)
+    # No route, no PCI. `pci_override` arrives whenever the caller scored the
+    # drive segment by segment; without it this used to fall back to
+    # `compute_pci_score`, the network-wide deduct scorer, and print its answer
+    # as the report's headline. That scorer saturates -- it is the source of the
+    # dead "PCI 68" figure -- and on the photo path it was being handed a
+    # handful of images and asked for a pavement condition index for a network
+    # that was never surveyed. A PCI is a length-weighted property of a route;
+    # a few photos are not one. So the section is omitted and says why
+    # (B-Phase 7).
     if pci_override is not None:
         pci_score, pci_rating, pci_color = pci_override
+    elif segments:
+        # A route was scored, the caller just did not pass the total. Derive it
+        # from the same segments the tables below print, never from the
+        # network-wide scorer.
+        pci_score, pci_rating, pci_color = network_pci(segments)
     else:
-        pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
+        pci_score = pci_rating = pci_color = None
     by_priority = summary.get("by_priority", {})
 
     # The legend has to describe the scale the printed rating came from.
@@ -831,6 +865,30 @@ def generate_report_html(
         )
         segment_table_html = ""
     pci_scale_html = _build_pci_scale_html(pci_ratings)
+
+    if pci_score is None:
+        pci_section_html = (
+            '<div class="section"><h2>Pavement Condition Index (PCI)</h2>'
+            '<div class="notes">Not scored. A PCI is a length-weighted score '
+            "over a surveyed route, and this report covers individual images "
+            "with no route behind them. The defects below are found, "
+            "classified and prioritised; the condition index is not something "
+            "they can be turned into. Scan a drive to get one.</div></div>"
+        )
+    else:
+        pci_section_html = f"""
+<div class="section">
+    <h2>Pavement Condition Index (PCI)</h2>
+    <div class="pci-box">
+        <div class="pci-score">{pci_score}</div>
+        <div class="pci-label">{pci_rating}</div>
+        <div class="pci-subtitle">{pci_subtitle}</div>
+    </div>
+    <table class="pci-scale-table">
+        <tr>{pci_scale_html}</tr>
+    </table>
+    {segment_table_html}
+</div>"""
 
     # Generate charts
     chart_b64 = generate_chart_base64(summary)
@@ -869,12 +927,17 @@ def generate_report_html(
     )
 
     # Build defect rows: (filename, lat, lon, det) per row
+    # "No location" rather than a coordinate, wherever there is no fix. Since
+    # B-Phase 7 the photo path reaches here with lat/lon of None on every row
+    # instead of the invented campus coordinates it used to be given, and this
+    # lookup formatted them unguarded -- a TypeError on the first GPS-less
+    # photo report.
     if detections_override is not None:
         flat_dets = [
             (
                 d.get("best_frame", "-"),
-                f"{d['lat']:.6f}" if d.get("lat") is not None else "N/A",
-                f"{d['lon']:.6f}" if d.get("lon") is not None else "N/A",
+                f"{d['lat']:.6f}" if d.get("lat") is not None else NO_LOCATION,
+                f"{d['lon']:.6f}" if d.get("lon") is not None else NO_LOCATION,
                 d,
             )
             for d in exclude_manhole_suspects(detections_override)
@@ -883,14 +946,15 @@ def generate_report_html(
         flat_dets = []
         for item in detection_results:
             filename = item["filename"]
-            lat = lon = "N/A"
+            lat = lon = NO_LOCATION
 
             # Find matching geo result
             if geo_results:
                 for g in geo_results:
                     if g["filename"] == filename:
-                        lat = f"{g['lat']:.6f}"
-                        lon = f"{g['lon']:.6f}"
+                        if g.get("lat") is not None and g.get("lon") is not None:
+                            lat = f"{g['lat']:.6f}"
+                            lon = f"{g['lon']:.6f}"
                         break
 
             for det in exclude_manhole_suspects(item["result"]["detections"]):
@@ -1180,18 +1244,7 @@ def generate_report_html(
 
 {safety_assessment_html}
 
-<div class="section">
-    <h2>Pavement Condition Index (PCI)</h2>
-    <div class="pci-box">
-        <div class="pci-score">{pci_score}</div>
-        <div class="pci-label">{pci_rating}</div>
-        <div class="pci-subtitle">{pci_subtitle}</div>
-    </div>
-    <table class="pci-scale-table">
-        <tr>{pci_scale_html}</tr>
-    </table>
-    {segment_table_html}
-</div>
+{pci_section_html}
 {asset_summary_html}
 {evidence_html}
 <div class="section">

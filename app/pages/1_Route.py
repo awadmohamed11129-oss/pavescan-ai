@@ -89,15 +89,25 @@ route_map = build_route_map(
     annotated_dir=annotated_dir_for(active_scan) if active_scan else None,
 )
 
-# returned_objects=[] is what stops st_folium round-tripping the whole map
-# state into Python on every pan and rerunning the script. Without it a map at
-# this height stalls visibly each time the reader drags it.
-st_folium(
-    route_map,
-    height=MAP_HEIGHT_PX,
-    use_container_width=True,
-    returned_objects=[],
-)
+if route_map is None:
+    # Nothing here has a position -- photos with no GPS, and no route to draw.
+    # The map used to render anyway, centred on a hardcoded downtown Toronto
+    # coordinate, which is a claim about where these defects are. Saying so is
+    # the honest surface (B-Phase 7).
+    st.info(
+        "No location. These images carry no GPS, so there is nothing to place "
+        "on a map. The defects are still found, scored and listed in the report."
+    )
+else:
+    # returned_objects=[] is what stops st_folium round-tripping the whole map
+    # state into Python on every pan and rerunning the script. Without it a map
+    # at this height stalls visibly each time the reader drags it.
+    st_folium(
+        route_map,
+        height=MAP_HEIGHT_PX,
+        use_container_width=True,
+        returned_objects=[],
+    )
 
 bands = condition_bands(segments)
 if bands:

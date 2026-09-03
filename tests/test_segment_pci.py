@@ -174,10 +174,23 @@ def test_report_pci_override_and_segment_table():
     assert "Network PCI" in html
 
 
-def test_report_without_segments_unchanged():
+def test_report_without_segments_does_not_score_a_pci():
+    """Rewritten in B-Phase 7. It used to pin the opposite behaviour.
+
+    Without segments there is no route, and the report used to fall back to
+    `compute_pci_score` -- the network-wide deduct scorer that saturates, and
+    the origin of the dead "PCI 68" figure -- and print its answer as the
+    document's headline over a handful of images. A PCI is a length-weighted
+    property of a surveyed route; a few photos are not one. The section now
+    says it is not scored and why.
+    """
     html = generate_report_html(_frame_results(), None, _PROJECT_INFO)
+
     assert "Segment PCI" not in html
-    assert "ASTM D6433 type-weighted deduct values" in html
+    assert "Not scored" in html
+    assert "ASTM D6433 type-weighted deduct values" not in html
+    # The headline block itself must be gone, not merely empty.
+    assert '<div class="pci-score">' not in html
 
 
 def test_build_chainage_omits_frames_without_longitude():
