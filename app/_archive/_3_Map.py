@@ -250,8 +250,6 @@ for marker in markers:
     priority_label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
     severity = marker.get("severity", "low")
     action = marker.get("recommended_action", "")
-    deterioration = marker.get("deterioration_risk", {})
-    deterioration_warning = deterioration.get("warning", "")
 
     popup_html = f"""
     <div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; min-width: 200px; color:#EDEAE4;">
@@ -275,8 +273,6 @@ for marker in markers:
         popup_html += f"<b>Sightings:</b> {marker['n_sightings']}<br>"
     if action:
         popup_html += f"<br><b>Action:</b> {esc(str(action))}<br>"
-    if deterioration_warning:
-        popup_html += f"<b>Risk:</b> {deterioration_warning}<br>"
     popup_html += "</div>"
 
     folium.CircleMarker(

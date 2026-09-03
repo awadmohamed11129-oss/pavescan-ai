@@ -258,7 +258,6 @@ def build_marker_data(geo_results: list[dict]) -> list[dict]:
                         "recommended_action": det.get("recommended_action", ""),
                         "severity_score": det.get("severity_score", 0.0),
                         "width_pixels": det.get("width_pixels", 0.0),
-                        "deterioration_risk": det.get("deterioration_risk", {}),
                     }
                 )
 

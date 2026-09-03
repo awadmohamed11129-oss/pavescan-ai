@@ -2,7 +2,8 @@
 
 Generates professional, engineering-grade PDF reports from detection results.
 Includes ASTM D6433-informed PCI scoring, safety priority assessment,
-recommended maintenance plan, and defect deterioration analysis.
+recommended maintenance plan, and the legislated repair timelines that
+apply to what was found (src/reporting/mms.py).
 """
 
 import base64
@@ -343,26 +344,15 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
     if not sections:
         return ""
 
-    # Cost escalation warning
-    cost_warning = ""
-    critical_count = len(groups.get("critical", []))
-    urgent_count = len(groups.get("urgent", []))
-    if critical_count + urgent_count > 0:
-        cost_warning = """
-        <div style="background:#FFF8E1; border:1px solid #FFC400;
-                    padding:10px; margin:10px 0; font-size:10px;
-                    page-break-inside:avoid;">
-            <b>&#9888; Cost Escalation Warning:</b> Deferred maintenance on critical and urgent
-            defects typically increases repair costs by 4-8x. A pothole that costs $50-150 to patch
-            today may require $2,000-5,000 in structural rehabilitation if left untreated through
-            one freeze-thaw season. Early intervention is the most cost-effective strategy.
-        </div>
-        """
-
+    # The cost-escalation warning that used to close this section is gone
+    # (B-Phase 7; commit history has its text). It put a multiplier on deferred
+    # maintenance and dollar ranges on patching versus rehabilitation, sourced
+    # to nothing: PaveScan has never seen a unit price, a tender, or the same
+    # road twice. Deliberately not replaced -- a city knows its own patching
+    # rates far better than this report ever could.
     return (
         '<div class="section"><h2>Recommended Maintenance Plan</h2>'
         + "".join(sections)
-        + cost_warning
         + "</div>"
     )
 
@@ -912,7 +902,6 @@ def generate_report_html(
         priority_info = SAFETY_PRIORITIES.get(
             priority_key, SAFETY_PRIORITIES["routine"]
         )
-        deterioration = det.get("deterioration_risk", {})
         width_px = det.get("width_pixels", 0.0)
 
         defect_rows.append(
@@ -927,7 +916,6 @@ def generate_report_html(
                 "priority_color": priority_info["color_hex"],
                 "area_pixels": f"{det.get('area_pixels', 0):,}",
                 "width_px": f"{width_px:.0f}" if width_px > 0 else "-",
-                "deterioration": deterioration.get("warning", ""),
                 "action": det.get("recommended_action", ""),
                 "lat": lat,
                 "lon": lon,
@@ -998,7 +986,6 @@ def generate_report_html(
             f"<td>{r['area_pixels']}</td>"
             f"<td>{r['lat']}</td>"
             f"<td>{r['lon']}</td>"
-            f"<td style='font-size:8px;'>{r['deterioration']}</td>"
             f"<td style='font-size:8px;'>{esc(str(r['action']))}</td>"
             f"</tr>"
             for i, r in enumerate(defect_rows[:MAX_INVENTORY_ROWS])
@@ -1018,10 +1005,7 @@ def generate_report_html(
             "<tr><th>#</th><th>File</th><th>Defect Type</th><th>Priority</th>"
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
-            "<th>Deterioration Risk</th><th>Action</th></tr>"
-            + inventory_rows
-            + "</table>"
-            + shown_note
+            "<th>Action</th></tr>" + inventory_rows + "</table>" + shown_note
         )
     else:
         inventory_html = "<p>No defects detected in the analyzed images.</p>"

@@ -53,7 +53,6 @@ DEFECT_FIELDS = (
     "street",
     "best_frame",
     "recommended_action",
-    "deterioration_risk",
 )
 
 SEGMENT_FIELDS = (
@@ -94,7 +93,6 @@ def defect_features(
         if lat is None or lon is None:
             continue
         frame = d.get("best_frame")
-        deterioration = d.get("deterioration_risk") or {}
         features.append(
             _feature(
                 {"type": "Point", "coordinates": [float(lon), float(lat)]},
@@ -110,7 +108,6 @@ def defect_features(
                     "street": names.get(frame),
                     "best_frame": frame,
                     "recommended_action": d.get("recommended_action", ""),
-                    "deterioration_risk": deterioration.get("warning", ""),
                 },
             )
         )

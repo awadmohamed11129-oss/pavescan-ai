@@ -85,11 +85,13 @@ def _fake_result(n_dets):
             "area_pixels": np.int64(16),
             "severity": "medium",
             "safety_priority": "urgent",
-            "deterioration_risk": {
-                "risk_level": "low",
-                "warning": "",
-                "estimated_escalation": np.float32(0.125),
-            },
+            # `_json_safe` recurses into nested dicts, and this fixture is what
+            # proves it. It used to ride on the per-detection
+            # `deterioration_risk` dict, which B-Phase 7 deleted as an unsourced
+            # forecast; the recursion still needs covering, so the nesting is
+            # now explicit rather than borrowed from a field that happened to
+            # exist.
+            "nested": {"label": "low", "score": np.float32(0.125)},
         }
         for k in range(n_dets)
     ]
@@ -214,7 +216,7 @@ def test_serialization_strips_numpy_and_rounds(tmp_path, patched):
     assert det["bbox"][0] == 1.2346
     assert det["confidence"] == 0.5
     assert isinstance(det["area_pixels"], int)
-    assert det["deterioration_risk"]["estimated_escalation"] == 0.125
+    assert det["nested"]["score"] == 0.125, "nested numpy scalars are not coerced"
 
 
 def test_annotated_saved_only_for_frames_with_detections(tmp_path, patched):
