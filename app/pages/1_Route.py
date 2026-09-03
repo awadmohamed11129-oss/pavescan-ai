@@ -34,6 +34,7 @@ from app.map_build import (
     TILE_OPTIONS,
     build_route_map,
     condition_legend_html,
+    scored_segments,
     visible_markers,
 )
 from app.nav import sidebar_nav
@@ -42,7 +43,7 @@ from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.street_cache import street_segments_for_session
 from src.mapping.streets import street_by_frame
 from src.reporting.gis_export import segment_features
-from src.reporting.segments import condition_bands, segment_pci
+from src.reporting.segments import condition_bands
 
 sidebar_nav()
 apply_theme()
@@ -68,9 +69,10 @@ st.caption(
     "Colour is condition, worst first — tap a marker for the frame it came from."
 )
 
-segments = (
-    segment_pci(scan_defects, scan_coords) if scan_defects and scan_coords else []
-)
+# Covers out before the road is scored -- see map_build.scored_segments. The
+# pins already filtered them; the polyline used to not, so the same page
+# coloured the road from 385 defects and pinned 377 of them.
+segments = scored_segments(scan_defects, scan_coords)
 features = segment_features(segments, scan_coords) if segments else []
 
 markers = visible_markers()

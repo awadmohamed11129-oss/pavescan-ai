@@ -27,6 +27,7 @@ from src.mapping.geo import (
     build_marker_data,
 )
 from src.reporting.counts import defect_counts
+from src.reporting.segments import segment_pci
 
 # 620 px is the map's share of a 900 px-tall desktop viewport once the page's
 # one caption line is spent -- close to the ~70% the redesign asks for, and
@@ -105,6 +106,21 @@ def visible_markers() -> list[dict]:
         if m.get("severity") in severity
         and m.get("safety_priority", "routine") in priority
     ]
+
+
+def scored_segments(scan_defects: list[dict], scan_coords: dict) -> list[dict]:
+    """The condition segments the polyline is coloured by.
+
+    Same rule as ``visible_markers`` above and as the Report: the flagged
+    utility covers come out BEFORE the road is scored. Leaving them in is not
+    cosmetic — on the bundled drive it scores 84 Satisfactory against the 85
+    Good every other surface reports, moves 6 of the 38 segments, and flips one
+    of them from Good to Satisfactory, which is a different colour on a map
+    whose entire message is colour.
+    """
+    if not scan_defects or not scan_coords:
+        return []
+    return segment_pci(defect_counts(scan_defects).counted, scan_coords)
 
 
 def _thumbnail_data_uri(frame_file: str) -> str | None:
