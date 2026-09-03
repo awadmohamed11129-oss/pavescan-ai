@@ -116,6 +116,74 @@ h1 {{
     text-transform: uppercase;
     letter-spacing: 0.02em;
 }}
+
+/* Every one of the app's own nav links renders `outline: none 0px` when tabbed
+   to (measured 2026-09-03, names_probe.py: 47 of 73 tab stops had no visible
+   indicator at all, the six sidebar links among them). A keyboard user could
+   not see where they were in the navigation -- WCAG 2.4.7. There is no theme
+   token for a focus ring, so it has to be a rule.
+
+   :focus-visible, not :focus, so a mouse click does not leave a ring behind;
+   the accent is the app's one loud colour and this is a good place to spend it.
+   The offset keeps the ring off the glyph.
+
+   Written as a plain selector list rather than :where(...), which was the first
+   attempt: :where() has zero specificity by definition, so Streamlit's own
+   `outline: none` won every tie and eleven stops -- the main region, the
+   component iframes, the tab strip -- still had no ring on the re-measure. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[role="link"]:focus-visible,
+[tabindex]:focus-visible,
+[data-testid="stMain"]:focus-visible,
+[data-testid="stTab"]:focus-visible,
+[data-testid="stPageLink-NavLink"]:focus-visible,
+[data-testid="stBaseButton-elementToolbar"]:focus-visible {{
+    outline: 2px solid {ACCENT} !important;
+    outline-offset: 2px;
+    border-radius: 2px;
+}}
+
+/* The main region is a scroll container Streamlit makes focusable, so it is a
+   real tab stop and needs a real indicator -- but a 2 px ring around the whole
+   page reads as an error state. Inset and dimmed: enough to say "you are here",
+   not enough to shout. */
+[data-testid="stMain"]:focus-visible {{
+    outline-offset: -3px;
+}}
+
+/* NOT styled here, deliberately: the three component iframes (the Folium map and
+   the two st.iframe embeds) are the last tab stops with no focus ring, and no
+   rule in this file can give them one. Tabbing to a frame moves focus into the
+   document inside it, and Chrome then reports the frame as document.activeElement
+   while `iframe.matches(':focus')` is FALSE -- measured 2026-09-03 with both
+   `iframe:focus` and `iframe:focus-visible` present in the rendered stylesheet
+   and neither matching. The indicator has to come from inside each embedded
+   document, which belongs to Folium and to Streamlit, not to this app. Recorded
+   in the ledger as an accepted gap rather than papered over with dead CSS. */
+
+/* The app declares no animation of its own, but Streamlit's chrome transitions
+   the sidebar, the expanders and every input on a 0.15-0.3 s curve, and none of
+   it asks. Anyone who has set "reduce motion" at the OS level has asked once,
+   globally, and should not have to ask a web page again. Kept as
+   near-instant rather than 0 s so state changes still read as changes.
+
+   Deliberately broad: this is the one place where reaching into framework
+   markup is right, because the alternative is motion the user has already
+   declined. */
+@media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }}
+}}
 </style>
 """
 
