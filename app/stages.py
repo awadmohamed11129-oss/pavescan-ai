@@ -118,10 +118,18 @@ def render_stages(
     # while results.json keeps the boxes in the resolution the detector ran at.
     # Unscaled, every demo box was drawn below the bottom edge and the two
     # detection stages came back pixel-identical to the raw frame.
-    dets = scale_detections(
-        [json.loads(d) for d in detections],
-        detection_frame_size(str(Path(frame_path).parent.parent)),
-        image.shape[1::-1],
+    source_size = detection_frame_size(str(Path(frame_path).parent.parent))
+    display_size = image.shape[1::-1]
+    source_dets = [json.loads(d) for d in detections]
+    dets = scale_detections(source_dets, source_size, display_size)
+
+    # Grouped at detection resolution, then scaled -- not regrouped at display
+    # resolution. `cluster_detections` joins on a threshold measured in pixels
+    # (50 px between centroids), so shrinking the boxes first shrinks the gaps
+    # between them and merges regions the detector kept apart. Measured on the
+    # bundled drive: f00447 is two regions in the real run and came back as one.
+    clusters = scale_detections(
+        cluster_detections(source_dets), source_size, display_size
     )
 
     try:
@@ -140,7 +148,7 @@ def render_stages(
         image.copy(),
         _mask_overlay(image, mask),
         _draw_detections(image.copy(), dets),
-        _draw_clusters(image.copy(), dets, cluster_detections(dets)),
+        _draw_clusters(image.copy(), dets, clusters),
     ]
 
 

@@ -128,3 +128,61 @@ def test_the_two_detection_stages_differ_from_the_raw_frame():
         for index in (2, 3):
             changed = int(np.count_nonzero(cv2.absdiff(raw, stages[index]).max(axis=2)))
             assert changed > 0, f"{record['file']}: stage {index + 1} drew nothing"
+
+
+def test_scaling_moves_a_cluster_union_box_too():
+    """Clusters are drawn from ``bbox_union``, so it has to travel with them."""
+    clusters = [{"bbox_union": [100.0, 200.0, 300.0, 400.0], "cluster_id": 0}]
+
+    scaled = scale_detections(clusters, (2560, 1440), (1280, 720))
+
+    assert scaled[0]["bbox_union"] == [50.0, 100.0, 150.0, 200.0]
+    assert scaled[0]["cluster_id"] == 0
+    assert clusters[0]["bbox_union"] == [100.0, 200.0, 300.0, 400.0]
+
+
+def test_stage_four_groups_at_detection_resolution_not_display_resolution():
+    """Regions are grouped where the detector grouped them, then scaled.
+
+    ``cluster_detections`` joins two detections whose centroids are closer than
+    50 PIXELS. Scale the boxes down first and the gaps between them shrink by
+    the same factor, so the threshold reaches further across the road than it
+    did in the real run and regions merge that the detector kept apart.
+    Measured on the bundled drive: f00447 is two regions at detection
+    resolution and collapses to one at display resolution.
+    """
+    from copy import deepcopy
+
+    from app.stages import render_stages
+    from src.detection.clustering import cluster_detections
+    from src.detection.model import _draw_clusters
+
+    record = next(
+        f for f in _shipped_frames_with_detections() if f["file"] == "f00447.jpg"
+    )
+    path = FRAMES / record["file"]
+    image = cv2.imread(str(path))
+    source = tuple(_results()["detection_frame_size"])
+    display = image.shape[1::-1]
+
+    # The trap is real on this frame, not hypothetical: 2 regions, then 1.
+    grouped_then_scaled = scale_detections(
+        cluster_detections(deepcopy(record["detections"])), source, display
+    )
+    scaled_then_grouped = cluster_detections(
+        scale_detections(deepcopy(record["detections"]), source, display)
+    )
+    assert len(grouped_then_scaled) == 2
+    assert len(scaled_then_grouped) == 1
+
+    stages = render_stages(
+        str(path),
+        tuple(json.dumps(d, sort_keys=True) for d in record["detections"]),
+    )
+
+    assert np.array_equal(
+        stages[3], _draw_clusters(image.copy(), [], grouped_then_scaled)
+    ), "stage 4 is not drawing the detector's own grouping"
+    assert not np.array_equal(
+        stages[3], _draw_clusters(image.copy(), [], scaled_then_grouped)
+    ), "stage 4 regrouped the boxes at display resolution"

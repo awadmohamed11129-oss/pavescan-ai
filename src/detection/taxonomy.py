@@ -204,6 +204,13 @@ def scale_detections(
 
     Records are copied, never mutated: the app draws from session state and a
     scaled-in-place box would corrupt the record for every later reader.
+
+    Both box-shaped keys move: ``bbox`` on a detection and ``bbox_union`` on a
+    cluster record, so a cluster grouped at detection resolution can be drawn
+    on a downscaled frame without being regrouped there. Fields measured in
+    pixels but not drawn -- ``area_pixels``, ``width_pixels`` -- are deliberately
+    left alone: severity and the PCI are derived from them, and moving them
+    would move the canonical figures.
     """
     if not from_size:
         return detections
@@ -214,15 +221,15 @@ def scale_detections(
 
     scaled = []
     for det in detections:
-        box = det.get("bbox")
-        if not box:
-            scaled.append(det)
-            continue
-        x1, y1, x2, y2 = box
-        scaled.append(
-            {
-                **det,
-                "bbox": [x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y],
-            }
-        )
+        moved = {
+            key: [
+                det[key][0] * scale_x,
+                det[key][1] * scale_y,
+                det[key][2] * scale_x,
+                det[key][3] * scale_y,
+            ]
+            for key in ("bbox", "bbox_union")
+            if det.get(key)
+        }
+        scaled.append({**det, **moved} if moved else det)
     return scaled
