@@ -194,7 +194,21 @@ def gate_detections(
 
 
 def _get_road_session():
-    """Load the road model once per process; None when unavailable."""
+    """Load the road model once per process; None when unavailable.
+
+    The CPU memory arena is switched OFF deliberately, and it is the single
+    largest memory decision in this repo. onnxruntime's default allocator keeps
+    every block it ever grew: measured on the bundled demo (2026-09-03), one
+    1200x675 road mask took the process from 186 MB to 878 MB and four masks to
+    1120 MB, and none of it came back. With the arena off the same four masks
+    settle at 193 MB — the transient forward pass still touches ~630 MB, but it
+    is released instead of hoarded.
+
+    That difference is what decides whether this app fits a 690 MB-1 GB
+    container, so the flag is not a micro-optimisation and must not be dropped
+    as one. Numbers and the command that produced them:
+    `deploy/bench/mem-baseline-2026-09-03.json` vs `mem-lite-2026-09-03.json`.
+    """
     global _road_session, _road_session_failed
     if _road_session is not None or _road_session_failed:
         return _road_session
@@ -205,8 +219,10 @@ def _get_road_session():
     try:
         import onnxruntime as ort
 
+        opts = ort.SessionOptions()
+        opts.enable_cpu_mem_arena = False
         _road_session = ort.InferenceSession(
-            str(model_path), providers=["CPUExecutionProvider"]
+            str(model_path), sess_options=opts, providers=["CPUExecutionProvider"]
         )
     except Exception:  # noqa: BLE001 — any load failure must fail open (locked design)
         _road_session_failed = True

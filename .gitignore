@@ -78,3 +78,6 @@ notebooks/v2_finetune_results/
 notebooks/_*.py
 *.ipynb.bak
 models_archive/
+
+# bench_memory.py writes each scenario stdout/stderr here; the JSON is the artifact.
+deploy/bench/_logs/

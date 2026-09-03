@@ -97,6 +97,35 @@ def hood_mask_for(frame_paths: tuple[str, ...]) -> np.ndarray | None:
     return estimate_hood_mask(frames)
 
 
+def shipped_road_mask(frame_path: str, shape: tuple[int, int]) -> np.ndarray | None:
+    """The frame's road mask if it was pre-computed and committed, else None.
+
+    The bundled demo ships one PNG per frame next to `frames/`, written by
+    `scripts/precompute_demo_masks.py` and gated by its `--verify` mode, which
+    re-segments every frame and compares sha256. So this is not an
+    approximation of the segmenter's output — it IS the segmenter's output,
+    read off disk.
+
+    It exists for one reason: running the segmenter live made the six-page demo
+    walk peak at 902 MB and pulled onnxruntime into a path that needs no model
+    at all. Reading the mask instead keeps that path free of every ML runtime,
+    which is what makes the app fit a small container. A scan the user made
+    themselves has no committed masks, gets None, and is segmented live exactly
+    as before.
+    """
+    p = Path(frame_path)
+    candidate = p.parent.parent / "road_masks" / f"{p.stem}.png"
+    if not candidate.is_file():
+        return None
+    mask = cv2.imread(str(candidate), cv2.IMREAD_GRAYSCALE)
+    if mask is None or mask.shape[:2] != shape:
+        # A mask that does not fit the frame is worse than no mask — it would
+        # dim the wrong half of the picture on the page that explains how the
+        # road is found. Fall through to the live segmenter.
+        return None
+    return mask
+
+
 @st.cache_data(show_spinner=False, max_entries=8)
 def render_stages(
     frame_path: str, detections: tuple, hood: np.ndarray | None = None
@@ -116,13 +145,15 @@ def render_stages(
 
     dets = [json.loads(d) for d in detections]
 
-    try:
-        mask = compute_road_mask(image)
-    except (OSError, RuntimeError, ValueError):
-        # The road segmenter is an optional ONNX weight. If it is missing the
-        # strip still tells the story with three real stages rather than
-        # failing the page; the caption says so.
-        mask = None
+    mask = shipped_road_mask(frame_path, image.shape[:2])
+    if mask is None:
+        try:
+            mask = compute_road_mask(image)
+        except (OSError, RuntimeError, ValueError):
+            # The road segmenter is an optional ONNX weight. If it is missing the
+            # strip still tells the story with three real stages rather than
+            # failing the page; the caption says so.
+            mask = None
 
     # Same order the detector uses: road mask first, bonnet subtracted after.
     if mask is not None and hood is not None and hood.shape[:2] == mask.shape[:2]:

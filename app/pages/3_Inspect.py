@@ -33,6 +33,7 @@ from app.components.compare import compare_slider
 from app.nav import sidebar_nav
 from app.ui import apply_theme
 from src.demo.samples import SAMPLES_DIR, list_samples
+from src.deploy.memory_budget import live_inference_fits, why_not
 
 sidebar_nav()
 apply_theme()
@@ -126,11 +127,19 @@ with own_tab:
         "and is gone when you close the tab."
     )
 
-    uploaded = st.file_uploader(
-        "A road photo",
-        type=["jpg", "jpeg", "png"],
-        accept_multiple_files=False,
-    )
+    # Off unless the deployment declares a budget, so local and Docker are
+    # untouched. On a container sized near Streamlit Cloud's documented 690 MB
+    # floor, one ensemble run (measured peak 1823 MB) does not fail politely —
+    # it gets the process killed, and the demo goes with it for every visitor.
+    if not live_inference_fits():
+        st.info(why_not())
+        uploaded = None
+    else:
+        uploaded = st.file_uploader(
+            "A road photo",
+            type=["jpg", "jpeg", "png"],
+            accept_multiple_files=False,
+        )
 
     if uploaded is not None:
         raw = cv2.imdecode(

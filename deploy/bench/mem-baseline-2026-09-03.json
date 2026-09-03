@@ -1,0 +1,362 @@
+{
+  "label": "baseline on eadd0cf",
+  "measured_at": "2026-09-03T04:00:50",
+  "ref": "eadd0cf",
+  "python": "3.14.5",
+  "platform": "Windows 11 AMD64",
+  "sample_interval_s": 0.5,
+  "photo": "C:\\Garage\\civil-drone\\.worktrees\\deploy-lite2\\data\\demo\\samples\\02_dashcam_pothole_manhole.jpg",
+  "results": {
+    "boot": {
+      "peak_mb": 108.6,
+      "steady_mb": 106.7,
+      "marks": [
+        [
+          "start",
+          69.5,
+          69.5
+        ],
+        [
+          "dashboard",
+          106.7,
+          108.6
+        ]
+      ],
+      "ml_loaded": [],
+      "modules": 937,
+      "failed": false,
+      "seconds": 1.56,
+      "sampled_peak_mb": 99.8,
+      "samples": 3,
+      "note": "2026-09-03 03:59:03.150 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 03:59:03.578 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.",
+      "what": "the app shell \u2014 dashboard.py rendered once, nothing clicked",
+      "repeats": 1,
+      "peak_mb_all": [
+        108.6
+      ]
+    },
+    "demo_walk": {
+      "peak_mb": 1237.8,
+      "steady_mb": 1237.8,
+      "marks": [
+        [
+          "start",
+          69.6,
+          69.6
+        ],
+        [
+          "dashboard.py",
+          106.2,
+          108.6
+        ],
+        [
+          "1_Route.py",
+          307.1,
+          313.5
+        ],
+        [
+          "2_Defects.py",
+          1171.8,
+          1186.4
+        ],
+        [
+          "3_Inspect.py",
+          1176.4,
+          1194.5
+        ],
+        [
+          "4_Report.py",
+          1237.5,
+          1237.7
+        ],
+        [
+          "6_Evidence.py",
+          1237.8,
+          1237.8
+        ]
+      ],
+      "ml_loaded": [
+        "onnxruntime"
+      ],
+      "modules": 3462,
+      "failed": false,
+      "seconds": 9.37,
+      "sampled_peak_mb": 1242.3,
+      "samples": 18,
+      "note": "6-06-01.\n2026-09-03 03:59:10.608 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 03:59:12.269 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.\n2026-09-03 03:59:12.278 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.",
+      "what": "a visitor browsing all six demo surfaces in one session, no upload",
+      "repeats": 1,
+      "peak_mb_all": [
+        1237.8
+      ]
+    },
+    "model_seg_v2": {
+      "peak_mb": 462.3,
+      "steady_mb": 462.3,
+      "marks": [
+        [
+          "start",
+          69.9,
+          69.9
+        ],
+        [
+          "loaded",
+          462.3,
+          462.3
+        ]
+      ],
+      "ml_loaded": [
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 2748,
+      "failed": false,
+      "seconds": 4.64,
+      "sampled_peak_mb": 464.9,
+      "samples": 9,
+      "note": null,
+      "what": "seg_v2 loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        462.3
+      ]
+    },
+    "model_rdd_v1": {
+      "peak_mb": 351.9,
+      "steady_mb": 351.9,
+      "marks": [
+        [
+          "start",
+          69.8,
+          69.8
+        ],
+        [
+          "loaded",
+          351.9,
+          351.9
+        ]
+      ],
+      "ml_loaded": [
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 2748,
+      "failed": false,
+      "seconds": 4.12,
+      "sampled_peak_mb": 353.5,
+      "samples": 8,
+      "note": null,
+      "what": "rdd_v1 loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        351.9
+      ]
+    },
+    "model_rdd_v2": {
+      "peak_mb": 454.6,
+      "steady_mb": 454.6,
+      "marks": [
+        [
+          "start",
+          69.6,
+          69.6
+        ],
+        [
+          "loaded",
+          454.6,
+          454.6
+        ]
+      ],
+      "ml_loaded": [
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 2748,
+      "failed": false,
+      "seconds": 4.64,
+      "sampled_peak_mb": 459.2,
+      "samples": 9,
+      "note": null,
+      "what": "rdd_v2 loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        454.6
+      ]
+    },
+    "model_roadseg": {
+      "peak_mb": 286.3,
+      "steady_mb": 228.6,
+      "marks": [
+        [
+          "start",
+          69.9,
+          69.9
+        ],
+        [
+          "loaded",
+          228.6,
+          286.3
+        ]
+      ],
+      "ml_loaded": [
+        "onnxruntime"
+      ],
+      "modules": 874,
+      "failed": false,
+      "seconds": 1.57,
+      "sampled_peak_mb": 226.7,
+      "samples": 3,
+      "note": null,
+      "what": "roadseg loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        286.3
+      ]
+    },
+    "model_shadow": {
+      "peak_mb": 239.2,
+      "steady_mb": 239.2,
+      "marks": [
+        [
+          "start",
+          69.5,
+          69.5
+        ],
+        [
+          "loaded",
+          239.2,
+          239.2
+        ]
+      ],
+      "ml_loaded": [
+        "torch"
+      ],
+      "modules": 1574,
+      "failed": false,
+      "seconds": 4.77,
+      "sampled_peak_mb": 243.9,
+      "samples": 9,
+      "note": null,
+      "what": "shadow loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        239.2
+      ]
+    },
+    "model_manhole": {
+      "peak_mb": 239.4,
+      "steady_mb": 239.4,
+      "marks": [
+        [
+          "start",
+          69.8,
+          69.8
+        ],
+        [
+          "loaded",
+          239.4,
+          239.4
+        ]
+      ],
+      "ml_loaded": [
+        "torch"
+      ],
+      "modules": 1574,
+      "failed": false,
+      "seconds": 7.62,
+      "sampled_peak_mb": 242.1,
+      "samples": 14,
+      "note": null,
+      "what": "manhole loaded alone",
+      "repeats": 1,
+      "peak_mb_all": [
+        239.4
+      ]
+    },
+    "ensemble_load": {
+      "peak_mb": 790.6,
+      "steady_mb": 733.5,
+      "marks": [
+        [
+          "start",
+          69.7,
+          69.7
+        ],
+        [
+          "yolo_ensemble",
+          593.2,
+          593.2
+        ],
+        [
+          "road_segformer",
+          732.9,
+          790.6
+        ],
+        [
+          "judges",
+          733.5,
+          790.6
+        ]
+      ],
+      "ml_loaded": [
+        "onnxruntime",
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 2769,
+      "failed": false,
+      "seconds": 11.82,
+      "sampled_peak_mb": 735.8,
+      "samples": 21,
+      "note": null,
+      "what": "every detector the default preset uses, loaded, no inference",
+      "repeats": 1,
+      "peak_mb_all": [
+        790.6
+      ]
+    },
+    "inference": {
+      "peak_mb": 2261.3,
+      "steady_mb": 2261.0,
+      "marks": [
+        [
+          "start",
+          70.0,
+          70.0
+        ],
+        [
+          "demo_browsed",
+          1237.8,
+          1237.9
+        ],
+        [
+          "models_loaded",
+          1683.9,
+          1683.9
+        ],
+        [
+          "inference_done",
+          2261.0,
+          2261.3
+        ]
+      ],
+      "ml_loaded": [
+        "onnxruntime",
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 5267,
+      "failed": false,
+      "seconds": 57.31,
+      "sampled_peak_mb": 2265.6,
+      "samples": 104,
+      "note": "09.257 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 04:00:12.361 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.\n2026-09-03 04:00:12.372 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\nDETECTIONS 2 on 2560x1440",
+      "what": "the real Try-it-yourself path: browse the demo, then one photo at the app's own default preset",
+      "repeats": 1,
+      "peak_mb_all": [
+        2261.3
+      ]
+    }
+  },
+  "torch": "2.11.0+cpu"
+}
