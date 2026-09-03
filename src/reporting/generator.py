@@ -1036,10 +1036,10 @@ def generate_report_html(
     <h2>Distribution Analysis</h2>
     <table style="border:none;"><tr>
         <td style="width:50%; border:none; vertical-align:top;">
-            {"<div class='chart-container'><img src='data:image/png;base64," + chart_b64 + "'/></div>" if chart_b64 else "<p>No severity data.</p>"}
+            {"<div class='chart-container'><img alt='Bar chart of defect counts by severity; the same counts are listed in the severity table above.' src='data:image/png;base64," + chart_b64 + "'/></div>" if chart_b64 else "<p>No severity data.</p>"}
         </td>
         <td style="width:50%; border:none; vertical-align:top;">
-            {"<div class='chart-container'><img src='data:image/png;base64," + priority_chart_b64 + "'/></div>" if priority_chart_b64 else "<p>No priority data.</p>"}
+            {"<div class='chart-container'><img alt='Bar chart of defect counts by safety priority; the same counts are listed in the priority table above.' src='data:image/png;base64," + priority_chart_b64 + "'/></div>" if priority_chart_b64 else "<p>No priority data.</p>"}
         </td>
     </tr></table>
 </div>
