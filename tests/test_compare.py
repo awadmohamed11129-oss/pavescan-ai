@@ -1,7 +1,10 @@
 """Tests for the before/after comparison component."""
 
 import base64
+import json
 import re
+import subprocess
+import textwrap
 from unittest.mock import patch
 
 import numpy as np
@@ -27,17 +30,66 @@ def test_compare_renders_two_jpegs_and_both_labels():
     )
     assert "Unmarked" in html
     assert "Detected" in html
+    assert render.call_args.kwargs == {"height": 560, "scrolling": False}
 
 
-def test_compare_supports_pointer_drag_and_arrow_keys():
+def test_compare_handlers_move_clip_handle_and_aria_together():
     with patch("streamlit.components.v1.html") as render:
-        compare_slider(*_images(), height=420)
+        compare_slider(*_images())
 
     html = render.call_args.args[0]
-    assert 'role="slider"' in html
-    assert 'tabindex="0"' in html
-    assert "pointermove" in html
-    assert "touch-action: none" in html
-    assert "ArrowLeft" in html
-    assert "ArrowRight" in html
-    assert render.call_args.kwargs == {"height": 420, "scrolling": False}
+    script = re.search(r"<script>(.*?)</script>", html, re.DOTALL).group(1)
+    harness = textwrap.dedent(
+        f"""
+        function element() {{
+          const listeners = {{}};
+          return {{
+            style: {{}}, attrs: {{}},
+            addEventListener(type, callback) {{ listeners[type] = callback; }},
+            dispatch(type, event) {{ listeners[type](event); }},
+            setAttribute(name, value) {{ this.attrs[name] = String(value); }},
+            getBoundingClientRect() {{ return {{ left: 0, width: 200 }}; }},
+            setPointerCapture() {{}},
+          }};
+        }}
+        const elements = {{ compare: element(), after: element(), handle: element() }};
+        global.document = {{ getElementById(id) {{ return elements[id]; }} }};
+        {script}
+        let prevented = false;
+        elements.compare.dispatch('keydown', {{
+          key: 'ArrowRight', preventDefault() {{ prevented = true; }}
+        }});
+        const keyboard = {{
+          clip: elements.after.style.clipPath,
+          left: elements.handle.style.left,
+          aria: elements.compare.attrs['aria-valuenow'],
+          prevented,
+        }};
+        elements.compare.dispatch('pointerdown', {{ clientX: 40, pointerId: 1 }});
+        elements.compare.dispatch('pointermove', {{ clientX: 150, pointerId: 1 }});
+        elements.compare.dispatch('pointerup', {{}});
+        const pointer = {{
+          clip: elements.after.style.clipPath,
+          left: elements.handle.style.left,
+          aria: elements.compare.attrs['aria-valuenow'],
+        }};
+        console.log(JSON.stringify({{ keyboard, pointer }}));
+        """
+    )
+    result = subprocess.run(
+        ["node", "-e", harness], capture_output=True, text=True, check=False
+    )
+
+    assert result.returncode == 0, result.stderr
+    state = json.loads(result.stdout)
+    assert state["keyboard"] == {
+        "clip": "inset(0 0 0 52%)",
+        "left": "52%",
+        "aria": "52",
+        "prevented": True,
+    }
+    assert state["pointer"] == {
+        "clip": "inset(0 0 0 75%)",
+        "left": "75%",
+        "aria": "75",
+    }
