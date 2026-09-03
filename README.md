@@ -243,6 +243,25 @@ streamlit run app/dashboard.py
 
 Open http://localhost:8501. Upload a pavement image, click through Detection → Map → Report.
 
+### Tests
+
+The suite needs the runtime dependencies *and* a test runner, and they live in two
+different files on purpose — Streamlit Cloud installs `requirements.txt` and has no
+business carrying pytest.
+
+```bash
+uv venv                                   # honours .python-version (>= 3.12)
+uv pip install -r requirements.txt        # or requirements.lock.txt for the exact freeze
+uv pip install -r requirements-dev.txt    # pytest
+uv run pytest                             # 651 passed, 1 skipped on master 460c4f1
+```
+
+**Do not run `uv sync` in this repository.** `pyproject.toml` carries only the Ruff
+configuration — there is no `[project]` table and the dependencies are declared in the
+requirements files — so `uv sync` reads the project as having no dependencies at all and
+**uninstalls everything in `.venv`**. Measured, not theorised: it removed a marker package
+in one call. `uv run` is safe and does not touch installed packages.
+
 ### Smoke tests
 
 ```bash

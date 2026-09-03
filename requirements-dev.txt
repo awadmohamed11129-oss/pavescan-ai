@@ -1,0 +1,12 @@
+# Test-only dependencies. NOT installed on Streamlit Cloud, which reads
+# requirements.txt and should not carry a test runner into production.
+#
+# This file exists because a0c's `8bcebd6` removed pytest from
+# requirements.lock.txt -- correctly, since a runtime lock is the wrong place
+# for it -- but nothing replaced it, so a fresh worktree that followed the
+# documented `uv run pytest` got "program not found". The dependency did not
+# stop being real; it stopped being declared anywhere.
+#
+# Pinned to the version every worktree already runs, so adding this file
+# changes no existing environment.
+pytest==9.1.1
