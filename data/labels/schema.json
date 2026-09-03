@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pavescan.local/labels/schema.json",
+  "title": "PaveScan label row",
+  "description": "One claim about one detection crop. A row says WHERE the crop is (scan, frame, bbox, and the pixel space that bbox lives in), WHAT it is, WHO says so, and under what licence the image may be used. Rows are appended, never edited: a correction is a new row from a human source, and the last human row for an id wins.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "image",
+    "scan_id",
+    "frame",
+    "bbox",
+    "frame_size",
+    "class",
+    "source",
+    "licence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Deterministic: <scan_id>_<frame stem>_<detection index>. The same detection always gets the same id, so re-cutting crops cannot fork the store.",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "image": {
+      "type": "string",
+      "description": "Crop path relative to the store's directory. The crop is a VIEW, regenerable from scan_id + frame + bbox; the row is the label. Crops are not committed -- they are frames the repository does not publish."
+    },
+    "scan_id": {"type": "string"},
+    "frame": {
+      "type": "string",
+      "description": "Frame file name inside the scan, e.g. f00042.jpg. A bundled sample uses its own file name."
+    },
+    "bbox": {
+      "type": "array",
+      "description": "[x1, y1, x2, y2] in the pixel space named by frame_size. Round 10 shipped a page that drew nothing because a bbox was read in the wrong space; the space is recorded here so that cannot happen again.",
+      "items": {"type": "number"},
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "frame_size": {
+      "type": "array",
+      "description": "[width, height] of the image the bbox was measured on.",
+      "items": {"type": "integer"},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "class": {
+      "type": "string",
+      "description": "cover and grate are infrastructure, not damage. shadow is the other false positive the judges exist to kill. not_damage is anything else that is not pavement damage (kerb, patch, marking). other is 'I cannot tell from this crop' and never trains.",
+      "enum": [
+        "cover",
+        "grate",
+        "pothole",
+        "crack",
+        "shadow",
+        "not_damage",
+        "other"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "description": "detector = the class the ensemble emitted. claude-vision = a model's proposal, which may train but may never gate. human = a person's verdict, the only thing an acceptance set is made of.",
+      "enum": ["detector", "claude-vision", "human"]
+    },
+    "licence": {
+      "type": "string",
+      "description": "Mandatory and non-empty. 'Mohamad's own footage' for the Toronto dashcam drives. Anything imported needs its real licence string; append() refuses a blank.",
+      "minLength": 1
+    },
+    "proposer": {
+      "type": ["string", "null"],
+      "description": "Required when source is claude-vision. The model and the method, e.g. 'claude-opus-5 (contact sheet, 256 px cells)'."
+    },
+    "reviewer": {
+      "type": ["string", "null"],
+      "description": "Required when source is human."
+    },
+    "verified_at": {
+      "type": ["string", "null"],
+      "description": "Required when source is human. ISO 8601 with an offset."
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "description": "The proposer's own confidence, 0-1. Never the detector's confidence -- that lives in the scan.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "detector_class": {
+      "type": ["string", "null"],
+      "description": "What the ensemble called it, carried on every row so proposer/detector disagreement is a query rather than a join."
+    },
+    "detector_confidence": {"type": ["number", "null"]},
+    "notes": {"type": ["string", "null"]}
+  }
+}

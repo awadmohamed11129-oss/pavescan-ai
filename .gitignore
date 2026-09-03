@@ -85,3 +85,7 @@ models_archive/
 # after every `uv run pytest`, so it is ignored rather than left to be swept
 # into someone else the way it nearly was into this merge.
 uv.lock
+
+# Label crops are frames the repository does not publish: the row is the label,
+# the crop is a regenerable view. Re-cut with scripts/labeler/cut_crops.py.
+data/labels/crops/

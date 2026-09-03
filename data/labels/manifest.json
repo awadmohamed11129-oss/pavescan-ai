@@ -1,0 +1,18 @@
+{
+  "by_class": {
+    "cover": 14,
+    "crack": 635,
+    "grate": 2,
+    "not_damage": 86,
+    "other": 39,
+    "pothole": 20,
+    "shadow": 4
+  },
+  "by_source": {
+    "claude-vision": 400,
+    "detector": 400
+  },
+  "n_rows": 800,
+  "n_verified": 0,
+  "sha256": "4102f685b46dd86ddb0e1f0b0be474a8cb816725823ff31ec73395ed70bde88f"
+}
