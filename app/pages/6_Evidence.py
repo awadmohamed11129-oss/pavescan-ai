@@ -34,12 +34,20 @@ from app.ui import (
 )
 
 st.set_page_config(
-    page_title="Evidence | PaveScan AI", page_icon=":material/road:", layout="wide"
+    page_title="What it gets wrong | PaveScan AI",
+    page_icon=":material/road:",
+    layout="wide",
 )
 sidebar_nav()
 apply_theme()
+# The heading, the tab title and the sidebar label all have to be the same
+# words. Round 8 renamed this page because "Evidence & limits" read as a legal
+# disclaimer, so the one page proving the tool is honest was the page nobody
+# opened -- and the trailer's honesty checker cites app page titles as receipts,
+# which makes a heading that disagrees with the nav an actual defect rather than
+# an inconsistency.
 page_header(
-    "Evidence & limits",
+    "What it gets wrong",
     "What this pipeline has actually been measured at, and what it has not.",
 )
 

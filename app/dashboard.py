@@ -145,9 +145,12 @@ def _hero_pair() -> tuple | None:
     label = SAFETY_PRIORITIES.get(worst.get("safety_priority", "routine"), {}).get(
         "label", "ROUTINE"
     )
+    # Class names are stored in the model's own vocabulary
+    # ("Transverse_Crack"), which is fine in a table and wrong under a hero.
+    kind = str(worst.get("class_name", "Defect")).replace("_", " ").lower()
     caption = (
-        f"Drag the handle. {worst.get('class_name', 'Defect')} — "
-        f"{label.lower()}, the highest-priority find on the drive."
+        f"Drag the handle. {kind.capitalize()} — {label.lower()}, "
+        "the highest-priority find on the drive."
     )
     return raw, found, caption
 

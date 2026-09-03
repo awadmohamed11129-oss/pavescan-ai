@@ -113,11 +113,26 @@ zoomable_row(
     height=380,
 )
 
+
 # --- The filmstrip -----------------------------------------------------------
 #
 # A horizontal strip rather than a grid. A 3-column grid of exactly twenty
 # thumbnails advertises how few there are; a strip you scroll reads as a drive
 # you are moving along, which is what it actually is.
+def _strip_label(record: dict) -> str:
+    """What a frame is, not what it is called.
+
+    The buttons used to read `f00172`, `f00352`, and so on. Twenty filenames is
+    twenty numbers in the first viewport, which failed the redesign's own rule
+    that a screen carries at most one -- and a zero-padded frame index tells a
+    reader nothing anyway. The dominant defect class does.
+    """
+    detections = record.get("detections") or []
+    if not detections:
+        return "Clear frame"
+    return str(detections[0].get("class_name", "Defect")).replace("_", " ")
+
+
 st.caption("Pick another frame")
 with st.container(horizontal=True, height=150, gap="small"):
     for name in available:
@@ -126,8 +141,9 @@ with st.container(horizontal=True, height=150, gap="small"):
             if thumb is not None:
                 st.image(thumb[:, :, ::-1], use_container_width=True)
             st.button(
-                name.replace(".jpg", ""),
+                _strip_label(frames_by_file[name]),
                 key=f"strip_{name}",
+                help=name,
                 use_container_width=True,
                 type="primary" if name == chosen else "secondary",
                 on_click=lambda n=name: st.session_state.update(stage_frame=n),

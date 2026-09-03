@@ -19,7 +19,7 @@ import cv2
 import folium
 import streamlit as st
 
-from app.ui import CONDITION_INK, LABEL, PRIORITY_INK, RULE, ink_on
+from app.ui import CONDITION_INK, GROUND, LABEL, PRIORITY_INK, RULE, ink_on
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.geo import (
     DEMO_CENTER,
@@ -201,12 +201,28 @@ def build_route_map(
             else geometry["coordinates"]
         )
         for part in parts:
+            # GeoJSON is lon/lat; Leaflet wants lat/lon.
+            locations = [[lat, lon] for lon, lat in part]
+
+            # A casing under the line, which is the standard cartographic fix
+            # and here it is not optional: the Asphalt condition ramp is
+            # deliberately low-chroma at the good end (#C9C6BC and #A8A697), and
+            # 34 of the demo drive's 38 segments land in those two bands. Drawn
+            # bare on Esri's dark-grey basemap they were indistinguishable from
+            # the basemap's own road casings -- the route was measurably on the
+            # map and invisible on the screen. The dark stroke underneath gives
+            # every band something to sit against whatever its chroma.
             folium.PolyLine(
-                # GeoJSON is lon/lat; Leaflet wants lat/lon.
-                locations=[[lat, lon] for lon, lat in part],
+                locations=locations,
+                color=GROUND,
+                weight=11,
+                opacity=0.9,
+            ).add_to(route_map)
+            folium.PolyLine(
+                locations=locations,
                 color=colour,
                 weight=6,
-                opacity=0.85,
+                opacity=1.0,
                 tooltip=(
                     f"{feature['properties'].get('street') or 'Segment'} — "
                     f"{rating or 'not scored'}"
