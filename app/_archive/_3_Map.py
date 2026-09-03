@@ -82,10 +82,12 @@ with st.sidebar:
     for key in ["critical", "urgent", "monitor", "routine"]:
         color = PRIORITY_INK[key]
         label = SAFETY_PRIORITIES[key]["label"]
-        timeline = SAFETY_PRIORITIES[key]["timeline"]
+        # B-Phase 7 removed the invented `timeline` key from SAFETY_PRIORITIES.
+        # This page is archived, but a KeyError left in it is still a landmine.
+        action = SAFETY_PRIORITIES[key]["action"]
         st.markdown(
             f'<span style="color:{color}; font-size:1.4em;">&#9679;</span> '
-            f"**{label}** — {timeline}",
+            f"**{label}** — {action}",
             unsafe_allow_html=True,
         )
 

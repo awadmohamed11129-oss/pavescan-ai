@@ -33,7 +33,15 @@ STRUCTURAL_FAILURE_TYPES = {
 # the segmentation model's name. Safety priority treats them identically.
 POTHOLE_CLASSES = {"D40", "Pothole"}
 
-# Safety priority levels — answers "what to fix FIRST" (separate from severity)
+# Safety priority levels — answers "what to fix FIRST" (separate from severity).
+#
+# There is deliberately no `timeline` here any more. Until B-Phase 7 each level
+# carried an invented one ("Immediate — within 24-48 hours", "Planned — within
+# 1-3 months") that no standard backs and that a city engineer would not
+# recognise. Ontario legislates repair timelines in O. Reg. 239/02, keyed by
+# defect type and highway class rather than by our priority buckets, so the
+# timeline now comes from `src/reporting/mms.py` per defect and this dict says
+# only what it can defend: an ordering and a recommended action.
 SAFETY_PRIORITIES = {
     "critical": {
         "label": "CRITICAL",
@@ -41,7 +49,6 @@ SAFETY_PRIORITIES = {
         "color_bgr": (68, 23, 255),  # BGR for OpenCV
         "icon": "\u26a0\ufe0f",
         "order": 0,  # Sort order (0 = first)
-        "timeline": "Immediate — within 24-48 hours",
         "action": "Emergency repair or barricade required",
     },
     "urgent": {
@@ -50,7 +57,6 @@ SAFETY_PRIORITIES = {
         "color_bgr": (0, 145, 255),
         "icon": "\U0001f7e0",
         "order": 1,
-        "timeline": "Short-term — within 1-2 weeks",
         "action": "Schedule priority maintenance",
     },
     "monitor": {
@@ -59,7 +65,6 @@ SAFETY_PRIORITIES = {
         "color_bgr": (0, 196, 255),
         "icon": "\U0001f7e1",
         "order": 2,
-        "timeline": "Planned — within 1-3 months",
         "action": "Include in next maintenance cycle",
     },
     "routine": {
@@ -68,7 +73,6 @@ SAFETY_PRIORITIES = {
         "color_bgr": (83, 200, 0),
         "icon": "\U0001f7e2",
         "order": 3,
-        "timeline": "Next scheduled inspection",
         "action": "Log and monitor at next inspection",
     },
 }

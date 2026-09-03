@@ -901,7 +901,8 @@ if "detection_results" in st.session_state:
     if by_priority.get("urgent", 0) > 0:
         st.warning(
             f"\U0001f7e0 **URGENT** — "
-            f"{by_priority['urgent']} defect(s) require priority maintenance within 1-2 weeks."
+            f"{by_priority['urgent']} defect(s) ranked ahead of the rest for "
+            "inspection and repair."
         )
 
     if manholes_excluded:

@@ -150,8 +150,10 @@ def _build_safety_assessment_html(
         if critical > 0:
             details.append(
                 f"<b>{critical} critical defect(s)</b> detected that pose direct "
-                f"danger to road users. Emergency repair or barricading required "
-                f"within 24-48 hours."
+                f"danger to road users. Inspect and, if confirmed, repair or "
+                f"barricade first. The legislated deadline depends on the defect "
+                f"type and the highway's class — see the repair-timeline table "
+                f"below."
             )
         if cluster_risk:
             details.append(
@@ -167,8 +169,10 @@ def _build_safety_assessment_html(
         icon = "&#9888;"
         title = "PRIORITY MAINTENANCE NEEDED"
         body = (
-            f"<b>{urgent} urgent defect(s)</b> require priority maintenance "
-            f"within 1-2 weeks to prevent further deterioration and safety risks."
+            f"<b>{urgent} urgent defect(s)</b> are ranked ahead of the rest of "
+            f"this route for inspection and repair. The legislated deadline "
+            f"depends on the defect type and the highway's class — see the "
+            f"repair-timeline table below."
         )
     elif pci_score < 55:
         bg_color = "#FFF8E1"
@@ -217,8 +221,77 @@ def _build_safety_assessment_html(
     """
 
 
+def _build_mms_timeline_html(all_detections: list[dict]) -> str:
+    """The legislated repair timelines for the defect classes actually found.
+
+    Cited once, as a table, rather than repeated under every priority group.
+    Every row is transcribed from O. Reg. 239/02 by `src/reporting/mms.py`; a
+    defect class the regulation sets no standard for gets a row saying exactly
+    that instead of a borrowed number. See that module for why no highway class
+    is assumed and why every timeline is conditional on a field measurement.
+    """
+    from src.reporting import mms
+
+    found = sorted({d.get("class_name", "Unknown") for d in all_detections})
+    if not found:
+        return ""
+
+    cell = "border:1px solid #CCCCCC; padding:4px 6px; text-align:left;"
+    rows = []
+    for class_name in found:
+        standard = mms.lookup(class_name)
+        if standard is None:
+            rows.append(
+                f'<tr><td style="{cell}">{esc(class_name)}</td>'
+                f'<td style="{cell}" colspan="3">No standard &mdash; the regulation '
+                "sets no repair timeline for this defect class.</td></tr>"
+            )
+            continue
+        rows.append(
+            f'<tr><td style="{cell}">{esc(class_name)}</td>'
+            f'<td style="{cell}">{esc(standard.section)} ({esc(standard.heading)})</td>'
+            f'<td style="{cell}">{esc(standard.condition)}</td>'
+            f'<td style="{cell}">{esc(mms.days_by_class_text(standard))}</td></tr>'
+        )
+
+    not_detected = " ".join(
+        f"{s.heading} ({s.section}): {s.condition}." for s in mms.UNDETECTED_STANDARDS
+    )
+
+    return f"""
+    <div class="section" style="page-break-inside:avoid;">
+        <h2>Repair timelines under {esc(mms.CITATION)}</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:10px;">
+            <tr>
+                <th style="{cell}">Defect type</th>
+                <th style="{cell}">Provision</th>
+                <th style="{cell}">Applies once a field measurement confirms</th>
+                <th style="{cell}">Repair within, after becoming aware</th>
+            </tr>
+            {"".join(rows)}
+        </table>
+        <div class="notes" style="font-size:9px; margin-top:8px;">
+            {esc(mms.NO_STANDARD_NOTE)}
+        </div>
+        <div class="notes" style="font-size:9px; margin-top:6px;">
+            <b>Standards this scan cannot check:</b> {esc(not_detected)}
+            Neither is detected by dashcam imagery, so their absence from this
+            report is a limit of the survey, not a finding.
+        </div>
+        <div class="notes" style="font-size:9px; margin-top:6px;">
+            {esc(mms.footnote())}
+        </div>
+    </div>
+    """
+
+
 def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
-    """Build the recommended maintenance plan grouped by urgency timeline."""
+    """Build the recommended maintenance plan grouped by priority.
+
+    The plan orders the work; it does not date it. Repair deadlines are
+    legislated per defect class and highway class, and they are printed by
+    `_build_mms_timeline_html` with their section numbers.
+    """
     from src.detection.model import SAFETY_PRIORITIES
 
     # Group detections by priority
@@ -243,7 +316,6 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
         info = SAFETY_PRIORITIES[key]
         color = info["color_hex"]
         label = info["label"]
-        timeline = info["timeline"]
         action = info["action"]
 
         # Summarize defect types in this group
@@ -259,7 +331,7 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
         <div style="border-left:4px solid {color}; padding:8px 12px; margin:8px 0;
                     background:#fafafa; page-break-inside:avoid;">
             <div style="font-weight:bold; color:{color}; font-size:12px;">
-                {label} &mdash; {timeline}
+                {label}
             </div>
             <div style="font-size:11px; margin-top:4px;">
                 <b>Action:</b> {action}<br>
@@ -782,6 +854,7 @@ def generate_report_html(
 
     # Build maintenance plan
     maintenance_plan_html = _build_maintenance_plan_html(all_detections)
+    mms_timeline_html = _build_mms_timeline_html(all_detections)
 
     # Say out loud what was left out, so the inventory's row count is explainable.
     manholes_excluded = int(project_info.get("manholes_excluded", 0) or 0)
@@ -1181,6 +1254,7 @@ def generate_report_html(
 </div>
 
 {maintenance_plan_html}
+{mms_timeline_html}
 
 <div class="section">
     <h2>Defect Inventory</h2>
