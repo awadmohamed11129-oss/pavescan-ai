@@ -15,7 +15,11 @@ import streamlit as st
 # colour language already painted on the road being surveyed.
 INK = "#EDEAE4"  # road-paint white
 INK_DIM = "#C9C6BC"
-LABEL = "#8A857A"
+# LABEL is used for text on BOTH grounds, and PANEL is the tighter of the two.
+# #8A857A measures 4.78:1 on GROUND but only 4.32:1 on PANEL, which is where the
+# Report's priority tiles put it -- so it failed AA on the surface it is most
+# used on. #8F8A7F is 5.11:1 / 4.61:1. Measured 2026-09-03, contrast_sweep.py.
+LABEL = "#8F8A7F"
 # NOTE is for note TEXT, so it has to clear AA: #75705F measures 3.55:1 on the
 # ground and fails. #9A958A is 5.89:1. The dimmer value survives as RULE_DIM for
 # hairlines and axes, where contrast minimums do not apply.
@@ -31,7 +35,7 @@ ACCENT = "#F2C200"  # high-vis yellow
 # through #00C853 neon green), which is correct on the printed PDF and wrong on
 # a mineral-dark screen. src/ is untouched, so the PDF keeps its own set.
 PRIORITY_INK = {
-    "critical": "#CE3B2B",
+    "critical": "#DC675A",
     "urgent": "#E07B1E",
     "monitor": "#F2C200",
     "routine": "#C9C6BC",
@@ -46,11 +50,11 @@ CONDITION_INK = {
     "Satisfactory": "#A8A697",
     "Fair": "#F2C200",
     "Poor": "#E07B1E",
-    "Very Poor": "#CE3B2B",
+    "Very Poor": "#DC675A",
 }
 
 SEVERITY_INK = {
-    "high": "#CE3B2B",
+    "high": "#DC675A",
     "medium": "#F2C200",
     "low": "#C9C6BC",
 }
@@ -181,19 +185,37 @@ def pci_card(score: int, rating: str, sub: str) -> None:
     )
 
 
-def ink_on(background: str) -> str:
-    """Dark or light label for a coloured chip, picked by relative luminance.
-
-    The priority ramp spans #C9C6BC to #CE3B2B, so a single hardcoded label
-    colour fails WCAG at one end or the other -- white on the yellow monitor
-    chip measures 1.9:1.
-    """
-    r, g, b = (int(background[i : i + 2], 16) / 255 for i in (1, 3, 5))
+def _relative_luminance(colour: str) -> float:
+    """WCAG 2.1 relative luminance of a #rrggbb colour."""
+    r, g, b = (int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5))
     lin = [
         c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)
     ]
-    luminance = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    return GROUND if luminance > 0.32 else INK
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast_ratio(a: str, b: str) -> float:
+    """WCAG 2.1 contrast ratio between two #rrggbb colours, 1.0 to 21.0."""
+    la, lb = _relative_luminance(a), _relative_luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def ink_on(background: str) -> str:
+    """Dark or light label for a coloured chip: whichever actually reads better.
+
+    The priority ramp spans #C9C6BC to #DC675A, so a single hardcoded label
+    colour fails WCAG at one end or the other -- white on the yellow monitor
+    chip measures 1.9:1.
+
+    This used to pick by luminance against a 0.32 threshold, which is a proxy for
+    the thing that matters and got the middle of the ramp wrong: the map popup's
+    `urgent` chip (#E07B1E, luminance 0.301) fell just under the threshold and
+    was given white text at **2.49:1** -- a plain AA failure, and one no page
+    audit catches because the popup only exists after a marker is clicked.
+    Comparing the two candidates directly is both simpler and provably optimal:
+    urgent now reads 5.87:1 and critical 5.13:1. Measured 2026-09-03.
+    """
+    return max((GROUND, INK), key=lambda ink: contrast_ratio(ink, background))
 
 
 # Scan lifecycle on the same ramp the defects use, so one colour language covers
@@ -201,7 +223,7 @@ def ink_on(background: str) -> str:
 STATUS_INK = {
     "running": "#F2C200",
     "done": "#C9C6BC",
-    "error": "#CE3B2B",
+    "error": "#DC675A",
     "stalled": "#E07B1E",
     "new": "#75705F",
 }
