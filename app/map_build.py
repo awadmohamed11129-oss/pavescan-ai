@@ -53,10 +53,34 @@ _THUMB_QUALITY = 78
 # needs no key and is the same service family Satellite already uses. Anything
 # keyed does not belong in this dict: there is no error to catch, the tile just
 # arrives with an advert on it.
+#
+# `max_native_zoom` is the same class of problem caught a second time. A tile
+# service that has run out of data does not 404; it returns a normal 200
+# carrying a picture that says so. Esri's Dark Gray Canvas paints "Map data not
+# yet available" past z16, and OpenTopoMap repeats its last level past z17.
+# Measured over the demo drive on 2026-09-03 by fetching four tiles per level
+# and comparing them: four distinct tiles means real data, four byte-identical
+# ones mean a placeholder.
+#
+#     Dark       z15 4/4   z16 4/4   z17 1/4   z18 1/4   -> 16
+#     Topo       z16 4/4   z17 4/4   z18 1/4             -> 17
+#     Satellite  z16 4/4   z17 4/4   z18 4/4             -> no cap
+#     Street     z16 4/4   z17 4/4   z18 4/4             -> no cap
+#
+# `max_native_zoom` caps which tiles are REQUESTED, not how far the reader may
+# zoom: past the cap Leaflet upscales the last real level, so a defect can still
+# be zoomed into and the road stays visible, just softer. Capping `max_zoom`
+# instead would have taken the zoom away to fix the label, which is a worse
+# trade on a page whose job is showing where the bad road is.
+#
+# The service's own metadata is NOT the source for these numbers -- it advertises
+# LODs to level 23, because the tiling scheme goes that far even where the
+# cartography does not.
 TILE_OPTIONS = {
     "Dark": {
         "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
         "attr": "Esri",
+        "max_native_zoom": 16,
     },
     "Street": {"tiles": "OpenStreetMap"},
     "Satellite": {
@@ -66,6 +90,7 @@ TILE_OPTIONS = {
     "Topo": {
         "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
         "attr": "OpenTopoMap",
+        "max_native_zoom": 17,
     },
 }
 
