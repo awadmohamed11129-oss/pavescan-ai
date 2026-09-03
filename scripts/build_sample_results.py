@@ -120,6 +120,20 @@ def main() -> int:
                     "sample": path.name,
                     "preset": DEFAULT_PRESET,
                     "settings": values,
+                    # The pixel space the boxes below are measured in: the
+                    # source photo, NOT the downscaled render sitting beside
+                    # this file. The two differ by more than 2x on the dashcam
+                    # samples (2560x1440 against 1200x675), so a consumer that
+                    # draws these boxes on the render without scaling puts them
+                    # off the edge. That is exactly the bug the round-10 merge
+                    # found in the demo scan, where it was not latent: the
+                    # four-stage strip drew zero boxes on all twenty frames.
+                    # Same key, same meaning, same fix -- see
+                    # src.detection.taxonomy.scale_detections.
+                    "detection_frame_size": [
+                        int(image.shape[1]),
+                        int(image.shape[0]),
+                    ],
                     "n_detections": len(detections),
                     "detections": detections,
                 },

@@ -20,6 +20,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from src.detection.taxonomy import scale_detections
 from src.video import jobs
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -80,6 +81,44 @@ def load_sample_as_upload(path: Path | str) -> SampleUpload:
     """Read a bundled sample into an upload-shaped, re-readable buffer."""
     path = Path(path)
     return SampleUpload(path.read_bytes(), path.name)
+
+
+def load_sample_result(
+    sample_file: str, display_size: tuple[int, int] | None = None
+) -> dict | None:
+    """The pre-baked detections for one sample, or None if it has none.
+
+    Read the JSON through this rather than directly. The boxes on disk are in
+    the source photo's pixel space, which on the dashcam samples is 2560 x 1440
+    against a 1200 x 675 render sitting in the same directory. Anything that
+    draws them has to be told which space it is drawing into, and the whole
+    point of a helper here is that it cannot be forgotten.
+
+    Nothing draws these today -- "Try it yourself" reveals the pre-baked render
+    and lists classes in a table -- so this is a latent bug being closed, not a
+    visible one. It was not latent in the demo scan, where the identical
+    mismatch drew zero boxes on all twenty frames of the four-stage strip until
+    the round-10 merge caught it.
+
+    `display_size` is (width, height) of what the caller is drawing on. Omit it
+    to get the record exactly as stored, boxes still in source space.
+    """
+    path = SAMPLES_DIR / "detected" / f"{Path(sample_file).stem}.json"
+    if not path.exists():
+        return None
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if display_size is None:
+        return payload
+
+    recorded = payload.get("detection_frame_size")
+    from_size = (int(recorded[0]), int(recorded[1])) if recorded else None
+    return {
+        **payload,
+        "detections": scale_detections(
+            payload.get("detections") or [], from_size, display_size
+        ),
+    }
 
 
 def reset_for_new_images() -> None:
