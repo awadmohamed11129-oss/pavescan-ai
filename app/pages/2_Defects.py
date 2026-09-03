@@ -110,7 +110,7 @@ zoomable_row(
         (image, label, caption)
         for image, (label, caption) in zip(stages, STAGE_LABELS, strict=True)
     ],
-    height=380,
+    height=430,
 )
 
 
@@ -134,7 +134,8 @@ def _strip_label(record: dict) -> str:
 
 
 st.caption("Pick another frame")
-with st.container(horizontal=True, height=150, gap="small"):
+# 210, not 150: at 150 the label under each thumbnail was clipped in half.
+with st.container(horizontal=True, height=210, gap="small"):
     for name in available:
         thumb = cv2.imread(str(annotated_dir / name))
         with st.container(width=170):
