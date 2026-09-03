@@ -1,0 +1,319 @@
+{
+ "sample": "03_dashcam_crack_grate.jpg",
+ "preset": "Balanced (app default)",
+ "settings": {
+  "confidence": 0.15,
+  "imgsz": 1280,
+  "use_tta": false,
+  "use_sahi": false,
+  "sahi_slice_size": 640,
+  "use_wbf": false,
+  "ensemble_version": "auto",
+  "flag_shadows": true,
+  "flag_manholes": true,
+  "flag_potholes": true
+ },
+ "n_detections": 7,
+ "detections": [
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.5855675935745239,
+   "bbox": [
+    1867.6708984375,
+    950.4896240234375,
+    2527.09716796875,
+    1029.1248779296875
+   ],
+   "mask": null,
+   "area_pixels": 51854,
+   "models_agreeing": [
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 0.9921,
+   "shadow_score": 0.695,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.695,
+    "darkness": 0.148
+   },
+   "manhole_score": 0.029,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.029,
+    "elongation": 0.18
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.48629115125868055,
+   "safety_priority": "monitor",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.5008864998817444,
+   "bbox": [
+    0.0,
+    891.3192138671875,
+    714.1906127929688,
+    1014.4117431640625
+   ],
+   "mask": null,
+   "area_pixels": 87911,
+   "models_agreeing": [
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.377,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.377,
+    "darkness": 0.138
+   },
+   "manhole_score": 0.014,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.014,
+    "elongation": 0.127
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "high",
+   "severity_score": 0.6037592027452258,
+   "safety_priority": "critical",
+   "recommended_action": "Section rehabilitation: systemic pavement failure detected",
+   "original_safety_priority": "critical",
+   "original_recommended_action": "Section rehabilitation: systemic pavement failure detected",
+   "deterioration_risk": {
+    "risk_level": "moderate",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Months \u2014 seasonal cycles will worsen damage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.4863802492618561,
+   "bbox": [
+    1423.802978515625,
+    985.19482421875,
+    2181.605224609375,
+    1062.321533203125
+   ],
+   "mask": null,
+   "area_pixels": 58446,
+   "models_agreeing": [
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.875,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.875,
+    "darkness": 0.092
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "elongation": 0.089,
+    "reason": "sliver (crack/band)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.5130246582031249,
+   "safety_priority": "monitor",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.38453125953674316,
+   "bbox": [
+    304.209228515625,
+    942.3988037109375,
+    1062.9820556640625,
+    1044.416015625
+   ],
+   "mask": null,
+   "area_pixels": 77407,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.399,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.399,
+    "darkness": 0.147
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "elongation": 0.088,
+    "reason": "sliver (crack/band)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.58245999484592,
+   "safety_priority": "monitor",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "deterioration_risk": {
+    "risk_level": "slow",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "6-18 months \u2014 gradual progression"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Pothole",
+   "confidence": 0.15131768584251404,
+   "bbox": [
+    1096.912353515625,
+    950.0819091796875,
+    1206.881103515625,
+    980.8682861328125
+   ],
+   "mask": null,
+   "area_pixels": 3385,
+   "models_agreeing": [
+    "pavescan_rdd2022"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.451,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.451,
+    "darkness": 0.238
+   },
+   "manhole_score": 0.988,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.988,
+    "elongation": 0.234
+   },
+   "manhole_suspect": true,
+   "confidence_raw": 0.3026353716850281,
+   "pothole_score": 0.0,
+   "pothole_signals": {
+    "reason": "no trained judge"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "low",
+   "severity_score": 0.21154576619466142,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 1
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.1826046258211136,
+   "bbox": [
+    783.6046142578125,
+    992.4508056640625,
+    1542.9293212890625,
+    1068.4317626953125
+   ],
+   "mask": null,
+   "area_pixels": 57694,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.912,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.912,
+    "darkness": 0.081
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "elongation": 0.063,
+    "reason": "sliver (crack/band)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "low",
+   "severity_score": 0.2549874810112847,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.17549584805965424,
+   "bbox": [
+    1167.8837890625,
+    991.101806640625,
+    1924.357177734375,
+    1071.656494140625
+   ],
+   "mask": null,
+   "area_pixels": 60937,
+   "models_agreeing": [
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.932,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.932,
+    "darkness": 0.095
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "elongation": 0.075,
+    "reason": "sliver (crack/band)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "low",
+   "severity_score": 0.2615633884006076,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  }
+ ]
+}

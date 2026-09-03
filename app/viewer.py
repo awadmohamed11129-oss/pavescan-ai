@@ -25,8 +25,11 @@ _TEMPLATE = """
 <style>
   html, body { margin: 0; background: transparent; font-family: "IBM Plex Sans", system-ui, sans-serif;
                color: #EDEAE4; }
+  /* padding-top reserves a band for the compare button, which used to sit on
+     top of the last pane's label and made it unreadable at four panes.
+     border-box keeps the reserved band inside the height the caller asked for. */
   #root { position: relative; width: 100%; height: __HEIGHT__px; display: flex;
-          flex-direction: column; }
+          flex-direction: column; padding-top: 26px; box-sizing: border-box; }
   #root:fullscreen { background: #1A1917; }
   #row { flex: 1; display: flex; gap: 10px; min-height: 0; }
   #root:fullscreen #row { padding: 10px; }
@@ -40,8 +43,10 @@ _TEMPLATE = """
   #root.active.grabbing .canvas { cursor: grabbing; }
   .canvas img { position: absolute; top: 0; left: 0; transform-origin: 0 0;
                 user-select: none; -webkit-user-drag: none; }
-  .pcap { color: #75705F; font-size: 13px; padding: 5px 2px 0 2px; white-space: nowrap;
-          overflow: hidden; text-overflow: ellipsis; }
+  /* Wrapping, not ellipsis. These captions are the explanation of each
+     pipeline stage; at four panes on a 1440 px screen every one of them was
+     truncated mid-sentence, which is the one thing they exist not to be. */
+  .pcap { color: #75705F; font-size: 13px; padding: 5px 2px 0 2px; line-height: 1.35; }
   .badge { display: none; position: absolute; top: 8px; left: 8px; z-index: 5; width: 30px;
            height: 30px; border-radius: 50%; background: #F2C200; color: #1A1917; font-weight: 700;
            font-size: 16px; text-align: center; line-height: 30px; }
@@ -49,7 +54,7 @@ _TEMPLATE = """
            font-size: 12px; background: rgba(14, 13, 12, 0.82); padding: 2px 8px;
            border-radius: 2px; pointer-events: none; }
   #root.active .chint, #root.picking .chint { display: none; }
-  #cmpBtn { position: absolute; top: -2px; right: 0; z-index: 6; border: 1px solid #3A3730;
+  #cmpBtn { position: absolute; top: 0; right: 0; z-index: 6; border: 1px solid #3A3730;
             border-radius: 2px; cursor: pointer; background: #242220; color: #EDEAE4;
             font-size: 12.5px; padding: 4px 10px; }
   #cmpBtn:hover { background: #3A3730; }

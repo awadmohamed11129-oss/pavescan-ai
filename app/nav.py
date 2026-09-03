@@ -10,21 +10,30 @@ dot-prefixed files and ``__init__.py``).
 
 Defining the nav here gives each page a real title, a real icon and a fixed
 order, and keeps archived pages out of it entirely.
+
+The labels are written for someone who has never seen the app. Round 8's
+council read the old set cold and could not tell "Detection" from "Scans", or
+guess that "Evidence & limits" was the page proving the tool is honest rather
+than a legal disclaimer. Each label now says what the page *does* for the
+reader, in words that do not need the product explained first.
 """
 
 import streamlit as st
 
-# (path, label, icon) in the order a first-time visitor should meet them.
-# Paths stay relative to the entrypoint file, which is what st.page_link and
-# st.switch_page both expect.
+# (path, label, icon) in the order a first-time visitor should meet them:
+# what was found, where it was, how it was found, try it, take the report,
+# then what it gets wrong. Paths stay relative to the entrypoint file, which is
+# what st.page_link and st.switch_page both expect.
+#
+# Evidence stays LAST on purpose and tests/test_evidence_page.py asserts it:
+# the honest limitations belong after the claims they qualify, not before.
 _PAGES: list[tuple[str, str, str]] = [
     ("dashboard.py", "Overview", ":material/home:"),
-    ("pages/1_Upload.py", "Upload photos", ":material/add_photo_alternate:"),
-    ("pages/2_Detection.py", "Detection", ":material/search:"),
-    ("pages/3_Map.py", "Map", ":material/map:"),
+    ("pages/1_Route.py", "The route", ":material/map:"),
+    ("pages/2_Defects.py", "How it finds them", ":material/search:"),
+    ("pages/3_Inspect.py", "Try it yourself", ":material/add_photo_alternate:"),
     ("pages/4_Report.py", "Report", ":material/description:"),
-    ("pages/5_Scans.py", "Dashcam scans", ":material/videocam:"),
-    ("pages/6_Evidence.py", "Evidence & limits", ":material/fact_check:"),
+    ("pages/6_Evidence.py", "What it gets wrong", ":material/fact_check:"),
 ]
 
 

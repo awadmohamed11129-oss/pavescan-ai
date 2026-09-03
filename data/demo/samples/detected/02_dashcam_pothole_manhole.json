@@ -1,0 +1,112 @@
+{
+ "sample": "02_dashcam_pothole_manhole.jpg",
+ "preset": "Balanced (app default)",
+ "settings": {
+  "confidence": 0.15,
+  "imgsz": 1280,
+  "use_tta": false,
+  "use_sahi": false,
+  "sahi_slice_size": 640,
+  "use_wbf": false,
+  "ensemble_version": "auto",
+  "flag_shadows": true,
+  "flag_manholes": true,
+  "flag_potholes": true
+ },
+ "n_detections": 2,
+ "detections": [
+  {
+   "class_name": "Pothole",
+   "confidence": 0.2478991597890854,
+   "bbox": [
+    616.3414306640625,
+    1022.7958984375,
+    761.8668212890625,
+    1077.38037109375
+   ],
+   "mask": null,
+   "area_pixels": 7943,
+   "models_agreeing": [
+    "pavescan_rdd2022",
+    "pavescan_rdd2022_v2"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.857,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.857,
+    "darkness": 0.158
+   },
+   "manhole_score": 0.832,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.832,
+    "elongation": 0.314
+   },
+   "manhole_suspect": true,
+   "confidence_raw": 0.4957983195781708,
+   "pothole_score": 0.0,
+   "pothole_signals": {
+    "reason": "no trained judge"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.3,
+   "safety_priority": "urgent",
+   "recommended_action": "Schedule repair: structural defect will deteriorate rapidly if untreated",
+   "original_safety_priority": "urgent",
+   "original_recommended_action": "Schedule repair: structural defect will deteriorate rapidly if untreated",
+   "deterioration_risk": {
+    "risk_level": "accelerating",
+    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
+    "estimated_escalation": "Weeks to months \u2014 will reach critical state"
+   },
+   "cluster_id": 1
+  },
+  {
+   "class_name": "Longitudinal_Crack",
+   "confidence": 0.07818920165300369,
+   "bbox": [
+    1845.1033935546875,
+    871.568115234375,
+    1898.2747802734375,
+    1012.6561279296875
+   ],
+   "mask": null,
+   "area_pixels": 7501,
+   "models_agreeing": [
+    "pavescan_rdd2022"
+   ],
+   "road_overlap": 1.0,
+   "shadow_score": 0.997,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.997,
+    "darkness": 0.124
+   },
+   "shadow_suspect": true,
+   "confidence_raw": 0.15637840330600739,
+   "manhole_score": 0.001,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.001,
+    "elongation": 0.324
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "low",
+   "severity_score": 0.13358907063802083,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  }
+ ]
+}

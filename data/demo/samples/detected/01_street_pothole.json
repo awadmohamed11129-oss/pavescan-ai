@@ -1,0 +1,255 @@
+{
+ "sample": "01_street_pothole.jpg",
+ "preset": "Balanced (app default)",
+ "settings": {
+  "confidence": 0.15,
+  "imgsz": 1280,
+  "use_tta": false,
+  "use_sahi": false,
+  "sahi_slice_size": 640,
+  "use_wbf": false,
+  "ensemble_version": "auto",
+  "flag_shadows": true,
+  "flag_manholes": true,
+  "flag_potholes": true
+ },
+ "n_detections": 6,
+ "detections": [
+  {
+   "class_name": "Alligator_Crack",
+   "confidence": 0.7070383429527283,
+   "bbox": [
+    0.0,
+    338.66729736328125,
+    793.94775390625,
+    1046.961181640625
+   ],
+   "mask": null,
+   "area_pixels": 562348,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "shadow_score": 0.0,
+   "shadow_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "high",
+   "severity_score": 1.0,
+   "safety_priority": "critical",
+   "recommended_action": "Emergency repair: severe structural failure requires immediate attention",
+   "original_safety_priority": "critical",
+   "original_recommended_action": "Emergency repair: severe structural failure requires immediate attention",
+   "deterioration_risk": {
+    "risk_level": "rapid",
+    "warning": "Alligator cracking \u2192 pothole formation within 6-18 months",
+    "estimated_escalation": "Days to weeks \u2014 active safety hazard escalating"
+   },
+   "cluster_id": 1
+  },
+  {
+   "class_name": "crack",
+   "confidence": 0.3712094724178314,
+   "bbox": [
+    529.87939453125,
+    350.56646728515625,
+    1193.104248046875,
+    623.52197265625
+   ],
+   "mask": null,
+   "area_pixels": 17448,
+   "confidence_calibrated": 0.3,
+   "models_agreeing": [
+    "pavescan_crack_seg_v2"
+   ],
+   "shadow_score": 0.0,
+   "shadow_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "width_pixels": 168.41236877441406,
+   "aspect_ratio": 2.66799105161305,
+   "severity": "medium",
+   "severity_score": 0.5936629719543457,
+   "safety_priority": "monitor",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Unclassified crack \u2192 monitor for width progression and branching",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 1
+  },
+  {
+   "class_name": "Pothole",
+   "confidence": 0.2204553484916687,
+   "bbox": [
+    357.6148986816406,
+    463.4672546386719,
+    524.1140747070312,
+    578.8343505859375
+   ],
+   "mask": null,
+   "area_pixels": 19208,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "shadow_score": 0.14,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.14,
+    "darkness": 0.326
+   },
+   "manhole_score": 0.138,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.138,
+    "elongation": 0.605
+   },
+   "pothole_score": 0.0,
+   "pothole_signals": {
+    "reason": "no trained judge"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.47010921874999995,
+   "safety_priority": "urgent",
+   "recommended_action": "Suspected pothole \u2014 field-verify within 48 h; detector confidence is low for this class",
+   "original_safety_priority": "urgent",
+   "original_recommended_action": "Suspected pothole \u2014 field-verify within 48 h; detector confidence is low for this class",
+   "deterioration_risk": {
+    "risk_level": "accelerating",
+    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
+    "estimated_escalation": "Weeks to months \u2014 will reach critical state"
+   },
+   "cluster_id": 1
+  },
+  {
+   "class_name": "crack",
+   "confidence": 0.19266021251678467,
+   "bbox": [
+    30.3070068359375,
+    35.96393585205078,
+    1200.0,
+    159.19418334960938
+   ],
+   "mask": null,
+   "area_pixels": 32705,
+   "confidence_calibrated": 0.16279069767441862,
+   "models_agreeing": [
+    "pavescan_crack_seg_v2"
+   ],
+   "shadow_score": 0.0,
+   "shadow_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "width_pixels": 40.61834716796875,
+   "aspect_ratio": 23.19500038317573,
+   "severity": "low",
+   "severity_score": 0.248246019744873,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Unclassified crack \u2192 monitor for width progression and branching",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Transverse_Crack",
+   "confidence": 0.1667114943265915,
+   "bbox": [
+    429.219482421875,
+    103.03176879882812,
+    902.6908569335938,
+    178.93743896484375
+   ],
+   "mask": null,
+   "area_pixels": 35939,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "shadow_score": 0.657,
+   "shadow_signals": {
+    "judge": "cnn",
+    "prob": 0.657,
+    "darkness": 0.179
+   },
+   "manhole_score": 0.037,
+   "manhole_signals": {
+    "judge": "cnn",
+    "prob": 0.037,
+    "elongation": 0.136
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "low",
+   "severity_score": 0.2779187630208333,
+   "safety_priority": "routine",
+   "recommended_action": "Log and monitor at next scheduled inspection",
+   "original_safety_priority": "routine",
+   "original_recommended_action": "Log and monitor at next scheduled inspection",
+   "deterioration_risk": {
+    "risk_level": "stable",
+    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
+    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
+   },
+   "cluster_id": 0
+  },
+  {
+   "class_name": "Longitudinal_Crack",
+   "confidence": 0.1560659110546112,
+   "bbox": [
+    602.87646484375,
+    802.1673583984375,
+    1190.4930419921875,
+    1409.69970703125
+   ],
+   "mask": null,
+   "area_pixels": 356996,
+   "models_agreeing": [
+    "pavescan_rdd2022_v2"
+   ],
+   "shadow_score": 0.0,
+   "shadow_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "manhole_score": 0.0,
+   "manhole_signals": {
+    "reason": "close-up (out of scope)"
+   },
+   "width_pixels": 0.0,
+   "aspect_ratio": 1.0,
+   "severity": "medium",
+   "severity_score": 0.5045624999999999,
+   "safety_priority": "monitor",
+   "recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "original_safety_priority": "monitor",
+   "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
+   "deterioration_risk": {
+    "risk_level": "slow",
+    "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
+    "estimated_escalation": "6-18 months \u2014 gradual progression"
+   },
+   "cluster_id": 1
+  }
+ ]
+}

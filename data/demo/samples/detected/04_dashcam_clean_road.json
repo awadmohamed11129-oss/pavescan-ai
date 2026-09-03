@@ -1,0 +1,18 @@
+{
+ "sample": "04_dashcam_clean_road.jpg",
+ "preset": "Balanced (app default)",
+ "settings": {
+  "confidence": 0.15,
+  "imgsz": 1280,
+  "use_tta": false,
+  "use_sahi": false,
+  "sahi_slice_size": 640,
+  "use_wbf": false,
+  "ensemble_version": "auto",
+  "flag_shadows": true,
+  "flag_manholes": true,
+  "flag_potholes": true
+ },
+ "n_detections": 0,
+ "detections": []
+}
