@@ -1,0 +1,274 @@
+"""The Route page's map, built away from the page so the page reads as layout.
+
+Three things live here that the old ``3_Map.py`` did inline: the key-free tile
+providers, the marker set after filtering, and the map itself — a condition
+polyline with the defect markers on top.
+
+The polyline is the change. The old map drew 385 dots on a grey basemap, which
+answers "where are the defects" but not "which road is bad"; the coloured line
+answers the second question at a glance and is the same ramp the PDF prints.
+"""
+
+from __future__ import annotations
+
+import base64
+from html import escape as esc
+from pathlib import Path
+
+import cv2
+import folium
+import streamlit as st
+
+from app.ui import CONDITION_INK, LABEL, PRIORITY_INK, RULE, ink_on
+from src.detection.model import SAFETY_PRIORITIES
+from src.mapping.geo import (
+    DEMO_CENTER,
+    assign_coordinates_to_results,
+    build_marker_data,
+)
+from src.reporting.counts import defect_counts
+
+# 620 px is the map's share of a 900 px-tall desktop viewport once the page's
+# one caption line is spent -- close to the ~70% the redesign asks for, and
+# still inside 844 px on a phone, where the sidebar is a hamburger and the map
+# has to be the first thing rendered. st_folium takes a fixed pixel height; the
+# browser viewport is not readable from Python, so this cannot be a percentage.
+MAP_HEIGHT_PX = 620
+
+# Popup thumbnails are inlined as base64, so every one of them is carried in
+# the map's HTML. 320 px keeps a 20-thumbnail map at a few hundred KB; full
+# frames would put ~10 MB into a single component payload.
+_THUMB_WIDTH_PX = 320
+_THUMB_QUALITY = 78
+
+# --- Tile providers ---
+#
+# Dark was folium's "CartoDB dark_matter" until 2026-09-01. CARTO now requires
+# an API key for that basemap and serves the unkeyed request as a normal 200
+# with "API KEY REQUIRED - carto.com/basemaps/apikey" stamped diagonally across
+# every tile, so the default map came up watermarked. Esri's World_Dark_Gray_Base
+# needs no key and is the same service family Satellite already uses. Anything
+# keyed does not belong in this dict: there is no error to catch, the tile just
+# arrives with an advert on it.
+TILE_OPTIONS = {
+    "Dark": {
+        "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        "attr": "Esri",
+    },
+    "Street": {"tiles": "OpenStreetMap"},
+    "Satellite": {
+        "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        "attr": "Esri",
+    },
+    "Topo": {
+        "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        "attr": "OpenTopoMap",
+    },
+}
+
+# Critical is the largest because it is the one a reader must not miss.
+_PRIORITY_RADIUS = {"critical": 14, "urgent": 10, "monitor": 6, "routine": 4}
+
+
+def visible_markers() -> list[dict]:
+    """Placed, counted, filtered defects — the set the map actually draws.
+
+    Utility covers are infrastructure, not damage, so they come out here exactly
+    as they do in the Report: a red CRITICAL pin dropped on a manhole cover is
+    the precise false alarm the cover judge exists to prevent.
+    """
+    detection_results = st.session_state.get("detection_results") or []
+    scan_defects = st.session_state.get("scan_defects")
+
+    if scan_defects:
+        all_markers = [{**d, "filename": d["best_frame"]} for d in scan_defects]
+    else:
+        geo_results, _ = assign_coordinates_to_results(
+            detection_results,
+            st.session_state.get("uploaded_files", []),
+            coord_overrides=st.session_state.get("scan_coords"),
+        )
+        all_markers = build_marker_data(geo_results)
+
+    counted = defect_counts(all_markers).counted
+
+    severity = st.session_state.get("route_severity") or ["low", "medium", "high"]
+    priority = st.session_state.get("route_priority") or [
+        "critical",
+        "urgent",
+        "monitor",
+        "routine",
+    ]
+    return [
+        m
+        for m in counted
+        if m.get("severity") in severity
+        and m.get("safety_priority", "routine") in priority
+    ]
+
+
+def _thumbnail_data_uri(frame_file: str) -> str | None:
+    """A small JPEG of the annotated frame, or None if it was never rendered.
+
+    Only the top-priority frames ship annotated, so most markers have no
+    thumbnail and simply get a popup without one.
+    """
+    active = st.session_state.get("active_scan")
+    if not active or not frame_file:
+        return None
+    path = Path(active) / "annotated" / frame_file
+    if not path.exists():
+        return None
+
+    img = cv2.imread(str(path))
+    if img is None:
+        return None
+    height, width = img.shape[:2]
+    if width > _THUMB_WIDTH_PX:
+        scale = _THUMB_WIDTH_PX / width
+        img = cv2.resize(
+            img, (_THUMB_WIDTH_PX, max(1, int(height * scale))), cv2.INTER_AREA
+        )
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, _THUMB_QUALITY])
+    if not ok:
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
+
+
+def _popup_html(marker: dict, street: str | None) -> str:
+    priority_key = marker.get("safety_priority", "routine")
+    colour = PRIORITY_INK.get(priority_key, LABEL)
+    label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
+
+    thumb = _thumbnail_data_uri(str(marker.get("filename", "")))
+    thumb_html = (
+        f'<img src="{thumb}" style="width:100%;border-radius:2px;margin-bottom:8px;">'
+        if thumb
+        else ""
+    )
+
+    where = esc(street) if street else esc(str(marker.get("filename", "")))
+    return (
+        "<div style=\"font-family:'IBM Plex Sans',system-ui,sans-serif;"
+        'width:300px;color:#EDEAE4;">'
+        f"{thumb_html}"
+        f'<b style="font-size:14px;">{esc(str(marker.get("class_name", "Defect")))}</b>'
+        f'<br><span style="background:{colour};color:{ink_on(colour)};padding:2px 7px;'
+        'border-radius:2px;font-weight:700;font-size:0.8em;letter-spacing:0.04em;">'
+        f"{label}</span>"
+        f'<div style="color:#9A958A;font-size:12px;margin-top:8px;">{where}</div>'
+        "</div>"
+    )
+
+
+def build_route_map(
+    *,
+    features: list[dict],
+    markers: list[dict],
+    street_names: dict[str, str],
+    tile_config: dict,
+) -> folium.Map:
+    """The condition polyline with the defect markers on top."""
+    placed = [
+        m for m in markers if m.get("lat") is not None and m.get("lon") is not None
+    ]
+
+    if placed:
+        centre = (
+            sum(m["lat"] for m in placed) / len(placed),
+            sum(m["lon"] for m in placed) / len(placed),
+        )
+    else:
+        centre = DEMO_CENTER
+
+    route_map = folium.Map(location=list(centre), zoom_start=15, **tile_config)
+    route_map.get_root().header.add_child(
+        folium.Element(
+            "<style>.leaflet-popup-content-wrapper,.leaflet-popup-tip"
+            "{background:#242220;color:#EDEAE4;border-radius:2px}"
+            ".leaflet-popup-content{margin:10px}</style>"
+        )
+    )
+
+    # The road first, so the markers sit on top of it rather than under it.
+    for feature in features:
+        rating = feature["properties"].get("rating")
+        colour = CONDITION_INK.get(rating, RULE)
+        geometry = feature["geometry"]
+        parts = (
+            [geometry["coordinates"]]
+            if geometry["type"] == "LineString"
+            else geometry["coordinates"]
+        )
+        for part in parts:
+            folium.PolyLine(
+                # GeoJSON is lon/lat; Leaflet wants lat/lon.
+                locations=[[lat, lon] for lon, lat in part],
+                color=colour,
+                weight=6,
+                opacity=0.85,
+                tooltip=(
+                    f"{feature['properties'].get('street') or 'Segment'} — "
+                    f"{rating or 'not scored'}"
+                ),
+            ).add_to(route_map)
+
+    for marker in placed:
+        priority_key = marker.get("safety_priority", "routine")
+        colour = PRIORITY_INK.get(priority_key, LABEL)
+        folium.CircleMarker(
+            location=[marker["lat"], marker["lon"]],
+            radius=_PRIORITY_RADIUS.get(priority_key, 6),
+            color=colour,
+            fill=True,
+            fill_color=colour,
+            fill_opacity=0.7,
+            popup=folium.Popup(
+                _popup_html(marker, street_names.get(marker.get("filename", ""))),
+                max_width=320,
+            ),
+        ).add_to(route_map)
+
+    # zoom_start alone is a fixed ~3 km window, and the bundled drive covers a
+    # ~12 x 7 km bounding box -- it opened with 0 of 385 markers on screen. A
+    # single marker has no extent to fit, so it keeps the zoom_start view.
+    if len(placed) > 1:
+        lats = [m["lat"] for m in placed]
+        lons = [m["lon"] for m in placed]
+        if min(lats) != max(lats) or min(lons) != max(lons):
+            route_map.fit_bounds(
+                [[min(lats), min(lons)], [max(lats), max(lons)]], padding=(20, 20)
+            )
+
+    return route_map
+
+
+def condition_legend_html(bands: list[dict]) -> str:
+    """A proportional bar of the condition ramp, worst band first.
+
+    This is the legend and the summary in one object: the width of each block
+    is the share of surveyed road in that band, so the reader gets the
+    distribution without a table and without reading a percentage.
+    """
+    blocks = "".join(
+        f'<div title="{esc(b["rating"])} — {b["share_pct"]:.0f}%" '
+        f'style="flex:{max(b["share_pct"], 0.5):.3f};'
+        f'background:{CONDITION_INK.get(b["rating"], RULE)};"></div>'
+        for b in bands
+    )
+    names = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:6px;'
+        'margin-right:18px;font-size:12.5px;color:#9A958A;">'
+        f'<span style="width:10px;height:10px;border-radius:2px;'
+        f'background:{CONDITION_INK.get(b["rating"], RULE)};"></span>'
+        f"{esc(b['rating'])}</span>"
+        for b in bands
+    )
+    return (
+        "<div style=\"font-family:'IBM Plex Sans',system-ui,sans-serif;"
+        'margin-top:10px;">'
+        f'<div style="display:flex;height:8px;gap:2px;border-radius:2px;'
+        f'overflow:hidden;">{blocks}</div>'
+        f'<div style="margin-top:8px;">{names}</div>'
+        "</div>"
+    )

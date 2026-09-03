@@ -1,4 +1,4 @@
-"""The Scans, Map and Report pages must never disagree on a count again.
+"""The pages that show a defect tally must never disagree on it again.
 
 They did once: the demo scan read 19 criticals on Scans and 14 on the Report,
 because only the Report dropped manhole suspects before counting. `cfe2987`
@@ -24,11 +24,31 @@ import pytest
 from src.reporting.counts import PRIORITY_KEYS, defect_counts
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PAGES = REPO_ROOT / "app" / "pages"
+APP = REPO_ROOT / "app"
+PAGES = APP / "pages"
 DEMO_RESULTS = REPO_ROOT / "data" / "demo" / "demo_scan" / "results.json"
 
-# The three surfaces that show a priority tally to a user.
-COUNT_PAGES = ("3_Map.py", "4_Report.py", "5_Scans.py")
+# Every surface that puts a defect tally in front of a user, as a path under
+# app/. The round-8 visual-first redesign moved three of the original four:
+# 3_Map.py's counting became map_build.py, 5_Scans.py's gallery tally became
+# 2_Defects.py, and the Overview grew a priority breakdown inside its Details
+# expander. The list is what changed -- the invariant did not, and it caught a
+# hand-rolled `sum(... == key)` in the new dashboard.py the day it was written.
+COUNT_PAGES = (
+    "dashboard.py",
+    "map_build.py",
+    "pages/2_Defects.py",
+    "pages/4_Report.py",
+)
+
+
+def _source(page: str) -> str:
+    path = APP / page
+    # A renamed or archived page must fail here rather than quietly stop being
+    # covered: parametrised tests over a missing file are the reason a stale
+    # list can sit green for months.
+    assert path.exists(), f"{page} is listed as a count surface but does not exist"
+    return path.read_text(encoding="utf-8")
 
 
 def _defect(priority="routine", class_name="Longitudinal_Crack", **extra):
@@ -169,7 +189,7 @@ def test_the_bundled_demo_scan_counts_are_the_ones_the_pages_show():
 
 @pytest.mark.parametrize("page", COUNT_PAGES)
 def test_every_count_surface_calls_the_shared_tally(page):
-    source = (PAGES / page).read_text(encoding="utf-8")
+    source = _source(page)
 
     assert "defect_counts" in source, (
         f"{page} shows a defect tally but does not use the shared one"
@@ -184,7 +204,7 @@ def test_no_page_tallies_priorities_by_hand(page):
     dropdown) is a different thing and stays allowed -- this only bans the
     equality test that means "count the criticals here, my way".
     """
-    source = (PAGES / page).read_text(encoding="utf-8")
+    source = _source(page)
     hand_rolled = re.findall(
         r'safety_priority[^\n]*==\s*"(?:critical|urgent|monitor|routine)"', source
     )

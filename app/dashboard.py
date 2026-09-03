@@ -1,4 +1,15 @@
-"""PaveScan AI — Main Streamlit Dashboard."""
+"""PaveScan AI — the page a stranger lands on.
+
+The old Overview opened with four metric tiles, a two-column "two ways in"
+block and a five-step how-it-works list. Everything on it was true and none of
+it was a road: a visitor learned the product's vocabulary before seeing what it
+does.
+
+This one leads with the thing itself — a frame off the dashcam next to the same
+frame with the model's findings on it — and one sentence saying what came out of
+the drive. The score, the route length, the frame count and the priority
+breakdown are all still here, one click down, and all of them are in the PDF.
+"""
 
 import sys
 from pathlib import Path
@@ -9,8 +20,7 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
 # set_page_config must be the first Streamlit call, and it is the only place the
-# browser tab title and favicon get set for this page. It runs before the weight
-# check below so a first-run download spinner can never precede it.
+# browser tab title and favicon get set for this page.
 st.set_page_config(
     page_title="PaveScan AI",
     page_icon=":material/road:",
@@ -21,163 +31,165 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+import cv2
+
+from app.demo_gate import ensure_scan_loaded
 from app.nav import sidebar_nav
-from app.ui import apply_theme, page_header
-from scripts.fetch_weights import ensure_weights_present, list_missing_or_invalid
-from src.demo.samples import demo_scan_available, load_demo_scan
+from app.stages import annotated_dir_for, frames_dir_for
+from app.ui import apply_theme
+from app.viewer import zoomable_row
+from src.detection.model import SAFETY_PRIORITIES
+from src.reporting.counts import PRIORITY_KEYS, defect_counts
 
-
-@st.cache_resource(show_spinner=False)
-def _weights_ready() -> bool:
-    """Verify the model weights once per server process.
-
-    list_missing_or_invalid() sha256s every weight file (232.5 MB across five
-    files). At module scope that ran on every rerun; cache_resource makes it run
-    once per process, which matters most on a cold cloud disk. The check itself
-    stays in scripts/fetch_weights.py — one source of truth for first-run
-    download detection.
-    """
-    if list_missing_or_invalid():
-        with st.spinner(
-            "First-time setup: downloading model weights (232.5 MB). "
-            "This takes about a minute on a fast connection..."
-        ):
-            ensure_weights_present()
-    return True
-
-
-_weights_ready()
 sidebar_nav()
 apply_theme()
 
-_MODELS_DIR = project_root / "models"
-_AVAILABLE_VERSIONS = []
-if (_MODELS_DIR / "pavescan_crack_seg.pt").exists():
-    _AVAILABLE_VERSIONS.append("V1")
-if (_MODELS_DIR / "pavescan_crack_seg_v2.pt").exists():
-    _AVAILABLE_VERSIONS.append("V2")
-_VERSIONS_LABEL = "+".join(_AVAILABLE_VERSIONS) if _AVAILABLE_VERSIONS else "none"
+# The model weights are NOT verified here any more. list_missing_or_invalid()
+# sha256s 232.5 MB across five files, and this page never runs inference: the
+# bundled drive is a finished result on disk. The check moved to
+# pages/3_Inspect.py, which is the only page that loads a model, so a cold
+# visitor's first screen is no longer waiting on a hash of weights it will not
+# use.
 
-page_header(
-    "PaveScan AI",
-    "Automated pavement inspection from phone or dashcam footage",
-)
+_HERO_PANEL_HEIGHT = 460
 
-st.markdown("---")
+if not ensure_scan_loaded():
+    st.stop()
 
-# The proof band. Every figure here is measured from the drive that ships with
-# the app — see data/demo/demo_scan/results.json — not an illustrative number.
-st.markdown("##### A real Toronto drive, already scored")
+scan_defects = st.session_state.get("scan_defects") or []
+active_scan = st.session_state.get("active_scan")
+counts = defect_counts(scan_defects)
 
-col1, col2, col3, col4 = st.columns(4)
-with col1:
-    st.metric("Route scored", "3.6 km")
-    # 6, not 7: manifest.json marks exactly one clip contiguous_with_prev,
-    # so the seven clips join into six stretches. One of those six is a single
-    # frame that measures no length, which is why the scored route is five.
-    # No time-of-day claim goes here -- clip filename timestamps are the
-    # camera's internal clock (src/video/gps.py:40), hours off local and not
-    # recoverable.
-    #
-    # 3.6 km, not 3.5: 3,571 m is the length the sample units and the reporting
-    # segments actually tile. The ingest manifest's odometer reads 3,489 m over
-    # the same drive; B-Phase 5 measured why and picked this one. See
-    # goals/active/2026-08-28-lane-b-LEDGER.md, B-Phase 5.
-    st.caption("7 dashcam clips · 6 stretches · 3,571 m scored")
-with col2:
-    st.metric("Frames analysed", "693")
-    st.caption("GPS-sampled every 5 m")
-with col3:
-    st.metric("Unique defects", "385")
-    st.caption("613 raw sightings, deduplicated")
-with col4:
-    # Value and rating are split so the number survives a narrow column: at
-    # 390 px "85 · Good" truncated to "85 · ...".
-    #
-    # The caption names the METHOD rather than a segment length. Under the old
-    # scorer the same route read 89 / 68 / 37 at 25 / 100 / 300 m segments, so a
-    # bare number was close to meaningless and the length had to travel with it.
-    # The density scorer measures distress over a fixed sample-unit grid, so the
-    # score no longer moves: 85 at 25, 50, 100, 150, 200, 300 and 500 m.
-    # Reproduce: segment_pci(exclude_manhole_suspects(defects), coords, L) then
-    # network_pci(...) over data/demo/demo_scan/results.json.
-    #
-    # 85 survived B-Phase 5 tiling the sample-unit grid per driven run (56 units
-    # became 55, four of which had straddled a clip seam). It was not held
-    # there: the length-weighted exact value moved 84.8510 -> 84.9234.
-    st.metric("Network PCI", "85")
-    st.caption("Good · distress density over a fixed sample-unit grid")
+# --- The headline ------------------------------------------------------------
+#
+# A sentence, not a gauge. The round-8 council read a PCI dial reading "85 Good"
+# cold and all five advisors landed on the same problem: a hero saying the road
+# is fine tells a visitor the tool found nothing worth their attention, and the
+# acronym is unreadable without the standard in front of you. The score is real
+# and it stays -- in Details, and in the PDF, where a number belongs.
+#
+# 3.6 km is 3,571 m, the length the sample units and the reporting segments
+# actually tile. The ingest manifest's odometer reads 3,489 m over the same
+# drive; B-Phase 5 measured why and picked this one. Never the odometer here.
+# The headline counts what the detector FOUND -- 385 on the bundled drive --
+# not what survived scoring. `counts.total` is 377, because defect_counts drops
+# the 8 detections the cover judge flagged as utility covers before it tallies
+# anything. Both numbers are canonical and they mean different things: 385
+# found, 377 scored, 8 excluded. Details below carries the split; putting 377
+# here would quietly restate a headline figure the whole project cites as 385.
+st.title("PaveScan AI")
+st.markdown(f"### {len(scan_defects)} defects found in 3.6 km of Toronto road")
+st.caption("Filmed from a car windshield. No survey crew, no lane closure.")
 
-if demo_scan_available():
-    if st.button("▶ Open the finished drive", type="primary", width="stretch"):
-        # This button is the product's first impression. A truncated or
-        # hand-edited results.json would otherwise render a raw traceback here.
-        # Parsing happens before any session state is cleared, so a failed load
-        # leaves whatever the visitor already had intact.
-        try:
-            load_demo_scan()
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            st.error(f"The bundled demo could not be loaded: {exc}")
-        else:
-            st.switch_page("pages/3_Map.py")
-    st.caption(
-        "Already processed — the map, the per-segment PCI report and the defect "
-        "gallery all load from bundled results. No upload, no detection run."
+
+def _hero_pair() -> list[tuple] | None:
+    """The worst frame of the drive, raw and with the findings drawn on it.
+
+    Returns None when the raw frames are not on disk -- they ship with the
+    bundled drive, but a fresh checkout that has not run the asset build has
+    only the annotated renders.
+    """
+    if not active_scan:
+        return None
+    frames_dir = frames_dir_for(active_scan)
+    annotated_dir = annotated_dir_for(active_scan)
+    if not frames_dir.is_dir() or not annotated_dir.is_dir():
+        return None
+
+    order = {key: i for i, key in enumerate(SAFETY_PRIORITIES)}
+    ranked = sorted(
+        (
+            d
+            for d in counts.counted
+            if (frames_dir / str(d.get("best_frame", ""))).exists()
+            and (annotated_dir / str(d.get("best_frame", ""))).exists()
+        ),
+        key=lambda d: (
+            order.get(d.get("safety_priority", "routine"), 99),
+            -float(d.get("severity_score", 0.0)),
+        ),
+    )
+    if not ranked:
+        return None
+
+    worst = ranked[0]
+    name = str(worst["best_frame"])
+    raw = cv2.imread(str(frames_dir / name))
+    found = cv2.imread(str(annotated_dir / name))
+    if raw is None or found is None:
+        return None
+
+    label = SAFETY_PRIORITIES.get(worst.get("safety_priority", "routine"), {}).get(
+        "label", "ROUTINE"
+    )
+    return [
+        (raw, "The frame", "One frame off the dashcam, untouched."),
+        (
+            found,
+            "What the model found",
+            f"{worst.get('class_name', 'Defect')} — {label.lower()}.",
+        ),
+    ]
+
+
+hero = _hero_pair()
+if hero:
+    # Two panes rather than a wipe handle, for now: app/viewer.py is the pan and
+    # zoom engine this app already ships, and it gives click-to-fullscreen and a
+    # synced side-by-side compare for free. The single-handle reveal arrives
+    # with app/components/compare.py.
+    zoomable_row(hero, height=_HERO_PANEL_HEIGHT)
+else:
+    st.info(
+        "The bundled drive's frames are not on disk. Run "
+        "`scripts/build_demo_assets.py` to regenerate them."
     )
 
-st.markdown("---")
+if st.button("Open the drive", type="primary", width="stretch"):
+    st.switch_page("pages/1_Route.py")
 
-st.markdown("### Two ways in")
+# --- Everything the old Overview opened with ---------------------------------
 
-photo_col, video_col = st.columns(2)
-
-with photo_col:
-    st.markdown("**Photos** — a handful of images from a phone or any camera.")
+with st.expander("Details — the score, the route and how it works"):
     st.markdown(
-        "Upload → the ensemble runs → review and correct the severity calls → "
-        "export a PDF. Detection runs live here, so this one costs you a wait."
+        "**Network PCI 85 — Good.** Scored as distress density over a fixed "
+        "sample-unit grid, ASTM D6433-informed. The score does not move with "
+        "the segment length: 85 at 25, 50, 100, 150, 200, 300 and 500 m."
     )
-    if st.button("Try a bundled sample photo", width="stretch"):
-        st.switch_page("pages/1_Upload.py")
-    st.caption("Four road photos ship with the app, including a clean one.")
-
-with video_col:
-    st.markdown("**Dashcam video** — a whole street, hands-off.")
     st.markdown(
-        "Drop in `.TS` clips and a background worker pulls GPS from the "
-        "dashcam's own telemetry, OCRs the burned-in on-screen display for "
-        "longitude, samples a frame every 5 m, runs detection headless, and "
-        "merges repeat sightings of one defect into a single record."
+        "- **3,571 m scored** across 7 dashcam clips joining into 6 stretches\n"
+        "- **693 frames analysed**, GPS-sampled every 5 m\n"
+        f"- **{len(scan_defects)} unique defects** from 613 raw sightings, "
+        "deduplicated\n"
+        f"- **{counts.total} of them scored** — the other "
+        f"{counts.manholes_excluded} were flagged as possible utility covers, "
+        "which are infrastructure rather than damage"
+    )
+
+    st.markdown("**By urgency**")
+    for key in PRIORITY_KEYS:
+        meta = SAFETY_PRIORITIES.get(key, {})
+        st.markdown(
+            f"- {meta.get('label', key.upper())} — {counts.by_priority[key]} · "
+            f"{meta.get('timeline', '')}"
+        )
+
+    st.markdown(
+        "**How it works.** Capture pavement photos or dashcam clips of a whole "
+        "route. An ensemble of segmentation and detection models finds cracks, "
+        "potholes and surface defects, with road-surface gating so anything "
+        "that is not pavement is ignored. Trained filters flag likely shadows "
+        "and utility covers so they do not inflate the score. Any severity call "
+        "can be overridden, and the report records which calls were "
+        "AI-suggested and which a human reviewed."
     )
     st.page_link(
-        "pages/5_Scans.py",
-        label="Dashcam scans",
-        icon=":material/videocam:",
-        width="stretch",
+        "pages/2_Defects.py",
+        label="See the four stages on a real frame",
+        icon=":material/search:",
     )
-    st.caption("Resumable and crash-safe — it survives a browser refresh.")
-
-st.markdown("---")
-
-st.markdown("""
-### How it works
-
-1. **Capture** — pavement photos, or dashcam clips of a whole route
-2. **Detect** — an ensemble of segmentation and detection models finds cracks,
-   potholes and surface defects, with road-surface gating so anything that is
-   not pavement is ignored
-3. **Judge** — trained filters flag likely shadows and utility covers so they do
-   not inflate the score; on the bundled drive that excludes 8 covers, leaving
-   377 of 385 defects scored
-4. **Review** — you can override any severity call, and the report records which
-   calls were AI-suggested and which a human reviewed
-5. **Report** — a PDF with PCI scored as distress density over a fixed
-   sample-unit grid, a defect inventory and a maintenance plan grouped by
-   urgency
-""")
-
-st.markdown("---")
-st.caption(
-    f"PaveScan AI | YOLO11 ({_VERSIONS_LABEL}) + SegFormer road gating | "
-    "Streamlit | Severity and PCI are ASTM D6433-informed"
-)
+    st.page_link(
+        "pages/6_Evidence.py",
+        label="What it gets wrong",
+        icon=":material/fact_check:",
+    )
