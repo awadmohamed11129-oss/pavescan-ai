@@ -1,66 +1,86 @@
 """The bundled drive has to ship the raw frames, not only the annotated ones.
 
-Two round-8 surfaces need the pair: the Overview hero shows one frame beside
-the same frame with the findings drawn on it, and `app/stages.py` renders the
-four pipeline stages from the raw frame. Before the redesign only
-`annotated/` was committed, so both would have had nothing to show.
+Three round-8 surfaces need the pair: the Overview hero shows one frame beside
+the same frame with the findings drawn on it, `app/components/compare.py` wipes
+between them, and `app/stages.py` renders the four pipeline stages from the raw
+frame. Before the redesign only `annotated/` was committed, so all three would
+have had nothing to show.
 
-The frames are produced by `scripts/build_demo_assets.py`. Where they are not
-on disk yet these tests skip rather than fail: a checkout that has not run the
-asset build is a valid state, and the pages already degrade with a message.
-What must never happen is a *partial* set, which is what the pairing assertion
-catches.
+The frames are produced by `scripts/build_demo_assets.py`. They are NOT byte
+copies of the source drive: the originals are ~519 KB each and twenty of them
+would be 10.6 MiB, which alone busts the 4 MB this redesign is allowed to add.
+They are deterministic re-encodes at the annotated layer's dimensions, which is
+also what makes the shape assertion below meaningful -- a wipe between two
+images of different sizes is a jump cut.
+
+This file was written twice, once on each side of the round-8 split, and merged
+by hand: the pairing and budget assertions came from both, the shape and decode
+checks from the components branch, the results.json cross-check from the pages
+branch.
 """
 
 import json
 from pathlib import Path
 
-import pytest
+import cv2
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_SCAN = REPO_ROOT / "data" / "demo" / "demo_scan"
 ANNOTATED = DEMO_SCAN / "annotated"
 FRAMES = DEMO_SCAN / "frames"
 
+# The budget is tighter than G8's 4 MB on purpose: `data/demo/samples/detected/`
+# adds another 0.84 MB on the same branch, and both have to fit under the cap.
+_FRAMES_BUDGET_MB = 3.0
+
 
 def _names(folder: Path) -> set[str]:
-    return {p.name for p in folder.glob("*.jpg")}
+    return {path.name for path in folder.glob("*.jpg")}
 
 
-def test_every_annotated_frame_has_the_raw_frame_beside_it():
-    if not FRAMES.is_dir():
-        pytest.skip("data/demo/demo_scan/frames not built yet")
+def test_every_annotated_demo_frame_has_a_raw_twin():
+    """Exact equality, not containment: a partial set is the failure mode.
 
-    orphans = _names(ANNOTATED) - _names(FRAMES)
+    An orphaned annotated frame renders a hero with nothing to compare against;
+    an orphaned raw frame is dead weight in a repository on a byte budget.
+    """
+    annotated, frames = _names(ANNOTATED), _names(FRAMES)
 
-    assert not orphans, (
-        f"{len(orphans)} annotated frames have no raw counterpart, so the "
-        f"Overview hero and the four-stage strip cannot render them: {sorted(orphans)[:5]}"
+    assert len(annotated) == 20
+    assert frames == annotated, (
+        f"only in annotated/: {sorted(annotated - frames)[:5]} · "
+        f"only in frames/: {sorted(frames - annotated)[:5]}"
     )
 
 
-def test_the_shipped_frames_are_frames_the_results_file_knows_about():
-    """A frame with no record in results.json has no detections to draw."""
-    if not FRAMES.is_dir():
-        pytest.skip("data/demo/demo_scan/frames not built yet")
+def test_demo_frames_decode_and_align_with_annotated_twins():
+    """Same dimensions, or the wipe between them is a jump cut."""
+    for raw_path in FRAMES.glob("*.jpg"):
+        raw = cv2.imread(str(raw_path))
+        annotated = cv2.imread(str(ANNOTATED / raw_path.name))
 
+        assert raw is not None, raw_path.name
+        assert annotated is not None, raw_path.name
+        assert raw.shape == annotated.shape, raw_path.name
+
+
+def test_the_shipped_frames_are_frames_the_results_file_knows_about():
+    """A frame with no record in results.json has no detections to draw.
+
+    `app/pages/2_Defects.py` looks every filmstrip entry up in `results.json` to
+    get its detections; a frame that is not in there would render three of the
+    four pipeline stages empty.
+    """
     results = json.loads((DEMO_SCAN / "results.json").read_text(encoding="utf-8"))
-    known = {f["file"] for f in results["frames"]}
+    known = {frame["file"] for frame in results["frames"]}
     unknown = _names(FRAMES) - known
 
     assert not unknown, f"frames not present in results.json: {sorted(unknown)[:5]}"
 
 
-def test_the_frames_do_not_blow_the_repository_budget():
-    """G8: the redesign may add at most 4 MB, and these are most of it.
+def test_demo_frames_stay_within_the_repository_budget():
+    total_mb = sum(path.stat().st_size for path in FRAMES.glob("*.jpg")) / (1024 * 1024)
 
-    Full-resolution dashcam frames are ~519 KB each and the source drive has
-    693 of them -- 353 MB. Only the shipped subset belongs in git, and only
-    downscaled enough to stay inside the budget.
-    """
-    if not FRAMES.is_dir():
-        pytest.skip("data/demo/demo_scan/frames not built yet")
-
-    total_mb = sum(p.stat().st_size for p in FRAMES.glob("*.jpg")) / (1024 * 1024)
-
-    assert total_mb <= 3.0, f"data/demo/demo_scan/frames is {total_mb:.1f} MB"
+    assert total_mb <= _FRAMES_BUDGET_MB, (
+        f"data/demo/demo_scan/frames is {total_mb:.2f} MB"
+    )
