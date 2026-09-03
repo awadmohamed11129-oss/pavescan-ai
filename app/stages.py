@@ -173,3 +173,27 @@ def frames_dir_for(active_scan: str) -> Path:
 
 def annotated_dir_for(active_scan: str) -> Path:
     return Path(active_scan) / "annotated"
+
+
+def shipped_frames(active_scan: str | None) -> set[str]:
+    """Frames that exist as BOTH a raw frame and an annotated render.
+
+    Only these can drive the four-stage strip, so only these are addressable by
+    `?defect=N`. On the bundled drive that is 20 of the 693 sampled frames: the
+    scan ships a picture for the top-priority finds and data for the rest.
+
+    One definition, because two would drift. The Defects page uses it to decide
+    what the filmstrip can show, and the Route map uses the same answer to
+    decide which popups may offer a link at all -- a popup promising to open a
+    defect whose frame was never rendered is a broken link with a friendly
+    label on it.
+    """
+    if not active_scan:
+        return set()
+    frames = frames_dir_for(active_scan)
+    annotated = annotated_dir_for(active_scan)
+    if not frames.is_dir() or not annotated.is_dir():
+        return set()
+    return {p.name for p in annotated.glob("*.jpg")} & {
+        p.name for p in frames.glob("*.jpg")
+    }

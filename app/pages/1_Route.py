@@ -38,6 +38,7 @@ from app.map_build import (
     visible_markers,
 )
 from app.nav import sidebar_nav
+from app.route_focus import bounds_of, longest_stretch
 from app.ui import CONDITION_INK, apply_theme
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.street_cache import street_segments_for_session
@@ -78,12 +79,25 @@ features = segment_features(segments, scan_coords) if segments else []
 markers = visible_markers()
 street_names = street_by_frame(street_segments_for_session())
 
+# --- Which stretch the map opens on ------------------------------------------
+#
+# The bundled drive is six stretches across a ~12 x 7 km box. Fitting all of it
+# is honest and unreadable: the route renders as five short dashes and the
+# condition colour, which is the entire point of this page, is too small to
+# see. So the map opens on the longest stretch and says so, and the toggle
+# below puts the whole drive back. Everything is drawn either way; only the
+# opening viewport changes, so panning still reaches the other five.
+stretch = longest_stretch(scan_coords)
+show_all = st.session_state.get("route_show_all_stretches", False)
+focus = bounds_of(stretch.frames, scan_coords) if stretch and not show_all else None
+
 tile_choice = st.session_state.get("route_tile", "Dark")
 route_map = build_route_map(
     features=features,
     markers=markers,
     street_names=street_names,
     tile_config=TILE_OPTIONS[tile_choice],
+    fit_bounds_to=focus,
 )
 
 # returned_objects=[] is what stops st_folium round-tripping the whole map
@@ -95,6 +109,18 @@ st_folium(
     use_container_width=True,
     returned_objects=[],
 )
+
+if stretch:
+    st.toggle(
+        "Show the whole drive",
+        key="route_show_all_stretches",
+        help=(
+            "The drive is six separate stretches, kilometres apart. Fitting "
+            "all six at once is accurate but reads as a few dashes."
+        ),
+    )
+    if not show_all:
+        st.caption(stretch.caption)
 
 bands = condition_bands(segments)
 if bands:

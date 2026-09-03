@@ -19,6 +19,8 @@ import cv2
 import folium
 import streamlit as st
 
+from app.deeplinks import defect_href
+from app.stages import shipped_frames
 from app.ui import CONDITION_INK, GROUND, LABEL, PRIORITY_INK, RULE, ink_on
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.geo import (
@@ -82,7 +84,14 @@ def visible_markers() -> list[dict]:
     scan_defects = st.session_state.get("scan_defects")
 
     if scan_defects:
-        all_markers = [{**d, "filename": d["best_frame"]} for d in scan_defects]
+        # `_defect_n` is the marker's 1-based position in the unfiltered defect
+        # list, carried here because that is the only place it is still known.
+        # The popup's share link needs the position in the whole drive, not in
+        # whatever subset the severity and priority filters left standing.
+        all_markers = [
+            {**d, "filename": d["best_frame"], "_defect_n": i + 1}
+            for i, d in enumerate(scan_defects)
+        ]
     else:
         geo_results, _ = assign_coordinates_to_results(
             detection_results,
@@ -151,7 +160,7 @@ def _thumbnail_data_uri(frame_file: str) -> str | None:
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
 
 
-def _popup_html(marker: dict, street: str | None) -> str:
+def _popup_html(marker: dict, street: str | None, linkable: set[str]) -> str:
     priority_key = marker.get("safety_priority", "routine")
     colour = PRIORITY_INK.get(priority_key, LABEL)
     label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
@@ -164,6 +173,30 @@ def _popup_html(marker: dict, street: str | None) -> str:
     )
 
     where = esc(street) if street else esc(str(marker.get("filename", "")))
+
+    # target="_top" is what makes the link work at all: the map is an iframe,
+    # and without it the whole Streamlit app would load *inside* the popup.
+    #
+    # The link appears only when the defect's frame actually shipped a picture.
+    # 385 defects sit on 693 frames and 20 of those frames ship rendered, so
+    # offering "Open this defect" on every marker would be a promise the
+    # four-stage page cannot keep on most of them -- the reader would click
+    # through to a caption explaining that there is nothing to show. Photo
+    # uploads have no defect list at all, so they have no N and no link.
+    n = marker.get("_defect_n")
+    href = (
+        defect_href(int(n), st.get_option("server.baseUrlPath") or "")
+        if isinstance(n, int) and str(marker.get("filename", "")) in linkable
+        else ""
+    )
+    link_html = (
+        f'<div style="margin-top:8px;"><a href="{esc(href)}" '
+        'target="_top" style="color:#C9A227;font-size:12px;">'
+        "Open this defect</a></div>"
+        if href
+        else ""
+    )
+
     return (
         "<div style=\"font-family:'IBM Plex Sans',system-ui,sans-serif;"
         'width:300px;color:#EDEAE4;">'
@@ -173,6 +206,7 @@ def _popup_html(marker: dict, street: str | None) -> str:
         'border-radius:2px;font-weight:700;font-size:0.8em;letter-spacing:0.04em;">'
         f"{label}</span>"
         f'<div style="color:#9A958A;font-size:12px;margin-top:8px;">{where}</div>'
+        f"{link_html}"
         "</div>"
     )
 
@@ -183,8 +217,15 @@ def build_route_map(
     markers: list[dict],
     street_names: dict[str, str],
     tile_config: dict,
+    fit_bounds_to: list[list[float]] | None = None,
 ) -> folium.Map:
-    """The condition polyline with the defect markers on top."""
+    """The condition polyline with the defect markers on top.
+
+    `fit_bounds_to` is `[[min_lat, min_lon], [max_lat, max_lon]]` to open on,
+    which the Route page uses to start on the longest stretch instead of the
+    whole drive. The map still *draws* everything either way -- the reader can
+    pan to the other stretches -- so this only chooses the opening view.
+    """
     placed = [
         m for m in markers if m.get("lat") is not None and m.get("lon") is not None
     ]
@@ -245,6 +286,9 @@ def build_route_map(
                 ),
             ).add_to(route_map)
 
+    # One directory listing for the whole map rather than one per marker.
+    linkable = shipped_frames(st.session_state.get("active_scan"))
+
     for marker in placed:
         priority_key = marker.get("safety_priority", "routine")
         colour = PRIORITY_INK.get(priority_key, LABEL)
@@ -256,7 +300,11 @@ def build_route_map(
             fill_color=colour,
             fill_opacity=0.7,
             popup=folium.Popup(
-                _popup_html(marker, street_names.get(marker.get("filename", ""))),
+                _popup_html(
+                    marker,
+                    street_names.get(marker.get("filename", "")),
+                    linkable,
+                ),
                 max_width=320,
             ),
         ).add_to(route_map)
@@ -264,7 +312,9 @@ def build_route_map(
     # zoom_start alone is a fixed ~3 km window, and the bundled drive covers a
     # ~12 x 7 km bounding box -- it opened with 0 of 385 markers on screen. A
     # single marker has no extent to fit, so it keeps the zoom_start view.
-    if len(placed) > 1:
+    if fit_bounds_to:
+        route_map.fit_bounds(fit_bounds_to, padding=(20, 20))
+    elif len(placed) > 1:
         lats = [m["lat"] for m in placed]
         lons = [m["lon"] for m in placed]
         if min(lats) != max(lats) or min(lons) != max(lons):
