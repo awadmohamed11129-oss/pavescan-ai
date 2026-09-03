@@ -54,14 +54,9 @@
    "severity": "medium",
    "severity_score": 0.3,
    "safety_priority": "urgent",
-   "recommended_action": "Schedule repair: structural defect will deteriorate rapidly if untreated",
+   "recommended_action": "Schedule repair: the pavement structure is affected, not just the surface",
    "original_safety_priority": "urgent",
-   "original_recommended_action": "Schedule repair: structural defect will deteriorate rapidly if untreated",
-   "deterioration_risk": {
-    "risk_level": "accelerating",
-    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
-    "estimated_escalation": "Weeks to months \u2014 will reach critical state"
-   },
+   "original_recommended_action": "Schedule repair: the pavement structure is affected, not just the surface",
    "cluster_id": 1
   },
   {
@@ -101,11 +96,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   }
  ]

@@ -562,8 +562,9 @@ def classify_safety_priority(
         return (
             "urgent",
             (
-                "Suspected pothole — field-verify within 48 h; "
-                "detector confidence is low for this class"
+                "Suspected pothole — field-verify before scheduling; "
+                "detector confidence is low for this class, and the "
+                "O. Reg. 239/02 clock needs a measurement this scan cannot make"
             ),
         )
 
@@ -592,7 +593,7 @@ def classify_safety_priority(
     if severity == "medium" and is_structural:
         return (
             "urgent",
-            "Schedule repair: structural defect will deteriorate rapidly if untreated",
+            "Schedule repair: the pavement structure is affected, not just the surface",
         )
 
     # Rule 6: Medium severity non-structural

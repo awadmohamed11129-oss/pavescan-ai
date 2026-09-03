@@ -263,3 +263,138 @@ def build_geopackage(
             append=path.exists(),
         )
         return path.read_bytes()
+
+
+# --- Work orders ------------------------------------------------------------
+#
+# A GeoJSON layer is what a GIS analyst wants. A work order is what the person
+# who actually sends a crew wants: one line per street per urgency, with the
+# count, the worst thing on it, the frames to look at, and the deadline the law
+# attaches. Everything above this point describes defects; this describes jobs.
+#
+# Built from the same `features` as build_csv and build_geojson, for the same
+# reason they are built from each other: three downloads off one page must not
+# be able to describe different scans. That means a defect whose frames never
+# got a GPS fix is absent here too -- it has no street to file a job under. The
+# GeoPackage metadata layer records n_scored against n_located, so the gap is
+# explainable rather than silent.
+
+WORK_ORDER_FIELDS = (
+    "street",
+    "safety_priority",
+    "n_defects",
+    "worst_severity",
+    "first_frame",
+    "last_frame",
+    "recommended_action",
+    "mms_provision",
+    "mms_applies_if",
+    "mms_repair_days_by_class",
+    "mms_note",
+)
+
+# Frames with no street match still need somewhere to go. They get one row per
+# priority under this label, which is a statement about the match, not a place.
+NO_STREET = "(no street match)"
+
+_SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
+_PRIORITY_RANK = {"critical": 0, "urgent": 1, "monitor": 2, "routine": 3}
+
+
+def _binding_standard(class_names: set[str]):
+    """The strictest MMS standard among the classes in one row, or None.
+
+    A crew reads one deadline, so a row that mixes potholes and cracks is
+    governed by the shorter of the two clocks. "Shorter" is unambiguous here:
+    the pothole timeline is at or below the crack timeline at every highway
+    class, so comparing the Class 1 entry orders them the same way any class
+    would.
+    """
+    from src.reporting import mms
+
+    # Keyed by section rather than collected into a set: `Standard` holds a
+    # dict of per-class days, which makes it unhashable.
+    standards = {
+        s.section: s for s in (mms.lookup(c) for c in class_names) if s is not None
+    }
+    if not standards:
+        return None
+    return min(standards.values(), key=lambda s: s.days_by_class[1])
+
+
+def work_orders(features: Sequence[Mapping[str, Any]]) -> list[dict]:
+    """One row per (street, safety priority), worst first.
+
+    `features` are `defect_features` output -- the located, cover-excluded
+    defects the Report page counts.
+    """
+    from src.reporting import mms
+
+    groups: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+    for f in features:
+        p = f["properties"]
+        key = (p.get("street") or NO_STREET, p.get("safety_priority") or "routine")
+        groups.setdefault(key, []).append(p)
+
+    rows = []
+    for (street, priority), members in groups.items():
+        frames = sorted(str(m.get("best_frame") or "") for m in members)
+        worst = min(
+            members,
+            key=lambda m: (
+                _SEVERITY_RANK.get(m.get("severity"), 9),
+                -float(m.get("severity_score") or 0.0),
+            ),
+        )
+        classes = {str(m.get("class_name")) for m in members}
+        standard = _binding_standard(classes)
+        uncovered = sum(
+            1 for m in members if mms.lookup(str(m.get("class_name"))) is None
+        )
+
+        rows.append(
+            {
+                "street": street,
+                "safety_priority": priority,
+                "n_defects": len(members),
+                "worst_severity": worst.get("severity", ""),
+                "first_frame": frames[0] if frames else "",
+                "last_frame": frames[-1] if frames else "",
+                # The action already on the defect, taken from the worst one in
+                # the row -- the reason the row has the priority it has.
+                "recommended_action": worst.get("recommended_action", ""),
+                "mms_provision": (
+                    f"{standard.section} ({standard.heading})" if standard else ""
+                ),
+                "mms_applies_if": standard.condition if standard else "",
+                "mms_repair_days_by_class": (
+                    mms.days_by_class_compact(standard) if standard else ""
+                ),
+                "mms_note": (
+                    f"{uncovered} of {len(members)} defect(s) in this row have no "
+                    f"repair standard under {mms.CITATION}."
+                    if uncovered
+                    else ""
+                ),
+            }
+        )
+
+    rows.sort(
+        key=lambda r: (
+            _PRIORITY_RANK.get(r["safety_priority"], 9),
+            -r["n_defects"],
+            r["street"],
+        )
+    )
+    return rows
+
+
+def build_work_order_csv(features: Sequence[Mapping[str, Any]]) -> bytes:
+    """The work-order table as CSV bytes, ready for a download button."""
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(
+        buffer, fieldnames=list(WORK_ORDER_FIELDS), extrasaction="ignore"
+    )
+    writer.writeheader()
+    writer.writerows(work_orders(features))
+    return buffer.getvalue().encode("utf-8")
