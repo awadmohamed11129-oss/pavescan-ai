@@ -27,10 +27,16 @@ import streamlit as st
 #
 # Evidence stays LAST on purpose and tests/test_evidence_page.py asserts it:
 # the honest limitations belong after the claims they qualify, not before.
+#
+# DEFECTS_PAGE is named because the Report links to it -- a worst segment can be
+# opened on the frame its worst defect was photographed on. A second literal
+# path elsewhere in the app is a path that will one day disagree with this list.
+DEFECTS_PAGE = "pages/2_Defects.py"
+
 _PAGES: list[tuple[str, str, str]] = [
     ("dashboard.py", "Overview", ":material/home:"),
     ("pages/1_Route.py", "The route", ":material/map:"),
-    ("pages/2_Defects.py", "How it finds them", ":material/search:"),
+    (DEFECTS_PAGE, "How it finds them", ":material/search:"),
     ("pages/3_Inspect.py", "Try it yourself", ":material/add_photo_alternate:"),
     ("pages/4_Report.py", "Report", ":material/description:"),
     ("pages/6_Evidence.py", "What it gets wrong", ":material/fact_check:"),

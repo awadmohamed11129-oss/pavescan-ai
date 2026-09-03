@@ -284,3 +284,47 @@ def test_adding_the_new_arguments_changes_nothing_when_they_are_absent(kwargs):
         return re.sub(r"Date: [^&]+&nbsp;", "Date: X&nbsp;", html)
 
     assert render() == render(street_segments=None, route_len_m=None)
+
+
+# --------------------------------------------------------------------------
+# B6 -- road that was driven but is too short to score
+# --------------------------------------------------------------------------
+
+
+def test_the_summary_accounts_for_road_it_could_not_score():
+    """Excluding a stretch is only honest if the document says it happened.
+
+    A run shorter than an ASTM sample unit gets no PCI and no condition band,
+    so it is not in the scored length either. Silence there leaves a reader
+    with a route that does not add up.
+    """
+    html = _render(
+        unscored_spans=[
+            {"start_m": 400.0, "end_m": 430.0, "length_m": 30.0, "n_defects": 2}
+        ]
+    )
+
+    assert "30 m of driven road" in html
+    assert "1 stretch" in html
+    assert "2 defect(s)" in html
+    # The reason, not just the fact -- and the standard it rests on.
+    assert "ASTM D6433" in html
+    assert "2,500 sq ft" in html
+
+
+def test_two_unscored_stretches_are_summed_and_pluralised():
+    html = _render(
+        unscored_spans=[
+            {"start_m": 400.0, "end_m": 430.0, "length_m": 30.0, "n_defects": 0},
+            {"start_m": 900.0, "end_m": 925.0, "length_m": 25.0, "n_defects": 1},
+        ]
+    )
+
+    assert "55 m of driven road" in html
+    assert "2 stretches" in html
+
+
+def test_nothing_is_said_when_every_stretch_was_scored():
+    """The bundled drive's shortest run is 286 m; this is its normal state."""
+    assert "of driven road" not in _render(unscored_spans=[])
+    assert "of driven road" not in _render()

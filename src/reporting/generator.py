@@ -457,11 +457,99 @@ def _build_street_table_html(street_segments: list[dict]) -> str:
     )
 
 
+def _build_evidence_appendix_html(rows: list[dict]) -> str:
+    """The worst findings with the picture the model drew its box on.
+
+    Everything above this point is a number about a road. This is the road. An
+    engineer deciding whether to send a crew has to be able to check the claim,
+    and the only thing that lets them check it from a desk is the frame the
+    detection came from, cropped to the thing that was detected.
+
+    One row per finding, worst first, in the same order as the inventory: the
+    crop, what it was called, where it is, and what to do about it. Rows whose
+    frame was never rendered still print -- the location and the action are the
+    actionable part; the crop is the corroboration.
+
+    Returns "" when there is nothing to show, which is the photo-upload path
+    and any scan whose annotated frames were not kept.
+    """
+    if not rows:
+        return ""
+
+    cell = "border: 1px solid #CCCCCC; padding: 6px; vertical-align: top;"
+    body = []
+    for i, row in enumerate(rows):
+        if row.get("crop"):
+            picture = (
+                f'<img src="{row["crop"]}" width="150" '
+                'style="border: 1px solid #999999;"/>'
+            )
+        else:
+            picture = (
+                '<span style="font-size: 9px; color: #777777;">no rendered frame</span>'
+            )
+
+        where = esc(str(row.get("street") or ""))
+        lat, lon = row.get("lat"), row.get("lon")
+        coords = (
+            f"{lat:.6f}, {lon:.6f}"
+            if isinstance(lat, (int, float)) and isinstance(lon, (int, float))
+            else "no GPS fix"
+        )
+        body.append(
+            "<tr>"
+            f'<td style="{cell} text-align: center;">{i + 1}</td>'
+            f'<td style="{cell}">{picture}</td>'
+            f'<td style="{cell}">'
+            f"<b>{esc(str(row.get('class_name', 'Defect')))}</b><br/>"
+            f'<span class="severity-badge" style="background-color: '
+            f'{row.get("priority_color", "#888888")};">'
+            f"{esc(str(row.get('priority_label', '')))}</span> "
+            f'<span style="font-size: 9px;">{esc(str(row.get("severity", "")))}'
+            "</span></td>"
+            f'<td style="{cell} font-size: 10px;">'
+            + (f"{where}<br/>" if where else "")
+            + f'<span style="color: #555555;">{coords}</span><br/>'
+            f'<span style="color: #777777; font-size: 9px;">'
+            f"{esc(str(row.get('frame', '')))}</span></td>"
+            f'<td style="{cell} font-size: 10px;">'
+            f"{esc(str(row.get('action', '')))}</td>"
+            "</tr>"
+        )
+
+    return f"""
+    <div class="section">
+        <h2>Evidence &mdash; the {len(rows)} highest-priority findings</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <th style="{cell}">#</th>
+                <th style="{cell}">What the model saw</th>
+                <th style="{cell}">Defect</th>
+                <th style="{cell}">Where</th>
+                <th style="{cell}">Action</th>
+            </tr>
+            {"".join(body)}
+        </table>
+        <p style="font-size: 9px; color: #555555;">
+            Each crop is cut from the annotated frame this defect was
+            photographed on, around the box the detector drew, and is only ever
+            shrunk &mdash; never enlarged. Ordering is safety priority, then
+            suspected potholes, then severity, then confidence, which is the
+            same order the defect inventory uses, so the two cannot disagree
+            about which finding is worst. A crop is evidence of what the model
+            flagged, not confirmation that the flag is right; that is what the
+            field visit in the Action column is for.
+        </p>
+    </div>
+    """
+
+
 def _build_asset_summary_html(
     segments: list[dict],
     street_segments: list[dict] | None,
     pci_score: int,
     pci_rating: str,
+    unscored_spans: list[dict] | None = None,
 ) -> str:
     """The section an asset management plan can quote, rather than read.
 
@@ -548,12 +636,38 @@ def _build_asset_summary_html(
             f'<th style="{cell}">Defects</th></tr>' + rows + "</table>"
         )
 
+    # Road that was driven but could not be scored. Saying nothing about it
+    # would leave the scored length quietly short of the route, which is the
+    # kind of gap a reader finds and stops trusting the rest of the document
+    # over. ASTM sizes an asphalt sample unit at 2500 sq ft plus or minus 1000
+    # (139-325 m2), and the deduct curves are drawn for densities measured over
+    # an area in that band; a stretch below it has no sample unit, so it gets a
+    # sentence rather than a number the standard cannot support.
+    unscored_html = ""
+    if unscored_spans:
+        metres = sum(float(s.get("length_m", 0.0)) for s in unscored_spans)
+        found = sum(int(s.get("n_defects", 0)) for s in unscored_spans)
+        unscored_html = (
+            '<p style="font-size: 9px; color: #555555; margin-top: 8px;">'
+            f"A further {metres:,.0f} m of driven road, in "
+            f"{len(unscored_spans)} "
+            f"{'stretch' if len(unscored_spans) == 1 else 'stretches'}, is not "
+            "included above: each is shorter than the smallest sample unit "
+            "ASTM D6433 defines for asphalt (2,500 sq ft &plusmn; 1,000, about "
+            "139&ndash;325 m&sup2;), so the density the score is computed from "
+            "would be taken over an area the deduct curves were not drawn for. "
+            f"The {found} defect(s) found there are listed in the inventory and "
+            "shown on the map; they simply do not score a stretch of road."
+            "</p>"
+        )
+
     return f"""
     <div class="section">
         <h2>Asset Management Summary</h2>
         <table class="stats-table"><tr>{tile_html}</tr></table>
         {band_html}
         {street_html}
+        {unscored_html}
         <div class="notes" style="margin-top: 12px;">
             Ontario Regulation 588/17 requires municipalities to publish a
             current level of service for their road assets, including surface
@@ -576,6 +690,8 @@ def generate_report_html(
     segments: list[dict] | None = None,
     street_segments: list[dict] | None = None,
     route_len_m: float | None = None,
+    evidence: list[dict] | None = None,
+    unscored_spans: list[dict] | None = None,
 ) -> str:
     """Generate the full HTML report with safety-priority assessment.
 
@@ -603,6 +719,14 @@ def generate_report_html(
             derives it from the segments it is printing, so
             that its condition profile can be read against its own total.
             B-Phase 5 reconciles the two and decides which one survives.
+        evidence: Rows from src.reporting.evidence.evidence_rows -- the worst
+            findings with the crop the detector drew its box on. None or empty
+            leaves the appendix out entirely, which is what the photo-upload
+            path and any scan without annotated frames get.
+        unscored_spans: Driven stretches too short to hold an ASTM sample unit,
+            from src.reporting.segments.undersized_spans. They carry no PCI and
+            no condition band, so the asset summary states their length rather
+            than letting the scored length silently fall short of the route.
     """
     from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 
@@ -672,8 +796,9 @@ def generate_report_html(
     )
 
     asset_summary_html = _build_asset_summary_html(
-        segments or [], street_segments, pci_score, pci_rating
+        segments or [], street_segments, pci_score, pci_rating, unscored_spans
     )
+    evidence_html = _build_evidence_appendix_html(evidence or [])
 
     # Build methodology
     methodology_html = _build_methodology_html(
@@ -839,6 +964,16 @@ def generate_report_html(
     }}
     body {{
         font-family: Helvetica, Arial, sans-serif;
+        /* The document paints its own page. It always set dark ink and never a
+           ground, which is invisible on paper -- a PDF page is white already --
+           but the Report screen renders this same HTML in
+           st.components.v1.html, and an iframe with no background shows the
+           app's dark theme through it. #333333 body text on #1A1917 is what a
+           visitor actually saw: headings, table rows, captions and the PCI
+           subtitle all but unreadable, on the page whose hero IS the report.
+           Stated here rather than fixed in the app, because a document that
+           only reads correctly against one particular host page is the bug. */
+        background-color: #FFFFFF;
         color: #333333;
         line-height: 1.5;
         font-size: 11px;
@@ -1001,6 +1136,7 @@ def generate_report_html(
     {segment_table_html}
 </div>
 {asset_summary_html}
+{evidence_html}
 <div class="section">
     <h2>Safety Priority Summary</h2>
     {priority_summary_html}

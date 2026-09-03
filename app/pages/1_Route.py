@@ -38,6 +38,7 @@ from app.map_build import (
     visible_markers,
 )
 from app.nav import sidebar_nav
+from app.stages import annotated_dir_for
 from app.ui import CONDITION_INK, apply_theme
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.street_cache import street_segments_for_session
@@ -79,11 +80,13 @@ markers = visible_markers()
 street_names = street_by_frame(street_segments_for_session())
 
 tile_choice = st.session_state.get("route_tile", "Dark")
+active_scan = st.session_state.get("active_scan")
 route_map = build_route_map(
     features=features,
     markers=markers,
     street_names=street_names,
     tile_config=TILE_OPTIONS[tile_choice],
+    annotated_dir=annotated_dir_for(active_scan) if active_scan else None,
 )
 
 # returned_objects=[] is what stops st_folium round-tripping the whole map

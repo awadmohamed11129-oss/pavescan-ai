@@ -21,6 +21,7 @@ import streamlit as st
 
 from app.ui import CONDITION_INK, GROUND, LABEL, PRIORITY_INK, RULE, ink_on
 from src.detection.model import SAFETY_PRIORITIES
+from src.detection.taxonomy import defect_sort_key
 from src.mapping.geo import (
     DEMO_CENTER,
     assign_coordinates_to_results,
@@ -37,10 +38,20 @@ from src.reporting.segments import segment_pci
 MAP_HEIGHT_PX = 620
 
 # Popup thumbnails are inlined as base64, so every one of them is carried in
-# the map's HTML. 320 px keeps a 20-thumbnail map at a few hundred KB; full
-# frames would put ~10 MB into a single component payload.
-_THUMB_WIDTH_PX = 320
+# the map's HTML whether or not anybody opens the popup. Two bounds, and both
+# are load-bearing:
+#
+# * SIZE. 200 px is about what a 300 px popup shows anyway, and the picture is
+#   an "is this really a pothole" glance, not evidence -- the evidence appendix
+#   in the PDF is where a crop gets looked at properly.
+# * COUNT. This is the one that was missing. The demo bundles twenty annotated
+#   frames, so the map happened to carry twenty thumbnails; a real scan keeps
+#   an annotated render for every frame that found something -- 332 of them on
+#   the drive this demo was cut from -- and every one would have been inlined
+#   into a single component payload. Twenty, worst first, is a bounded map.
+_THUMB_WIDTH_PX = 200
 _THUMB_QUALITY = 78
+THUMBNAIL_LIMIT = 20
 
 # --- Tile providers ---
 #
@@ -123,16 +134,48 @@ def scored_segments(scan_defects: list[dict], scan_coords: dict) -> list[dict]:
     return segment_pci(defect_counts(scan_defects).counted, scan_coords)
 
 
-def _thumbnail_data_uri(frame_file: str) -> str | None:
+def thumbnail_markers(
+    markers: list[dict],
+    annotated_dir: Path | None,
+    limit: int = THUMBNAIL_LIMIT,
+) -> set[int]:
+    """Indices of the ``limit`` markers whose popups earn a picture.
+
+    Worst-first by ``defect_sort_key``, which is the same order the PDF's
+    evidence appendix and the bundled filmstrip use, so the three surfaces
+    cannot disagree about which findings matter. Ties are broken inside that
+    key, so the set is deterministic for a given scan.
+
+    Indices, not frame names: several defects can share one frame, and picking
+    by frame would inline the same JPEG once per defect on it -- 24 copies for
+    20 frames on the bundled drive. The cap has to bound bytes, not filenames.
+
+    A marker whose frame was never rendered cannot use its slot, so it does not
+    take one. Otherwise the map would show nineteen pictures and hold a place
+    for a twentieth that does not exist -- which is what the bundled drive did,
+    because the frame of one top-twenty defect belongs to a flagged utility
+    cover and is not among the markers at all.
+    """
+    chosen: set[int] = set()
+    for index in sorted(range(len(markers)), key=lambda i: defect_sort_key(markers[i])):
+        frame = str(markers[index].get("filename") or "")
+        if annotated_dir is None or not (annotated_dir / frame).exists():
+            continue
+        chosen.add(index)
+        if len(chosen) >= limit:
+            break
+    return chosen
+
+
+def _thumbnail_data_uri(annotated_dir: Path | None, frame_file: str) -> str | None:
     """A small JPEG of the annotated frame, or None if it was never rendered.
 
-    Only the top-priority frames ship annotated, so most markers have no
-    thumbnail and simply get a popup without one.
+    A frame the detector found nothing on has no annotated render, so its
+    popup simply has no picture.
     """
-    active = st.session_state.get("active_scan")
-    if not active or not frame_file:
+    if annotated_dir is None or not frame_file:
         return None
-    path = Path(active) / "annotated" / frame_file
+    path = annotated_dir / frame_file
     if not path.exists():
         return None
 
@@ -151,12 +194,14 @@ def _thumbnail_data_uri(frame_file: str) -> str | None:
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
 
 
-def _popup_html(marker: dict, street: str | None) -> str:
+def _popup_html(
+    marker: dict, street: str | None, annotated_dir: Path | None = None
+) -> str:
     priority_key = marker.get("safety_priority", "routine")
     colour = PRIORITY_INK.get(priority_key, LABEL)
     label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
 
-    thumb = _thumbnail_data_uri(str(marker.get("filename", "")))
+    thumb = _thumbnail_data_uri(annotated_dir, str(marker.get("filename", "")))
     thumb_html = (
         f'<img src="{thumb}" style="width:100%;border-radius:2px;margin-bottom:8px;">'
         if thumb
@@ -183,11 +228,18 @@ def build_route_map(
     markers: list[dict],
     street_names: dict[str, str],
     tile_config: dict,
+    annotated_dir: Path | None = None,
 ) -> folium.Map:
-    """The condition polyline with the defect markers on top."""
+    """The condition polyline with the defect markers on top.
+
+    ``annotated_dir`` is where the rendered frames live. Passed in rather than
+    read from session state so the map can be built, and measured, outside a
+    Streamlit run -- the page size gate depends on being able to do that.
+    """
     placed = [
         m for m in markers if m.get("lat") is not None and m.get("lon") is not None
     ]
+    with_thumbnails = thumbnail_markers(placed, annotated_dir)
 
     if placed:
         centre = (
@@ -245,7 +297,7 @@ def build_route_map(
                 ),
             ).add_to(route_map)
 
-    for marker in placed:
+    for index, marker in enumerate(placed):
         priority_key = marker.get("safety_priority", "routine")
         colour = PRIORITY_INK.get(priority_key, LABEL)
         folium.CircleMarker(
@@ -256,7 +308,11 @@ def build_route_map(
             fill_color=colour,
             fill_opacity=0.7,
             popup=folium.Popup(
-                _popup_html(marker, street_names.get(marker.get("filename", ""))),
+                _popup_html(
+                    marker,
+                    street_names.get(marker.get("filename", "")),
+                    annotated_dir if index in with_thumbnails else None,
+                ),
                 max_width=320,
             ),
         ).add_to(route_map)
