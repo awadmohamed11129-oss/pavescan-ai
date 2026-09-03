@@ -29,9 +29,9 @@ st.set_page_config(
 import cv2
 import numpy as np
 
+from app.components.compare import compare_slider
 from app.nav import sidebar_nav
 from app.ui import apply_theme
-from app.viewer import zoomable_row
 from src.demo.samples import SAMPLES_DIR, list_samples
 
 sidebar_nav()
@@ -46,13 +46,14 @@ sample_tab, own_tab = st.tabs(["A photo we ship", "A photo you bring"])
 
 
 def _reveal(original, found, found_caption: str) -> None:
-    zoomable_row(
-        [
-            (original, "The photo", "Exactly as it came off the camera."),
-            (found, "What the model found", found_caption),
-        ],
+    """Same wipe as the Overview hero, same refusal to say "before / after"."""
+    compare_slider(
+        original,
+        found,
         height=_PANEL_HEIGHT,
+        labels=("The photo", "What the model found"),
     )
+    st.caption(found_caption)
 
 
 with sample_tab:

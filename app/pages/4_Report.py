@@ -1,4 +1,20 @@
-"""Report page — generate professional PDF inspection reports."""
+"""Report — the document itself, on screen, before anything else.
+
+The page used to end with its own output: settings in the sidebar, then stat
+tiles, then tables, then a "Generate PDF Report" button, and only after pressing
+it did the report appear. A visitor had to believe there was a report before
+they were shown one.
+
+Now the rendered report is the first thing on the page. It is generated on load
+because that costs 0.1 s of HTML and 0.8 s of PDF on the bundled drive, which is
+cheaper than a button press. Everything that used to be above it — the score,
+the tiles, the segment tables, the project fields — is below it, behind Details.
+
+The preview is the report's own HTML in `st.components.v1.html`, which is what
+this page has always done and what works. It is deliberately NOT a PDF in an
+iframe: browsers disagree about rendering PDFs inside sandboxed frames, and the
+round-8 council flagged that as the one hero likely to fail live.
+"""
 
 import sys
 from dataclasses import asdict
@@ -10,8 +26,14 @@ import streamlit as st
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+st.set_page_config(
+    page_title="Report | PaveScan AI", page_icon=":material/road:", layout="wide"
+)
+
+from app.components.gauge import pci_gauge
+from app.demo_gate import ensure_scan_loaded
 from app.nav import sidebar_nav
-from app.ui import apply_theme, page_header, pci_card, priority_tiles
+from app.ui import apply_theme, priority_tiles
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.detection.pothole_filter import judge_status as _pothole_judge_status
@@ -38,62 +60,29 @@ from src.reporting.segments import (
     unplaceable_defects,
 )
 
-st.set_page_config(
-    page_title="Report | PaveScan AI", page_icon=":material/road:", layout="wide"
-)
 sidebar_nav()
 apply_theme()
-page_header(
-    "Inspection Report",
-    "Per-segment PCI, a defect inventory and a maintenance plan.",
-)
 
-# --- Sidebar: report settings ---
-with st.sidebar:
-    st.header("Report Settings")
-
-    project_name = st.text_input(
-        "Project Name",
-        value="Pavement Inspection",
-        help="Name for the inspection project (appears on the report header).",
-    )
-
-    inspector_name = st.text_input(
-        "Inspector Name",
-        value="",
-        placeholder="Your name",
-        help="Name of the person conducting the inspection.",
-    )
-
-    notes = st.text_area(
-        "Inspector Notes",
-        value="",
-        placeholder="Any additional notes about the inspection...",
-        help="Optional notes to include in the report.",
-        height=120,
-    )
-
-    segment_len_m = DEFAULT_SEGMENT_LEN_M
-    if st.session_state.get("scan_defects") and st.session_state.get("scan_coords"):
-        segment_len_m = st.number_input(
-            "Reporting segment length (m)",
-            min_value=25,
-            max_value=1000,
-            value=int(DEFAULT_SEGMENT_LEN_M),
-            step=25,
-            help="How finely the route is cut up in the segment table below. "
-            "This is a display control: the headline PCI is scored on a fixed "
-            "sample-unit grid and does not change when you move this. It used "
-            "to move the score by more than 50 points, which was a bug.",
-        )
-
-# --- Guard: need detection results ---
-if (
-    "detection_results" not in st.session_state
-    or not st.session_state["detection_results"]
+# Settings are READ here and their widgets are DEFINED at the bottom, inside
+# Details. Streamlit runs top to bottom, so a widget declared below cannot be
+# read above -- but its value survives in session state under its key. Seeding
+# the defaults here rather than passing `value=` to the widgets is what keeps
+# the two consistent: a widget with a key and no value would render empty and
+# then overwrite the default that was read above it on the very first run.
+for _key, _default in (
+    ("report_project_name", "Pavement Inspection"),
+    ("report_inspector_name", ""),
+    ("report_notes", ""),
+    ("report_segment_len_m", int(DEFAULT_SEGMENT_LEN_M)),
 ):
-    st.warning("No detection results found. Run detection first.")
-    st.page_link("pages/2_Detection.py", label="Go to Detection", icon="🔍")
+    st.session_state.setdefault(_key, _default)
+
+project_name = st.session_state["report_project_name"]
+inspector_name = st.session_state["report_inspector_name"]
+notes = st.session_state["report_notes"]
+segment_len_m = float(st.session_state["report_segment_len_m"])
+
+if not ensure_scan_loaded():
     st.stop()
 
 detection_results = st.session_state["detection_results"]
@@ -117,8 +106,8 @@ if scan_defects:
 else:
     all_detections = [d for r in detection_results for d in r["result"]["detections"]]
 # Manhole suspects are utility covers, not damage — keep them out of the whole
-# report (summary, PCI, segments, PDF). They stay reviewable on the Detection
-# page as dashed "possible manhole" boxes.
+# report (summary, PCI, segments, PDF). They stay reviewable on the "How it
+# finds them" page as dashed "possible manhole" boxes.
 counts = defect_counts(all_detections)
 manholes_excluded = counts.manholes_excluded
 if manholes_excluded:
@@ -146,83 +135,6 @@ if scan_defects and scan_coords:
 else:
     pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
 
-# --- PCI Score preview ---
-st.markdown("---")
-
-# Segments restart at every recording break, so a run's last one is whatever
-# remained of it. Saying "N segments of 100 m" would be wrong for those.
-_segment_caption = (
-    f"{len(segments)} segments, {segment_len_m:.0f} m or the remainder "
-    "where a clip ends"
-    if segments
-    else ""
-)
-
-col_pci, col_stats = st.columns([1, 2])
-
-with col_pci:
-    pci_card(
-        pci_score,
-        pci_rating,
-        (
-            "Distress density over a fixed sample-unit grid &middot; shown "
-            f"across {_segment_caption}"
-            if any(s.get("method") == "density" for s in segments)
-            else _segment_caption
-        )
-        if segments
-        else "Pavement Condition Index",
-    )
-
-with col_stats:
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Defects", counts.total)
-    c2.metric("High Severity", summary["by_severity"]["high"])
-    c3.metric("Medium Severity", summary["by_severity"]["medium"])
-    c4.metric("Low Severity", summary["by_severity"]["low"])
-
-    # Safety priority metrics
-    priority_tiles(counts.by_priority)
-
-    # Critical means confirmed. Say so, and say how many potholes are only
-    # suspected, so the tiles cannot be read as certainty the detector lacks.
-    if counts.suspected_potholes:
-        st.caption(
-            f"{counts.critical} confirmed critical · "
-            f"{counts.suspected_potholes} suspected pothole(s) awaiting field "
-            "verification — "
-            "a pothole is promoted to critical only once a trained classifier "
-            + (
-                "confirms it."
-                if _pothole_judge_status() == "ready"
-                else "confirms it, and no such classifier is installed in this "
-                "build, so every pothole here is a suspicion."
-            )
-        )
-
-    if summary["total_detections"] > 0:
-        st.markdown(f"**Average Confidence:** {summary['avg_confidence']:.1%}")
-
-    st.markdown(f"**Images Analyzed:** {len(detection_results)}")
-
-if manholes_excluded:
-    st.caption(
-        f"{manholes_excluded} detection(s) flagged as possible manhole/utility "
-        "covers — excluded from PCI and this report."
-    )
-
-if unplaceable:
-    st.warning(
-        f"{unplaceable} of {len(scan_defects)} defects could not be placed on the "
-        "route: their frames never got a GPS fix. "
-        + (
-            "The PCI above covers only the located route."
-            if segments
-            else "No frame in this scan had a fix, so no segment could be scored "
-            "and the score above is network-wide, not per-segment."
-        )
-    )
-
 # A chainage span is metres from wherever this particular drive started, which
 # is not something a city can dispatch a crew to. Street segments come back []
 # whenever OpenStreetMap is unreachable or nothing matched, and [] is the
@@ -246,82 +158,79 @@ street_segments = street_segments_for_session() if segments else []
 # odometer disagreement is stated as a caveat, and it is worth 0.30 PCI points
 # (84.92 -> 84.62, both reporting 85). Ledger: B-Phase 5.
 active_scan = st.session_state.get("active_scan")
-route_len_m = sum(float(s.get("length_m", 0.0)) for s in segments) or None
-
+route_len_m = None
 if segments:
-    worst = sorted(segments, key=lambda s: s["pci"])[:5]
-    st.markdown("**Worst segments**")
-    st.table(
-        [
-            {
-                "Location": (
-                    f"{name} ({s['start_m']:.0f}–{s['end_m']:.0f} m)"
-                    if (
-                        name := label_for_span(
-                            street_segments, s["start_m"], s["end_m"]
-                        )
-                    )
-                    else f"{s['start_m']:.0f}–{s['end_m']:.0f} m"
-                ),
-                "PCI": s["pci"],
-                "Rating": s["rating"],
-                "Defects": s["n_defects"],
-            }
-            for s in worst
-        ]
-    )
+    route_len_m = sum(float(s.get("length_m", 0.0)) for s in segments) or None
 
-if street_segments:
-    st.markdown("**Street condition**")
-    st.table(
-        [
-            {
-                "Street": s.name,
-                "Chainage": f"{s.start_m:.0f}–{s.end_m:.0f} m",
-                "Length": f"{s.length_m:.0f} m",
-                "PCI": s.pci,
-                "Rating": s.rating,
-                "Defects": s.n_defects,
-            }
-            for s in sorted(street_segments, key=lambda s: s.pci)
-        ]
+
+# --- The report itself, first ------------------------------------------------
+
+
+def _build_report() -> tuple[str, bytes]:
+    geo_results, _ = assign_coordinates_to_results(
+        detection_results,
+        uploaded_files,
+        coord_overrides=st.session_state.get("scan_coords"),
     )
-    st.caption(
-        "Rows are cut where the driven route changes street, and again at every "
-        "recording break, so a row is one street in one place; a street driven in "
-        "two clips gets one row per clip. They are scored on the same sample-unit "
-        "grid as the segments above, so the network PCI is the same either way the "
-        "route is cut. A stretch that matched no street is carried by the row "
-        "next to it: the row before, or the row after where the stretch opens a "
-        "clip. A clip where no street matched at all contributes no row."
+    project_info = {
+        "project_name": project_name,
+        "inspector_name": inspector_name or "Not specified",
+        "notes": notes,
+        "inspector_has_overrides": inspector_has_overrides,
+        # Without this, inventory rows just vanish from the PDF with no
+        # explanation for anyone comparing it against the defect pages.
+        "manholes_excluded": manholes_excluded,
+    }
+    html = generate_report_html(
+        detection_results,
+        geo_results,
+        project_info,
+        detections_override=scan_defects or None,
+        pci_override=(pci_score, pci_rating, pci_color) if segments else None,
+        segments=segments,
+        street_segments=[asdict(s) for s in street_segments],
+        route_len_m=route_len_m,
     )
+    return html, html_to_pdf(html)
+
+
+st.markdown("#### The report")
+st.caption(
+    "Generated from this drive. Hand it to a council as a PDF, or take the "
+    "route as GIS layers below."
+)
+
+with st.spinner("Rendering the report..."):
+    report_html, report_pdf = _build_report()
+st.session_state["report_html"] = report_html
+st.session_state["report_pdf"] = report_pdf
+
+# 760 px shows the report's first page whole at 1440x900 without the page
+# itself scrolling; the frame scrolls for the rest.
+st.components.v1.html(report_html, height=760, scrolling=True)
+
+st.download_button(
+    "Download the PDF",
+    data=report_pdf,
+    file_name=(
+        f"pavescan_report_{datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')}.pdf"
+    ),
+    mime="application/pdf",
+    type="primary",
+    width="stretch",
+)
 
 # --- GIS export -----------------------------------------------------------
 #
 # A PDF is what a city reads; a GIS layer is what it works with. Built only on
 # demand: a GeoPackage means importing geopandas and writing a SQLite file, and
-# nobody should pay for that on a render they did not ask for. Same shape as
-# the PDF button right below.
+# nobody should pay for that on a render they did not ask for.
 if segments and scan_defects and scan_coords:
-    st.markdown("---")
-    st.subheader("Export for GIS")
-    st.caption(
-        f"{counts.total} scored defect(s)"
-        + (
-            f" · {manholes_excluded} flagged as covers and excluded"
-            if manholes_excluded
-            else ""
-        )
-        + " · EPSG:4326. The GeoPackage also carries the segment lines and "
-        "a metadata row recording these counts, which GeoJSON and CSV have "
-        "nowhere to put."
-    )
-
-    if st.button("Prepare GIS export"):
+    if st.button("Prepare GIS layers", width="stretch"):
         with st.spinner("Building GIS layers..."):
             features = defect_features(all_detections, street_by_frame(street_segments))
             # Street segments where they exist, the fixed-length reporting
-            # segments otherwise -- the same fallback the labels above take.
+            # segments otherwise -- the same fallback the labels below take.
             segment_rows = [asdict(s) for s in street_segments] or segments
             st.session_state["gis_export"] = {
                 "stamp": datetime.now().astimezone().strftime("%Y%m%d_%H%M%S"),
@@ -377,65 +286,133 @@ if segments and scan_defects and scan_coords:
             width="stretch",
         )
 
-st.markdown("---")
+# --- Everything that used to sit above the report ----------------------------
 
-# --- Generate report ---
-if st.button("Generate PDF Report", type="primary"):
-    with st.spinner("Generating report..."):
-        # Get geo data
-        geo_results, _ = assign_coordinates_to_results(
-            detection_results,
-            uploaded_files,
-            coord_overrides=st.session_state.get("scan_coords"),
+with st.expander("Details — the score, the segments and the project fields"):
+    if segments:
+        st.html(pci_gauge(int(pci_score), pci_rating))
+        # Segments restart at every recording break, so a run's last one is
+        # whatever remained of it. Saying "N segments of 100 m" would be wrong
+        # for those.
+        st.caption(
+            f"{len(segments)} segments, {segment_len_m:.0f} m or the remainder "
+            "where a clip ends"
+            + (
+                " · distress density over a fixed sample-unit grid"
+                if any(s.get("method") == "density" for s in segments)
+                else ""
+            )
         )
 
-        project_info = {
-            "project_name": project_name,
-            "inspector_name": inspector_name or "Not specified",
-            "notes": notes,
-            "inspector_has_overrides": inspector_has_overrides,
-            # The page says this out loud (see the caption above); without it
-            # here, inventory rows just vanish from the PDF with no explanation
-            # for anyone comparing it against the Detection page.
-            "manholes_excluded": manholes_excluded,
-        }
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total defects", counts.total)
+    c2.metric("High severity", summary["by_severity"]["high"])
+    c3.metric("Medium severity", summary["by_severity"]["medium"])
+    c4.metric("Low severity", summary["by_severity"]["low"])
 
-        # Generate HTML and convert to PDF
-        html = generate_report_html(
-            detection_results,
-            geo_results,
-            project_info,
-            detections_override=scan_defects or None,
-            pci_override=(pci_score, pci_rating, pci_color) if segments else None,
-            segments=segments,
-            street_segments=[asdict(s) for s in street_segments],
-            route_len_m=route_len_m,
+    priority_tiles(counts.by_priority)
+
+    # Critical means confirmed. Say so, and say how many potholes are only
+    # suspected, so the tiles cannot be read as certainty the detector lacks.
+    if counts.suspected_potholes:
+        st.caption(
+            f"{counts.critical} confirmed critical · "
+            f"{counts.suspected_potholes} suspected pothole(s) awaiting field "
+            "verification — a pothole is promoted to critical only once a "
+            "trained classifier "
+            + (
+                "confirms it."
+                if _pothole_judge_status() == "ready"
+                else "confirms it, and no such classifier is installed in this "
+                "build, so every pothole here is a suspicion."
+            )
         )
-        pdf_bytes = html_to_pdf(html)
 
-    st.success("Report generated!")
+    if summary["total_detections"] > 0:
+        st.markdown(f"**Average confidence:** {summary['avg_confidence']:.1%}")
+    st.markdown(f"**Images analysed:** {len(detection_results)}")
 
-    # Store in session state for preview
-    st.session_state["report_html"] = html
-    st.session_state["report_pdf"] = pdf_bytes
+    if manholes_excluded:
+        st.caption(
+            f"{manholes_excluded} detection(s) flagged as possible manhole or "
+            "utility covers — excluded from PCI and from this report."
+        )
 
-# --- Download and preview ---
-if "report_pdf" in st.session_state:
-    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
-    filename = f"pavescan_report_{timestamp}.pdf"
+    if unplaceable:
+        st.warning(
+            f"{unplaceable} of {len(scan_defects)} defects could not be placed "
+            "on the route: their frames never got a GPS fix. "
+            + (
+                "The PCI above covers only the located route."
+                if segments
+                else "No frame in this scan had a fix, so no segment could be "
+                "scored and the score above is network-wide, not per-segment."
+            )
+        )
 
-    st.download_button(
-        label="Download PDF Report",
-        data=st.session_state["report_pdf"],
-        file_name=filename,
-        mime="application/pdf",
-        type="primary",
+    if segments:
+        st.markdown("**Worst segments**")
+        st.table(
+            [
+                {
+                    "Location": (
+                        f"{name} ({s['start_m']:.0f}–{s['end_m']:.0f} m)"
+                        if (
+                            name := label_for_span(
+                                street_segments, s["start_m"], s["end_m"]
+                            )
+                        )
+                        else f"{s['start_m']:.0f}–{s['end_m']:.0f} m"
+                    ),
+                    "PCI": s["pci"],
+                    "Rating": s["rating"],
+                    "Defects": s["n_defects"],
+                }
+                for s in sorted(segments, key=lambda s: s["pci"])[:5]
+            ]
+        )
+
+    if street_segments:
+        st.markdown("**Street condition**")
+        st.table(
+            [
+                {
+                    "Street": s.name,
+                    "Chainage": f"{s.start_m:.0f}–{s.end_m:.0f} m",
+                    "Length": f"{s.length_m:.0f} m",
+                    "PCI": s.pci,
+                    "Rating": s.rating,
+                    "Defects": s.n_defects,
+                }
+                for s in sorted(street_segments, key=lambda s: s.pci)
+            ]
+        )
+        st.caption(
+            "Rows are cut where the driven route changes street, and again at "
+            "every recording break, so a row is one street in one place; a "
+            "street driven in two clips gets one row per clip. They are scored "
+            "on the same sample-unit grid as the segments above, so the network "
+            "PCI is the same either way the route is cut. A stretch that matched "
+            "no street is carried by the row next to it: the row before, or the "
+            "row after where the stretch opens a clip. A clip where no street "
+            "matched at all contributes no row."
+        )
+
+    st.markdown("**Project fields** — these appear on the report header.")
+    st.text_input("Project name", key="report_project_name")
+    st.text_input(
+        "Inspector name", key="report_inspector_name", placeholder="Your name"
     )
-
-    st.markdown("---")
-    st.subheader("Report Preview")
-    st.components.v1.html(
-        st.session_state["report_html"],
-        height=800,
-        scrolling=True,
-    )
+    st.text_area("Inspector notes", key="report_notes", height=100)
+    if st.session_state.get("scan_defects") and st.session_state.get("scan_coords"):
+        st.number_input(
+            "Reporting segment length (m)",
+            min_value=25,
+            max_value=1000,
+            step=25,
+            key="report_segment_len_m",
+            help="How finely the route is cut up in the segment table above. "
+            "This is a display control: the headline PCI is scored on a fixed "
+            "sample-unit grid and does not change when you move this. It used "
+            "to move the score by more than 50 points, which was a bug.",
+        )

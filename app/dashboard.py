@@ -33,13 +33,15 @@ st.set_page_config(
 
 import cv2
 
+from app.components.compare import compare_slider
+from app.components.gauge import pci_gauge
 from app.demo_gate import ensure_scan_loaded
 from app.nav import sidebar_nav
 from app.stages import annotated_dir_for, frames_dir_for
 from app.ui import apply_theme
-from app.viewer import zoomable_row
 from src.detection.model import SAFETY_PRIORITIES
 from src.reporting.counts import PRIORITY_KEYS, defect_counts
+from src.reporting.segments import network_pci, segment_pci
 
 sidebar_nav()
 apply_theme()
@@ -59,6 +61,27 @@ if not ensure_scan_loaded():
 scan_defects = st.session_state.get("scan_defects") or []
 active_scan = st.session_state.get("active_scan")
 counts = defect_counts(scan_defects)
+
+
+@st.cache_data(show_spinner=False)
+def _network_score(defect_count: int) -> tuple[int, str]:
+    """The drive's PCI, recomputed rather than written down.
+
+    Scored over `counts.counted`, i.e. with the flagged utility covers already
+    out -- that is what makes it 85 Good. Passing the raw 385 defects instead
+    scores the same drive 84 Satisfactory, which is how easy it is to publish a
+    wrong headline here. The argument is only a cache key; the data comes from
+    session state.
+    """
+    del defect_count
+    segments = segment_pci(counts.counted, st.session_state.get("scan_coords") or {})
+    if not segments:
+        return 0, "not scored"
+    score, rating, _colour = network_pci(segments)
+    return int(score), str(rating)
+
+
+_DEMO_PCI, _DEMO_RATING = _network_score(len(scan_defects))
 
 # --- The headline ------------------------------------------------------------
 #
@@ -82,7 +105,7 @@ st.markdown(f"### {len(scan_defects)} defects found in 3.6 km of Toronto road")
 st.caption("Filmed from a car windshield. No survey crew, no lane closure.")
 
 
-def _hero_pair() -> list[tuple] | None:
+def _hero_pair() -> tuple | None:
     """The worst frame of the drive, raw and with the findings drawn on it.
 
     Returns None when the raw frames are not on disk -- they ship with the
@@ -122,23 +145,26 @@ def _hero_pair() -> list[tuple] | None:
     label = SAFETY_PRIORITIES.get(worst.get("safety_priority", "routine"), {}).get(
         "label", "ROUTINE"
     )
-    return [
-        (raw, "The frame", "One frame off the dashcam, untouched."),
-        (
-            found,
-            "What the model found",
-            f"{worst.get('class_name', 'Defect')} — {label.lower()}.",
-        ),
-    ]
+    caption = (
+        f"Drag the handle. {worst.get('class_name', 'Defect')} — "
+        f"{label.lower()}, the highest-priority find on the drive."
+    )
+    return raw, found, caption
 
 
 hero = _hero_pair()
 if hero:
-    # Two panes rather than a wipe handle, for now: app/viewer.py is the pan and
-    # zoom engine this app already ships, and it gives click-to-fullscreen and a
-    # synced side-by-side compare for free. The single-handle reveal arrives
-    # with app/components/compare.py.
-    zoomable_row(hero, height=_HERO_PANEL_HEIGHT)
+    raw_frame, found_frame, hero_caption = hero
+    # The labels never say "before / after". Everywhere else on the internet
+    # that pair means before and after *repair*, which would claim this
+    # software fixes roads rather than finding what needs fixing.
+    compare_slider(
+        raw_frame,
+        found_frame,
+        height=_HERO_PANEL_HEIGHT,
+        labels=("The frame", "What the model found"),
+    )
+    st.caption(hero_caption)
 else:
     st.info(
         "The bundled drive's frames are not on disk. Run "
@@ -151,10 +177,17 @@ if st.button("Open the drive", type="primary", width="stretch"):
 # --- Everything the old Overview opened with ---------------------------------
 
 with st.expander("Details — the score, the route and how it works"):
+    # The gauge lives here rather than in the hero, which is the round-8
+    # council's single most-repeated finding: as a headline it reads "the road
+    # is fine, this tool found nothing". One click down, next to the sentence
+    # that explains what PCI is, it does the job a gauge is actually good at --
+    # showing a value against a scale without making the reader do arithmetic.
+    st.html(pci_gauge(_DEMO_PCI, _DEMO_RATING))
     st.markdown(
-        "**Network PCI 85 — Good.** Scored as distress density over a fixed "
-        "sample-unit grid, ASTM D6433-informed. The score does not move with "
-        "the segment length: 85 at 25, 50, 100, 150, 200, 300 and 500 m."
+        f"**Network PCI {_DEMO_PCI} — {_DEMO_RATING}.** Scored as distress "
+        "density over a fixed sample-unit grid, ASTM D6433-informed. The score "
+        "does not move with the segment length: the same 85 at 25, 50, 100, "
+        "150, 200, 300 and 500 m."
     )
     st.markdown(
         "- **3,571 m scored** across 7 dashcam clips joining into 6 stretches\n"

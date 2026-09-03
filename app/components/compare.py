@@ -29,8 +29,14 @@ def compare_slider(
     user-select: none; touch-action: none; cursor: ew-resize;
   }}
   .compare:focus-visible {{ outline: 2px solid {ACCENT}; outline-offset: -2px; }}
+  /* `contain`, not `cover`. The frames are 16:9 and the hero box is nearer
+     2.6:1, so `cover` cropped about a third of the height away -- and the
+     detections this component exists to reveal are often near the top and
+     bottom edges of the road, which is exactly what got cut. Both images are
+     the same size (tests/test_demo_frames.py pins that), so they letterbox
+     identically and the wipe still lines up. */
   .compare img {{
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
     pointer-events: none; -webkit-user-drag: none;
   }}
   .after {{ position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }}
