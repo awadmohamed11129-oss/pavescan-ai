@@ -11,7 +11,8 @@ flowchart LR
     E --> F[Cross-frame deduplication]
     F --> G[Route segmentation]
     G --> H[Severity and PCI scoring]
-    H --> I[Map and report]
+    H --> I[OSM street matching]
+    I --> J[Map, PDF, and GIS export]
 ```
 
 ## Video path
@@ -56,6 +57,16 @@ The ordered GPS fixes are converted to route chainage. Jumps over 50 m are treat
 
 `generator.py` computes severity summaries, PCI, maintenance tables, charts, and a printable report. It constructs the HTML directly and converts it with `xhtml2pdf.pisa`. The current reporting path does not use WeasyPrint or a Jinja template layer. (Source: `src/reporting/generator.py:13-17,458-506,916-919`.)
 
+### Street matching and municipal outputs
+
+`src/mapping/streets.py` splits the located route into contiguous recording runs, loads a drivable OpenStreetMap graph for each run, and uses OSMnx nearest-edge matching in a projected coordinate system. Matches farther than 25 m are left unnamed. Short cross-street runs are absorbed only within the same recording run. OSMnx is imported lazily, and any graph, cache, Overpass, or matching failure returns no street data instead of taking down the page. (Source: `src/mapping/streets.py:1-29,65-92,193-246,272-317,325-413`.)
+
+The default cache directory is anchored to `data/osm_cache/`. Six GraphML graphs for the bundled demo are committed there, so its normal street lookup does not require a network fetch. A different route may fetch one graph per recording run from Overpass and save it under the same cache directory. The shared Streamlit cache in `src/mapping/street_cache.py` gives Map and Report the same result and retains chainage labels when no match is available. (Source: `src/mapping/streets.py:65-70,231-246`; `src/mapping/street_cache.py:1-28,44-100`.)
+
+Street-bounded rows are scored against the same fixed sample-unit grid as the fixed-length Report rows; changing the cut does not recompute or move the network PCI. The Report page displays one row per street per recording run and includes street labels in the PDF. (Source: `src/mapping/streets.py:458-588`; `app/pages/4_Report.py:227-290,397-405`; `src/reporting/generator.py:414-455,573-636`.)
+
+The Report page prepares GIS output only for an opened scan with segments, defects, and coordinates. Its visible downloads are GeoJSON points and a CSV table for located, scored defects, plus a GeoPackage containing defects, segment lines, and a metadata row. When street matches exist, the defect attributes and segment layer carry street names; otherwise the segment layer uses fixed-length reporting segments. (Source: `app/pages/4_Report.py:292-371`; `src/reporting/gis_export.py`.)
+
 ## Photo path
 
 The photo workflow is Upload to Detection to Map to Report. Upload stores image-like objects in Streamlit session state. Detection decodes them, runs either one model or an ensemble, and stores canonical `detection_results`. Map and Report read those results. (Source: `app/pages/1_Upload.py:20-39,64,98-103`; `app/pages/2_Detection.py:315-324,356-376,432-437`; `app/pages/3_Map.py:1-24`; `app/pages/4_Report.py:73-124`.)
@@ -65,6 +76,16 @@ This path has no persistent scan manifest or cross-frame deduplication. GPS may 
 ## Video app surface
 
 The Scans page accepts clips and starts a detached worker. Progress is read from disk. Failed work can resume from the last processed frame. Opening a finished scan rehydrates `detection_results`, `scan_coords`, and `scan_defects`, which lets the existing Map and Report pages consume the scan. (Source: `app/pages/5_Scans.py:55-80,122-168,180-207`; `src/video/jobs.py:1-15,71-132`.)
+
+## Evidence app surface
+
+`app/pages/6_Evidence.py` is a read-only presentation layer over committed artifacts. The page loads blind-rating, PCI-sensitivity, and curated model-card material through `app/evidence.py`; it does not import the analysis modules or recompute their statistics. The blind-rating protocol and constants are implemented in `src/validation/blind_rating.py`, while the recorded Phase 1 output is committed at `data/validation/blind_rating/result_phase1.json`. (Source: `app/pages/6_Evidence.py:1-10`; `app/evidence.py`; `src/validation/blind_rating.py`; `data/validation/blind_rating/result_phase1.json`.)
+
+On 31 blind-rated 100 m segments from one drive, Spearman +0.41 with a single model-vision rater (95% CI −0.04 to +0.71); did not meet the pre-registered bar. Rank agreement, not PCI accuracy.
+
+## Deployment surface
+
+The current public URL is hosted on Streamlit Community Cloud, but it does not automatically serve the current checkout. Separately, `deploy/vps/` contains an Ubuntu 24.04 installation path that uses uv, CPU-only PyTorch, Caddy, and the included `pavescan.service` systemd unit. The service runs `app/dashboard.py` on loopback, restarts after failure, and is enabled for boot. `dryrun.sh` checks paths, pins, service/install agreement, and optional downloads before a server exists; `smoke.sh` is the post-install gate. The kit has passed repository dry-run checks, not a real-server smoke and reboot test. (Source: `deploy/vps/README.md`; `deploy/vps/pavescan.service`; `deploy/vps/dryrun.sh`; `deploy/vps/smoke.sh`.)
 
 ## Ensemble routing
 

@@ -46,7 +46,7 @@ Video scans are scored in fixed-length route bins. The default is 100 m. The Rep
 
 Chainage follows the ordered frame coordinates. A consecutive-frame jump greater than 50 m is treated as a break between clips and adds no road length. This is called a gap stitch in the project records. (Source: `src/reporting/segments.py:18-44`.)
 
-The stitch matters. Before it existed, naive Haversine accumulation read 25.2 km on a drive whose integrated length was 3.5 km. The corrected path produced 36 nominal 100 m segments, approximately 3.6 km. (Source: `August 2026 dashcam evidence record`, dated 2026-08-19.)
+The stitch matters. Before it existed, naive Haversine accumulation read 25.2 km on a drive whose speed-integrated dashcam odometer was 3,489 m. The corrected path scores 3,571 m as 38 reporting segments at the 100 m default and 55 fixed sample units, with no sample unit crossing a clip seam. (Source: `goals/active/2026-08-28-lane-b-LEDGER.md`, B-Phase 5 before/after table; commit `8fc0858`, dated 2026-09-01; merged on master at `a1a3dc1`.)
 
 Defects are assigned from their representative frame's chainage. If that frame cannot be found, the nearest located frame is used. A defect with no usable coordinate is left unplaced rather than assigned to an invented location. Network PCI is the length-weighted mean of the segment scores. (Source: `src/reporting/segments.py:54-124`.)
 

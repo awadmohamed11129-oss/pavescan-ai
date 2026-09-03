@@ -93,7 +93,7 @@ def resolve_images() -> list[Path]:
     return images
 
 
-def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, YOLO]:
+def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, object]:
     """SHA + sanity-load each weight. Returns loaded models keyed by filename."""
     out("=" * 78)
     out("WEIGHT INTEGRITY CHECK")
@@ -107,7 +107,9 @@ def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, YOLO]:
             continue
         stat = path.stat()
         out(f"  size      : {stat.st_size:,} bytes")
-        out(f"  mtime     : {datetime.fromtimestamp(stat.st_mtime).isoformat(timespec='seconds')}")
+        out(
+            f"  mtime     : {datetime.fromtimestamp(stat.st_mtime).isoformat(timespec='seconds')}"
+        )
         out(f"  sha256    : {sha256_file(path)}")
         t0 = time.perf_counter()
         try:
@@ -119,7 +121,11 @@ def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, YOLO]:
                 num_params = f"<err: {e}>"
             out(f"  task      : {m.task}")
             out(f"  classes   : {list(m.names.values())}")
-            out(f"  n_params  : {num_params:,}" if isinstance(num_params, int) else f"  n_params  : {num_params}")
+            out(
+                f"  n_params  : {num_params:,}"
+                if isinstance(num_params, int)
+                else f"  n_params  : {num_params}"
+            )
             out(f"  load time : {ms:.0f} ms")
             loaded[name] = m
         except Exception as e:
@@ -130,7 +136,9 @@ def integrity_check(out: Tee, weight_names: list[str]) -> dict[str, YOLO]:
 def matrix_header(out: Tee, title: str) -> None:
     out("")
     out(f"--- {title} ---")
-    header = f"{'imgsz':>6} | " + " | ".join(f"conf={c:.2f}".rjust(14) for c in CONF_SWEEP)
+    header = f"{'imgsz':>6} | " + " | ".join(
+        f"conf={c:.2f}".rjust(14) for c in CONF_SWEEP
+    )
     out(header)
     out("-" * len(header))
 
@@ -179,7 +187,9 @@ def sweep_ensemble(out: Tee, label: str, models: dict, image, fusion: str) -> No
 def sweep_sahi(out: Tee, image) -> None:
     out("")
     out("--- V1 seg SAHI sweep (conf=0.10) ---")
-    header = f"{'slice':>6} | " + " | ".join(f"overlap={o:.1f}".rjust(16) for o in SAHI_OVERLAP_SWEEP)
+    header = f"{'slice':>6} | " + " | ".join(
+        f"overlap={o:.1f}".rjust(16) for o in SAHI_OVERLAP_SWEEP
+    )
     out(header)
     out("-" * len(header))
     for slice_size in SAHI_SLICE_SWEEP:
@@ -262,7 +272,9 @@ def main() -> None:
             if v1_det is not None:
                 sweep_single(out, "V1 det alone (pavescan_rdd2022.pt)", v1_det, image)
             if v2_seg is not None:
-                sweep_single(out, "V2 seg alone (pavescan_crack_seg_v2.pt)", v2_seg, image)
+                sweep_single(
+                    out, "V2 seg alone (pavescan_crack_seg_v2.pt)", v2_seg, image
+                )
 
             if v1_seg is not None and v1_det is not None:
                 ens_v1 = {"crack_seg": v1_seg, "rdd2022": v1_det}
@@ -271,7 +283,13 @@ def main() -> None:
 
             if v2_seg is not None and v1_det is not None:
                 ens_v2 = {"crack_seg_v2": v2_seg, "rdd2022": v1_det}
-                sweep_ensemble(out, "V2 ensemble (rdd2022 fallback to V1 det)", ens_v2, image, fusion="iou_dedup")
+                sweep_ensemble(
+                    out,
+                    "V2 ensemble (rdd2022 fallback to V1 det)",
+                    ens_v2,
+                    image,
+                    fusion="iou_dedup",
+                )
 
             sweep_sahi(out, image)
 

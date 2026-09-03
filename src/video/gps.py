@@ -83,6 +83,7 @@ def _dump_data_stream(ts_path: Path) -> bytes:
                     str(out),
                 ],
                 capture_output=True,
+                check=False,
             )
             blob = out.read_bytes() if out.exists() else b""
         if b"LIGOGPSINFO" in blob:
@@ -119,9 +120,8 @@ def _infer_cipher(records: list[bytes]) -> dict[bytes, str]:
             continue
         millennium, colon = m.group(1), m.group(2)
         ch = m.group(4)
-        if prev is not None and prev != ch:
-            if ch not in nxt.setdefault(prev, []):
-                nxt[prev].append(ch)
+        if prev is not None and prev != ch and ch not in nxt.setdefault(prev, []):
+            nxt[prev].append(ch)
         prev = ch
     if len(nxt) < 10:
         raise ValueError(
