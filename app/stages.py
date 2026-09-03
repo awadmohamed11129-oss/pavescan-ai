@@ -11,6 +11,7 @@ per frame per process.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import cv2
@@ -22,6 +23,7 @@ from src.detection.clustering import cluster_detections
 from src.detection.hood_calibration import estimate_hood_mask
 from src.detection.model import _draw_clusters, _draw_detections
 from src.detection.road_gating import compute_road_mask
+from src.detection.taxonomy import scale_detections
 
 # What each stage is called on screen, and the one line that says what it did.
 # The labels avoid "before / after": everywhere else on the internet that pair
@@ -108,13 +110,19 @@ def render_stages(
     hashable. The caller round-trips them; this keeps the cache key honest
     instead of silently returning a stale frame's boxes.
     """
-    import json
-
     image = cv2.imread(frame_path)
     if image is None:
         raise FileNotFoundError(frame_path)
 
-    dets = [json.loads(d) for d in detections]
+    # The bundled drive ships its frames re-encoded small enough to commit,
+    # while results.json keeps the boxes in the resolution the detector ran at.
+    # Unscaled, every demo box was drawn below the bottom edge and the two
+    # detection stages came back pixel-identical to the raw frame.
+    dets = scale_detections(
+        [json.loads(d) for d in detections],
+        detection_frame_size(str(Path(frame_path).parent.parent)),
+        image.shape[1::-1],
+    )
 
     try:
         mask = compute_road_mask(image)
@@ -134,6 +142,21 @@ def render_stages(
         _draw_detections(image.copy(), dets),
         _draw_clusters(image.copy(), dets, cluster_detections(dets)),
     ]
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def detection_frame_size(active_scan: str) -> tuple[int, int] | None:
+    """The pixel space this scan's boxes were measured in, or None.
+
+    None means the scan's frames ARE at detection resolution, which is what the
+    pipeline writes for every real scan; only the committed demo bundle carries
+    downscaled frames and therefore has to record the difference.
+    """
+    results = Path(active_scan) / "results.json"
+    if not results.exists():
+        return None
+    size = json.loads(results.read_text(encoding="utf-8")).get("detection_frame_size")
+    return (int(size[0]), int(size[1])) if size else None
 
 
 def frames_dir_for(active_scan: str) -> Path:

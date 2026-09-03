@@ -239,6 +239,17 @@ def _annotated_full_res(name: str, results: dict):
     return _draw_detections(image, dets), True
 
 
+def _source_frame_size(results: dict) -> tuple[int, int]:
+    """(width, height) of the frames the detector actually ran on."""
+    for frame in results["frames"]:
+        src = SOURCE_SCAN / "frames" / frame["file"]
+        if src.exists():
+            image = cv2.imread(str(src))
+            if image is not None:
+                return image.shape[1], image.shape[0]
+    raise SystemExit("ERROR: no readable source frame to size the detection space")
+
+
 def build_demo_scan() -> None:
     DEMO_SCAN_DIR.mkdir(parents=True, exist_ok=True)
     annotated_out = DEMO_SCAN_DIR / "annotated"
@@ -253,6 +264,15 @@ def build_demo_scan() -> None:
     # The scan froze its safety-priority verdicts at scan time, so the demo has
     # to re-derive them or it ships the old rule forever. Potholes only.
     changed = rederive_pothole_priorities(results)
+
+    # The demo's frames are re-encoded to ANNOTATED_WIDTH below; its bounding
+    # boxes are not, and cannot be -- area_pixels and width_pixels feed severity
+    # and the PCI, so rescaling the geometry here would move the canonical
+    # figures. Record the space the boxes WERE measured in instead, and let
+    # every reader scale onto whatever frame it is drawing. Without this key a
+    # 2560-wide box was drawn on a 1200-wide frame and landed off the canvas.
+    results["detection_frame_size"] = list(_source_frame_size(results))
+
     payload = _dump_scan_json(results)
     state = _write_bytes_if_changed(DEMO_SCAN_DIR / "results.json", payload)
     print(

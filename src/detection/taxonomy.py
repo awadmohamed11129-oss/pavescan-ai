@@ -180,3 +180,49 @@ def summarize_detections(detections: list[dict]) -> dict:
         "suspected_potholes": sum(1 for d in detections if is_suspected_pothole(d)),
         "confirmed_potholes": sum(1 for d in detections if is_confirmed_pothole(d)),
     }
+
+
+def scale_detections(
+    detections: list[dict],
+    from_size: tuple[int, int] | None,
+    to_size: tuple[int, int],
+) -> list[dict]:
+    """Detection records with their boxes moved into ``to_size``'s pixel space.
+
+    A bounding box is only meaningful next to the frame it was measured on.
+    The bundled demo ships its twenty frames re-encoded to 1200 px wide so the
+    repository can carry them, while results.json keeps the boxes in the
+    2560 x 1440 space the detector ran in. Drawing one on the other put every
+    box off the bottom of the canvas -- measured, all twenty frames, zero
+    pixels changed -- so "How it finds them" showed a road with nothing found
+    on it.
+
+    ``from_size`` is (width, height) of the space the boxes were measured in,
+    or None when it is unrecorded. Unrecorded means the frames ARE at detection
+    resolution, which is true of every real scan the pipeline writes, so the
+    boxes pass through untouched rather than being scaled by a guess.
+
+    Records are copied, never mutated: the app draws from session state and a
+    scaled-in-place box would corrupt the record for every later reader.
+    """
+    if not from_size:
+        return detections
+    scale_x = to_size[0] / from_size[0]
+    scale_y = to_size[1] / from_size[1]
+    if scale_x == 1.0 and scale_y == 1.0:
+        return detections
+
+    scaled = []
+    for det in detections:
+        box = det.get("bbox")
+        if not box:
+            scaled.append(det)
+            continue
+        x1, y1, x2, y2 = box
+        scaled.append(
+            {
+                **det,
+                "bbox": [x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y],
+            }
+        )
+    return scaled
