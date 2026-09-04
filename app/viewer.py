@@ -11,6 +11,7 @@ double-click = reset.
 """
 
 import base64
+from html import escape as html_escape
 
 import cv2
 import streamlit.components.v1 as components
@@ -267,10 +268,19 @@ def zoomable_row(items, height: int = 360) -> None:
     """
     panes = []
     for img, label, caption in items:
+        # The label and caption are already the honest description of the panel
+        # ("The road surface" / "Pavement only - sky, verge and the car's own
+        # bonnet out"), so the alt text is built from them rather than invented.
+        # Without it these four panels are the only unlabelled images in the app,
+        # and they are the ones carrying the argument.
+        alt = html_escape(
+            " - ".join(p for p in (label, caption) if p) or "Detector stage"
+        )
         panes.append(
             '<div class="pane">'
             + (f'<div class="plabel">{label}</div>' if label else "")
-            + f'<div class="canvas"><img draggable="false" src="data:image/jpeg;base64,{encode_jpeg_b64(img)}"></div>'
+            + f'<div class="canvas"><img draggable="false" alt="{alt}"'
+            + f' src="data:image/jpeg;base64,{encode_jpeg_b64(img)}"></div>'
             + (f'<div class="pcap">{caption}</div>' if caption else "")
             + "</div>"
         )

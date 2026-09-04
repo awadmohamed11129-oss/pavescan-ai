@@ -53,7 +53,7 @@ buttonRadius = "2px"
 # feed st.badge and coloured markdown so the ramp is one system everywhere.
 yellowColor = "#F2C200"
 orangeColor = "#E07B1E"
-redColor = "#CE3B2B"
+redColor = "#DC675A"
 grayColor = "#9A958A"
 
 # st.info and st.success are used on these pages, and an unset blue/green means
