@@ -1,0 +1,135 @@
+{
+  "label": "lite: arena off + shipped demo masks",
+  "measured_at": "2026-09-03T04:04:53",
+  "ref": "eadd0cf",
+  "python": "3.14.5",
+  "platform": "Windows 11 AMD64",
+  "sample_interval_s": 0.5,
+  "photo": "C:\\Garage\\civil-drone\\.worktrees\\deploy-lite2\\data\\demo\\samples\\02_dashcam_pothole_manhole.jpg",
+  "results": {
+    "boot": {
+      "peak_mb": 108.8,
+      "steady_mb": 106.0,
+      "marks": [
+        [
+          "start",
+          69.8,
+          69.8
+        ],
+        [
+          "dashboard",
+          106.0,
+          108.8
+        ]
+      ],
+      "ml_loaded": [],
+      "modules": 937,
+      "failed": false,
+      "seconds": 1.03,
+      "sampled_peak_mb": 71.8,
+      "samples": 2,
+      "note": "2026-09-03 04:04:30.871 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 04:04:31.168 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.",
+      "what": "the app shell \u2014 dashboard.py rendered once, nothing clicked",
+      "repeats": 1,
+      "peak_mb_all": [
+        108.8
+      ]
+    },
+    "demo_walk": {
+      "peak_mb": 410.1,
+      "steady_mb": 409.1,
+      "marks": [
+        [
+          "start",
+          69.9,
+          69.9
+        ],
+        [
+          "dashboard.py",
+          107.3,
+          109.4
+        ],
+        [
+          "1_Route.py",
+          306.9,
+          313.1
+        ],
+        [
+          "2_Defects.py",
+          345.0,
+          381.3
+        ],
+        [
+          "3_Inspect.py",
+          350.0,
+          381.3
+        ],
+        [
+          "4_Report.py",
+          408.8,
+          410.1
+        ],
+        [
+          "6_Evidence.py",
+          409.1,
+          410.1
+        ]
+      ],
+      "ml_loaded": [],
+      "modules": 3451,
+      "failed": false,
+      "seconds": 8.82,
+      "sampled_peak_mb": 414.6,
+      "samples": 17,
+      "note": "6-06-01.\n2026-09-03 04:04:36.436 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 04:04:38.829 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.\n2026-09-03 04:04:38.837 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.",
+      "what": "a visitor browsing all six demo surfaces in one session, no upload",
+      "repeats": 1,
+      "peak_mb_all": [
+        410.1
+      ]
+    },
+    "inference": {
+      "peak_mb": 1823.1,
+      "steady_mb": 1404.4,
+      "marks": [
+        [
+          "start",
+          69.9,
+          69.9
+        ],
+        [
+          "demo_browsed",
+          410.6,
+          412.6
+        ],
+        [
+          "models_loaded",
+          858.4,
+          858.4
+        ],
+        [
+          "inference_done",
+          1404.3,
+          1823.1
+        ]
+      ],
+      "ml_loaded": [
+        "onnxruntime",
+        "torch",
+        "ultralytics"
+      ],
+      "modules": 5267,
+      "failed": false,
+      "seconds": 12.91,
+      "sampled_peak_mb": 1428.3,
+      "samples": 25,
+      "note": "45.430 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-09-03 04:04:46.926 Please replace `st.components.v1.html` with `st.iframe`.\n\n`st.components.v1.html` will be removed after 2026-06-01.\n2026-09-03 04:04:46.933 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\nDETECTIONS 2 on 2560x1440",
+      "what": "the real Try-it-yourself path: browse the demo, then one photo at the app's own default preset",
+      "repeats": 1,
+      "peak_mb_all": [
+        1823.1
+      ]
+    }
+  },
+  "torch": "2.11.0+cpu"
+}

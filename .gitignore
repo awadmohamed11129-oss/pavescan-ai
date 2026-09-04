@@ -85,3 +85,6 @@ models_archive/
 # after every `uv run pytest`, so it is ignored rather than left to be swept
 # into someone else the way it nearly was into this merge.
 uv.lock
+
+# bench_memory.py writes each scenario stdout/stderr here; the JSON is the artifact.
+deploy/bench/_logs/
