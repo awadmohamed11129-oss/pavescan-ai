@@ -88,3 +88,7 @@ uv.lock
 
 # bench_memory.py writes each scenario stdout/stderr here; the JSON is the artifact.
 deploy/bench/_logs/
+
+# Label crops are frames the repository does not publish: the row is the label,
+# the crop is a regenerable view. Re-cut with scripts/labeler/cut_crops.py.
+data/labels/crops/
