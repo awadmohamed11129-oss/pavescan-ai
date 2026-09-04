@@ -574,8 +574,18 @@ def _build_evidence_appendix_html(rows: list[dict]) -> str:
     body = []
     for i, row in enumerate(rows):
         if row.get("crop"):
+            # The alt says what the crop is and where it came from, then points
+            # at the three cells beside it, which carry the same finding in
+            # words. A screen reader that skips the picture loses nothing.
+            alt = (
+                f"Crop from {row.get('frame') or 'the annotated frame'} showing "
+                f"the pavement around a detected "
+                f"{str(row.get('class_name', 'defect')).replace('_', ' ').lower()}"
+                "; the defect, its location and the recommended action are in "
+                "the cells to the right of this image."
+            )
             picture = (
-                f'<img src="{row["crop"]}" width="150" '
+                f'<img src="{row["crop"]}" width="150" alt="{esc(alt)}" '
                 'style="border: 1px solid #999999;"/>'
             )
         else:
