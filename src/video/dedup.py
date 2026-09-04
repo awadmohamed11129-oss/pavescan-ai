@@ -71,10 +71,35 @@ def dedup_detections(
             (sightings[i][4].get("severity", "low") for i in indices),
             key=lambda s: SEVERITY_RANK.get(s, 0),
         )
-        worst_pri = max(
-            (sightings[i][4].get("safety_priority", "routine") for i in indices),
-            key=lambda p: PRIORITY_RANK.get(p, 0),
+        # The worst priority any sighting gave this defect -- and the sighting
+        # that gave it. Taking the priority here while keeping `best_det`'s
+        # `recommended_action` produced merged defects whose two columns
+        # contradicted each other: the demo scan's one CRITICAL defect was
+        # printed next to "Include in next maintenance cycle; monitor for
+        # progression", because the frame that won the confidence argmax had
+        # called it MONITOR. Found by the B-Phase 7 work-order sheet, where
+        # that pair is row one and a supervisor reads it as the day's first
+        # job. The action and the two `original_*` fields now come from the
+        # same sighting as the priority, so nothing downstream -- including the
+        # inspector-override restore path -- can split the pair again.
+        worst_idx = max(
+            indices,
+            key=lambda i: (
+                PRIORITY_RANK.get(sightings[i][4].get("safety_priority", "routine"), 0),
+                _raw_confidence(sightings[i][4]),
+            ),
         )
+        worst_det = sightings[worst_idx][4]
+        worst_pri = worst_det.get("safety_priority", "routine")
+        priority_fields = {
+            key: worst_det[key]
+            for key in (
+                "recommended_action",
+                "original_safety_priority",
+                "original_recommended_action",
+            )
+            if key in worst_det
+        }
         # A utility cover (or a cast shadow) is a property of the object, not
         # of the frame that happened to win the argmax. Aggregate the judge
         # verdict across members exactly like severity and priority above:
@@ -98,6 +123,7 @@ def dedup_detections(
                 "lon": best_lon,
                 "severity": worst_sev,
                 "safety_priority": worst_pri,
+                **priority_fields,
                 "n_sightings": len(indices),
                 "best_frame": best_file,
                 "members": [

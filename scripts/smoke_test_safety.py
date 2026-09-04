@@ -2,7 +2,7 @@
 
 Runs detection on a few sample images and verifies the new fields are populated
 on every detection (safety_priority, severity_score, recommended_action,
-deterioration_risk, width_pixels). Catches Python-side errors before browser test.
+width_pixels). Catches Python-side errors before browser test.
 
 Run: python scripts/smoke_test_safety.py
 """
@@ -107,7 +107,6 @@ def main() -> int:
         "severity",
         "severity_score",
         "recommended_action",
-        "deterioration_risk",
         "width_pixels",
         "aspect_ratio",
         "class_name",

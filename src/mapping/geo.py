@@ -1,19 +1,28 @@
 """GPS extraction and geo-mapping utilities for PaveScan AI.
 
 Handles:
-- Extracting GPS coordinates from drone image EXIF data
-- Generating demo coordinates when images lack GPS info
+- Extracting GPS coordinates from image EXIF data
 - Building marker and heatmap data for the Map page
+
+A photo with no GPS gets no position. Until B-Phase 7 it got an invented one:
+`generate_demo_coordinates` walked a synthetic path across the University of
+Toronto campus so that the map would always have something to draw, and
+`build_marker_data` then added an unseeded Gaussian jitter on top so co-located
+pins would not overlap. Between them, a report could show a defect at a street
+corner in Toronto that the uploader had never been to, to six decimal places,
+with the coordinates moving on every rerun. Nothing labelled the number as
+fictional once it reached the PDF's Latitude/Longitude columns.
+
+So there is no fallback any more. `lat`/`lon` stay None, the map draws no
+marker (`app/map_build.py` already filters unplaceable markers), and the PDF
+prints "no location". A missing position is a fact about the photo and reads
+as one.
 """
 
 import io
-import random
 
 from PIL import Image
 from PIL.ExifTags import GPSTAGS, TAGS
-
-# Demo mode: University of Toronto / downtown Toronto area
-DEMO_CENTER = (43.6605, -79.3955)
 
 SEVERITY_COLORS = {
     "low": "#00C853",
@@ -94,46 +103,6 @@ def extract_gps_from_bytes(file_bytes: bytes) -> tuple[float, float] | None:
         return None
 
 
-def generate_demo_coordinates(
-    num_points: int,
-    center: tuple[float, float] = DEMO_CENTER,
-    spread: float = 0.003,
-    seed: int = 42,
-) -> list[tuple[float, float]]:
-    """Generate realistic road-like coordinates for demo mode.
-
-    Creates a path that simulates a drone flying along a road,
-    with small random offsets to look natural.
-
-    Args:
-        num_points: Number of coordinate pairs to generate.
-        center: (lat, lon) center point for the demo area.
-        spread: How far points spread from center (in degrees, ~0.001 = 111m).
-        seed: Random seed for reproducibility.
-    """
-    rng = random.Random(seed)
-
-    coords = []
-    lat, lon = center
-
-    # Start slightly offset from center
-    current_lat = lat - spread / 2
-    current_lon = lon - spread / 2
-
-    for i in range(num_points):
-        # Move mostly in one direction (simulating road travel)
-        # with small perpendicular jitter
-        progress = i / max(num_points - 1, 1)
-        current_lat = lat - spread / 2 + progress * spread + rng.gauss(0, spread * 0.05)
-        current_lon = (
-            lon - spread / 2 + progress * spread * 0.6 + rng.gauss(0, spread * 0.03)
-        )
-
-        coords.append((current_lat, current_lon))
-
-    return coords
-
-
 def assign_coordinates_to_results(
     detection_results: list[dict],
     uploaded_files: list,
@@ -141,8 +110,8 @@ def assign_coordinates_to_results(
 ) -> tuple[list[dict], bool]:
     """Assign GPS coordinates to detection results.
 
-    Tries to extract GPS from each uploaded image's EXIF data.
-    Falls back to demo coordinates if no images have GPS info.
+    Tries to extract GPS from each uploaded image's EXIF data. An image with
+    none keeps `lat`/`lon` of None -- there is no fallback and no invention.
 
     Args:
         detection_results: List of {"filename": str, "result": {...}} from detection page.
@@ -151,9 +120,12 @@ def assign_coordinates_to_results(
             Used by the video-scan path (scan_coords); photo path passes None.
 
     Returns:
-        Tuple of (geo_results, is_demo_mode):
-        - geo_results: List of {"filename", "result", "lat", "lon"} dicts.
-        - is_demo_mode: True if demo coordinates were used.
+        Tuple of (geo_results, no_location):
+        - geo_results: List of {"filename", "result", "lat", "lon"} dicts,
+          where lat/lon are None for anything with no known position.
+        - no_location: True when not one image had a position. The caller uses
+          it to say so on the page; it used to mean "demo coordinates were
+          substituted", which is the behaviour B-Phase 7 removed.
     """
     geo_results = []
     has_real_gps = False
@@ -189,7 +161,8 @@ def assign_coordinates_to_results(
                 }
             )
         else:
-            # Placeholder — will be replaced with demo coords below if needed
+            # No EXIF fix and no override: this photo has no position, and that
+            # is what gets recorded. The map skips it, the PDF says so.
             geo_results.append(
                 {
                     "filename": filename,
@@ -199,15 +172,7 @@ def assign_coordinates_to_results(
                 }
             )
 
-    # If no real GPS data, assign demo coordinates
-    is_demo = not has_real_gps
-    if is_demo:
-        demo_coords = generate_demo_coordinates(len(geo_results))
-        for i, item in enumerate(geo_results):
-            item["lat"] = demo_coords[i][0]
-            item["lon"] = demo_coords[i][1]
-
-    return geo_results, is_demo
+    return geo_results, not has_real_gps
 
 
 def build_marker_data(geo_results: list[dict]) -> list[dict]:
@@ -241,14 +206,15 @@ def build_marker_data(geo_results: list[dict]) -> list[dict]:
             )
         else:
             for det in detections:
-                # Add small random offset so overlapping markers are visible
-                offset_lat = random.gauss(0, 0.00005)
-                offset_lon = random.gauss(0, 0.00005)
-
+                # No jitter. Every defect found in one photo shares that
+                # photo's position, because that is all that is known about
+                # where they are. The offset this used to add was unseeded, so
+                # a defect moved by a few metres on every rerun, and it made
+                # co-located pins look like separately located ones.
                 markers.append(
                     {
-                        "lat": lat + offset_lat,
-                        "lon": lon + offset_lon,
+                        "lat": lat,
+                        "lon": lon,
                         "class_name": det["class_name"],
                         "confidence": det["confidence"],
                         "severity": det.get("severity", "low"),
@@ -258,7 +224,6 @@ def build_marker_data(geo_results: list[dict]) -> list[dict]:
                         "recommended_action": det.get("recommended_action", ""),
                         "severity_score": det.get("severity_score", 0.0),
                         "width_pixels": det.get("width_pixels", 0.0),
-                        "deterioration_risk": det.get("deterioration_risk", {}),
                     }
                 )
 

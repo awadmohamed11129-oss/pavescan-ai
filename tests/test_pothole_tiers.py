@@ -23,9 +23,15 @@ from src.detection.model import classify_safety_priority
 FIXTURES = Path(__file__).parent / "fixtures"
 
 CONFIRMED_ACTION = "Emergency repair: pothole poses immediate danger to all road users"
+# B-Phase 7 took the "within 48 h" out of this string. The 48 hours were
+# ours, not the regulation's: O. Reg. 239/02 starts its clock when the
+# municipality becomes aware of a defect that has been *measured* past a
+# threshold, and this detector measures pixels. The action ranks the work;
+# the report's MMS table dates it.
 SUSPECTED_ACTION = (
-    "Suspected pothole \u2014 field-verify within 48 h; "
-    "detector confidence is low for this class"
+    "Suspected pothole — field-verify before scheduling; "
+    "detector confidence is low for this class, and the "
+    "O. Reg. 239/02 clock needs a measurement this scan cannot make"
 )
 
 
@@ -94,7 +100,7 @@ def test_a_cover_flagged_pothole_falls_through_to_the_normal_ladder():
     """
     assert _classify("Pothole", "medium", cover=True) == (
         "urgent",
-        "Schedule repair: structural defect will deteriorate rapidly if untreated",
+        "Schedule repair: the pavement structure is affected, not just the surface",
     )
     assert _classify("Pothole", "low", cover=True) == (
         "routine",
@@ -118,11 +124,27 @@ def test_a_cover_flag_beats_a_confirmation():
 # --- blast radius ----------------------------------------------------------
 
 
+# B-Phase 7 reworded one non-pothole action, so the golden table's text no
+# longer matches for the four medium-severity structural rows. The old wording
+# was "Schedule repair: structural defect will deteriorate rapidly if
+# untreated" -- a rate claim, of the same family as the ASTM "deterioration
+# curves" that phase deleted, and one the app has no repeat observation to
+# support. The priority those rows resolve to is unchanged, which is the
+# behaviour the golden table exists to protect; only the sentence moved.
+REWORDED_ACTIONS = {
+    "Schedule repair: structural defect will deteriorate rapidly if untreated": (
+        "Schedule repair: the pavement structure is affected, not just the surface"
+    ),
+}
+
+
 def test_no_non_pothole_class_changed_behaviour():
     """Golden table captured on c6b11e5 across every class/severity/cluster combo.
 
     This is the proof that the change is confined to potholes, rather than a
-    sentence claiming it is.
+    sentence claiming it is. Actions reworded since the table was captured are
+    mapped through `REWORDED_ACTIONS` so that a wording change stays visible in
+    one place instead of being absorbed by a regenerated fixture.
     """
     golden = json.loads(
         (FIXTURES / "priority_golden_c6b11e5.json").read_text(encoding="utf-8")
@@ -132,10 +154,35 @@ def test_no_non_pothole_class_changed_behaviour():
         class_name, severity, cluster = key.split("|")
         if class_name in ("D40", "Pothole"):
             continue
+        want = (want_priority, REWORDED_ACTIONS.get(want_action, want_action))
         got = _classify(class_name, severity, cluster_risk=bool(int(cluster)))
-        if got != (want_priority, want_action):
-            moved.append((key, got, (want_priority, want_action)))
+        if got != want:
+            moved.append((key, got, want))
     assert not moved, f"non-pothole behaviour moved: {moved}"
+
+
+def test_no_non_pothole_priority_moved_at_all():
+    """The stricter half of the guard: priorities are behaviour and did not move.
+
+    `REWORDED_ACTIONS` can excuse a sentence. It must never be able to excuse a
+    defect changing urgency, so that is asserted separately against the raw
+    golden table.
+    """
+    golden = json.loads(
+        (FIXTURES / "priority_golden_c6b11e5.json").read_text(encoding="utf-8")
+    )
+    moved = [
+        key
+        for key, (want_priority, _action) in golden.items()
+        if key.split("|")[0] not in ("D40", "Pothole")
+        and _classify(
+            key.split("|")[0],
+            key.split("|")[1],
+            cluster_risk=bool(int(key.split("|")[2])),
+        )[0]
+        != want_priority
+    ]
+    assert not moved, f"non-pothole priorities moved: {moved}"
 
 
 def test_the_pothole_rows_of_the_golden_table_are_the_only_ones_that_moved():

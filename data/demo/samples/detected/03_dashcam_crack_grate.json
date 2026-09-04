@@ -51,11 +51,6 @@
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
    "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   },
   {
@@ -94,11 +89,6 @@
    "recommended_action": "Section rehabilitation: systemic pavement failure detected",
    "original_safety_priority": "critical",
    "original_recommended_action": "Section rehabilitation: systemic pavement failure detected",
-   "deterioration_risk": {
-    "risk_level": "moderate",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Months \u2014 seasonal cycles will worsen damage"
-   },
    "cluster_id": 0
   },
   {
@@ -136,11 +126,6 @@
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
    "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   },
   {
@@ -177,11 +162,6 @@
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
    "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "deterioration_risk": {
-    "risk_level": "slow",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
-   },
    "cluster_id": 0
   },
   {
@@ -225,11 +205,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 1
   },
   {
@@ -266,11 +241,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   },
   {
@@ -308,11 +278,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   }
  ]

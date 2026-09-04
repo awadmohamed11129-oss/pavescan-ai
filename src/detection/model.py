@@ -102,18 +102,14 @@ DEFECT_RISK_WEIGHTS = {
 }
 DEFAULT_RISK_WEIGHT = 0.30  # Unknown class — conservative baseline
 
-# What happens if this defect type goes untreated (ASTM D6433 deterioration curves)
-RAPID_DETERIORATION_TYPES = {
-    "D40": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
-    "Pothole": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
-    "D20": "Alligator cracking → pothole formation within 6-18 months",
-    "Alligator_Crack": "Alligator cracking → pothole formation within 6-18 months",
-    "D00": "Longitudinal crack widens → water infiltration → sub-base failure in 1-3 years",
-    "Longitudinal_Crack": "Longitudinal crack widens → water infiltration → sub-base failure in 1-3 years",
-    "D10": "Transverse crack widens with thermal cycling → spalling in 2-4 years",
-    "Transverse_Crack": "Transverse crack widens with thermal cycling → spalling in 2-4 years",
-    "crack": "Unclassified crack → monitor for width progression and branching",
-}
+# The RAPID_DETERIORATION_TYPES table that stood here is gone (B-Phase 7,
+# commit history has its text). It forecast a time-to-failure per defect class
+# and credited those rates to ASTM D6433. D6433 is a condition-index method and
+# publishes no such rates, and PaveScan has never observed the same road twice,
+# which is the only evidence that could support one. Nothing replaces it: a
+# forecast with no repeat observation behind it is not a weaker number, it is a
+# different kind of claim. Repeat-visit change detection is explicitly parked
+# (round-4 plan, "Not doing"), so there is nothing to derive a rate from yet.
 
 # ASTM D6433 crack width thresholds (pixels — approximate at typical survey distance)
 # <10mm → low severity, 10-75mm → medium, >75mm → high
@@ -487,7 +483,7 @@ def classify_severity(
 
 
 # ---------------------------------------------------------------------------
-# Defect density, safety priority, deterioration risk, and batch classifier
+# Defect density, safety priority, and batch classifier
 # ---------------------------------------------------------------------------
 
 
@@ -566,8 +562,9 @@ def classify_safety_priority(
         return (
             "urgent",
             (
-                "Suspected pothole — field-verify within 48 h; "
-                "detector confidence is low for this class"
+                "Suspected pothole — field-verify before scheduling; "
+                "detector confidence is low for this class, and the "
+                "O. Reg. 239/02 clock needs a measurement this scan cannot make"
             ),
         )
 
@@ -596,7 +593,7 @@ def classify_safety_priority(
     if severity == "medium" and is_structural:
         return (
             "urgent",
-            "Schedule repair: structural defect will deteriorate rapidly if untreated",
+            "Schedule repair: the pavement structure is affected, not just the surface",
         )
 
     # Rule 6: Medium severity non-structural
@@ -605,54 +602,6 @@ def classify_safety_priority(
 
     # Rule 7: Low severity
     return ("routine", "Log and monitor at next scheduled inspection")
-
-
-def assess_deterioration_risk(
-    class_name: str,
-    severity: str,
-    area_ratio: float,
-) -> dict:
-    """Assess how quickly this defect will worsen if left untreated.
-
-    Based on ASTM D6433 deterioration curves and field engineering data.
-
-    Returns:
-        {risk_level, warning, estimated_escalation}
-    """
-    warning = RAPID_DETERIORATION_TYPES.get(class_name, "Monitor for changes")
-
-    is_structural = class_name in STRUCTURAL_FAILURE_TYPES
-
-    if is_structural and severity == "high":
-        return {
-            "risk_level": "rapid",
-            "warning": warning,
-            "estimated_escalation": "Days to weeks — active safety hazard escalating",
-        }
-    elif is_structural and severity == "medium":
-        return {
-            "risk_level": "accelerating",
-            "warning": warning,
-            "estimated_escalation": "Weeks to months — will reach critical state",
-        }
-    elif severity == "high":
-        return {
-            "risk_level": "moderate",
-            "warning": warning,
-            "estimated_escalation": "Months — seasonal cycles will worsen damage",
-        }
-    elif severity == "medium" and area_ratio > 0.02:
-        return {
-            "risk_level": "slow",
-            "warning": warning,
-            "estimated_escalation": "6-18 months — gradual progression",
-        }
-    else:
-        return {
-            "risk_level": "stable",
-            "warning": warning,
-            "estimated_escalation": "Monitor — may remain stable with proper drainage",
-        }
 
 
 def classify_all_detections(detections: list[dict], image_shape: tuple) -> list[dict]:
@@ -716,13 +665,6 @@ def classify_all_detections(detections: list[dict], image_shape: tuple) -> list[
         # to AI suggestion without re-running classification.
         det["original_safety_priority"] = priority_key
         det["original_recommended_action"] = recommended_action
-
-        # Deterioration risk assessment
-        det["deterioration_risk"] = assess_deterioration_risk(
-            class_name=det["class_name"],
-            severity=severity_level,
-            area_ratio=area_ratio,
-        )
 
     return detections
 

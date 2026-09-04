@@ -45,11 +45,6 @@
    "recommended_action": "Emergency repair: severe structural failure requires immediate attention",
    "original_safety_priority": "critical",
    "original_recommended_action": "Emergency repair: severe structural failure requires immediate attention",
-   "deterioration_risk": {
-    "risk_level": "rapid",
-    "warning": "Alligator cracking \u2192 pothole formation within 6-18 months",
-    "estimated_escalation": "Days to weeks \u2014 active safety hazard escalating"
-   },
    "cluster_id": 1
   },
   {
@@ -83,11 +78,6 @@
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
    "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Unclassified crack \u2192 monitor for width progression and branching",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 1
   },
   {
@@ -125,14 +115,9 @@
    "severity": "medium",
    "severity_score": 0.47010921874999995,
    "safety_priority": "urgent",
-   "recommended_action": "Suspected pothole \u2014 field-verify within 48 h; detector confidence is low for this class",
+   "recommended_action": "Suspected pothole — field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
    "original_safety_priority": "urgent",
-   "original_recommended_action": "Suspected pothole \u2014 field-verify within 48 h; detector confidence is low for this class",
-   "deterioration_risk": {
-    "risk_level": "accelerating",
-    "warning": "Pothole expands 2-5x per freeze-thaw cycle; sub-base erosion accelerates",
-    "estimated_escalation": "Weeks to months \u2014 will reach critical state"
-   },
+   "original_recommended_action": "Suspected pothole — field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
    "cluster_id": 1
   },
   {
@@ -166,11 +151,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Unclassified crack \u2192 monitor for width progression and branching",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   },
   {
@@ -207,11 +187,6 @@
    "recommended_action": "Log and monitor at next scheduled inspection",
    "original_safety_priority": "routine",
    "original_recommended_action": "Log and monitor at next scheduled inspection",
-   "deterioration_risk": {
-    "risk_level": "stable",
-    "warning": "Transverse crack widens with thermal cycling \u2192 spalling in 2-4 years",
-    "estimated_escalation": "Monitor \u2014 may remain stable with proper drainage"
-   },
    "cluster_id": 0
   },
   {
@@ -244,11 +219,6 @@
    "recommended_action": "Include in next maintenance cycle; monitor for progression",
    "original_safety_priority": "monitor",
    "original_recommended_action": "Include in next maintenance cycle; monitor for progression",
-   "deterioration_risk": {
-    "risk_level": "slow",
-    "warning": "Longitudinal crack widens \u2192 water infiltration \u2192 sub-base failure in 1-3 years",
-    "estimated_escalation": "6-18 months \u2014 gradual progression"
-   },
    "cluster_id": 1
   }
  ]

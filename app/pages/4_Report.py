@@ -52,6 +52,7 @@ from src.reporting.gis_export import (
     build_csv,
     build_geojson,
     build_geopackage,
+    build_work_order_csv,
     defect_features,
     segment_features,
 )
@@ -259,6 +260,7 @@ if segments and scan_defects and scan_coords:
                 "stamp": datetime.now().astimezone().strftime("%Y%m%d_%H%M%S"),
                 "geojson": build_geojson(features),
                 "csv": build_csv(features),
+                "work_orders": build_work_order_csv(features),
                 "gpkg": build_geopackage(
                     features,
                     segment_features(segment_rows, scan_coords),
@@ -286,7 +288,7 @@ if segments and scan_defects and scan_coords:
     if "gis_export" in st.session_state:
         blobs = st.session_state["gis_export"]
         stamp = blobs["stamp"]
-        g1, g2, g3 = st.columns(3)
+        g1, g2, g3, g4 = st.columns(4)
         g1.download_button(
             "GeoJSON (points)",
             data=blobs["geojson"],
@@ -306,6 +308,17 @@ if segments and scan_defects and scan_coords:
             data=blobs["gpkg"],
             file_name=f"pavescan_{stamp}.gpkg",
             mime="application/geopackage+sqlite3",
+            width="stretch",
+        )
+        # The one a road supervisor actually dispatches from: a line per street
+        # per urgency, with the O. Reg. 239/02 clock that attaches to it. No
+        # number of its own on the page -- it is a download, like its three
+        # neighbours.
+        g4.download_button(
+            "Work orders (CSV)",
+            data=blobs["work_orders"],
+            file_name=f"pavescan_work_orders_{stamp}.csv",
+            mime="text/csv",
             width="stretch",
         )
 

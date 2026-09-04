@@ -2,7 +2,8 @@
 
 Generates professional, engineering-grade PDF reports from detection results.
 Includes ASTM D6433-informed PCI scoring, safety priority assessment,
-recommended maintenance plan, and defect deterioration analysis.
+recommended maintenance plan, and the legislated repair timelines that
+apply to what was found (src/reporting/mms.py).
 """
 
 import base64
@@ -28,7 +29,7 @@ from src.reporting.pci import (  # noqa: F401  (deliberate re-exports)
     exclude_manhole_suspects,
     rating_for,
 )
-from src.reporting.segments import condition_bands
+from src.reporting.segments import condition_bands, network_pci
 
 # The inventory lists one row per defect. A dashcam scan produces hundreds
 # -- 385 on the reference scan -- and every one of them was going into
@@ -36,6 +37,11 @@ from src.reporting.segments import condition_bands
 # already ordered worst-first, so a cap keeps the part anyone reads and
 # says out loud what it dropped. Nothing is hidden silently.
 MAX_INVENTORY_ROWS = 100
+
+# What the Latitude/Longitude columns print for a defect with no fix. It was
+# "N/A", which reads as a missing value in a table that otherwise has one;
+# on the photo path every row is now this, so it says what it means.
+NO_LOCATION = "No location"
 
 SEVERITY_COLORS = {
     "low": "#00C853",
@@ -132,10 +138,15 @@ def _generate_priority_chart_base64(by_priority: dict) -> str:
 
 def _build_safety_assessment_html(
     summary: dict,
-    pci_score: int,
+    pci_score: int | None,
     inspector_has_overrides: bool = False,
 ) -> str:
-    """Build the safety assessment alert box at the top of the report."""
+    """Build the safety assessment alert box at the top of the report.
+
+    `pci_score` is None on the photo path, where there is no route to score and
+    so no index to quote. The two branches that read it are skipped rather than
+    given a substitute number (B-Phase 7).
+    """
     by_priority = summary.get("by_priority", {})
     critical = by_priority.get("critical", 0)
     urgent = by_priority.get("urgent", 0)
@@ -150,8 +161,10 @@ def _build_safety_assessment_html(
         if critical > 0:
             details.append(
                 f"<b>{critical} critical defect(s)</b> detected that pose direct "
-                f"danger to road users. Emergency repair or barricading required "
-                f"within 24-48 hours."
+                f"danger to road users. Inspect and, if confirmed, repair or "
+                f"barricade first. The legislated deadline depends on the defect "
+                f"type and the highway's class — see the repair-timeline table "
+                f"below."
             )
         if cluster_risk:
             details.append(
@@ -167,8 +180,20 @@ def _build_safety_assessment_html(
         icon = "&#9888;"
         title = "PRIORITY MAINTENANCE NEEDED"
         body = (
-            f"<b>{urgent} urgent defect(s)</b> require priority maintenance "
-            f"within 1-2 weeks to prevent further deterioration and safety risks."
+            f"<b>{urgent} urgent defect(s)</b> are ranked ahead of the rest of "
+            f"this route for inspection and repair. The legislated deadline "
+            f"depends on the defect type and the highway's class — see the "
+            f"repair-timeline table below."
+        )
+    elif pci_score is None:
+        bg_color = "#F5F5F5"
+        border_color = "#9E9E9E"
+        icon = "&#10004;"
+        title = "NO CRITICAL OR URGENT DEFECTS"
+        body = (
+            "Nothing in these images was classified critical or urgent. "
+            "Condition is not scored here: a PCI covers a surveyed route, and "
+            "individual images are not one."
         )
     elif pci_score < 55:
         bg_color = "#FFF8E1"
@@ -217,8 +242,77 @@ def _build_safety_assessment_html(
     """
 
 
+def _build_mms_timeline_html(all_detections: list[dict]) -> str:
+    """The legislated repair timelines for the defect classes actually found.
+
+    Cited once, as a table, rather than repeated under every priority group.
+    Every row is transcribed from O. Reg. 239/02 by `src/reporting/mms.py`; a
+    defect class the regulation sets no standard for gets a row saying exactly
+    that instead of a borrowed number. See that module for why no highway class
+    is assumed and why every timeline is conditional on a field measurement.
+    """
+    from src.reporting import mms
+
+    found = sorted({d.get("class_name", "Unknown") for d in all_detections})
+    if not found:
+        return ""
+
+    cell = "border:1px solid #CCCCCC; padding:4px 6px; text-align:left;"
+    rows = []
+    for class_name in found:
+        standard = mms.lookup(class_name)
+        if standard is None:
+            rows.append(
+                f'<tr><td style="{cell}">{esc(class_name)}</td>'
+                f'<td style="{cell}" colspan="3">No standard &mdash; the regulation '
+                "sets no repair timeline for this defect class.</td></tr>"
+            )
+            continue
+        rows.append(
+            f'<tr><td style="{cell}">{esc(class_name)}</td>'
+            f'<td style="{cell}">{esc(standard.section)} ({esc(standard.heading)})</td>'
+            f'<td style="{cell}">{esc(standard.condition)}</td>'
+            f'<td style="{cell}">{esc(mms.days_by_class_text(standard))}</td></tr>'
+        )
+
+    not_detected = " ".join(
+        f"{s.heading} ({s.section}): {s.condition}." for s in mms.UNDETECTED_STANDARDS
+    )
+
+    return f"""
+    <div class="section" style="page-break-inside:avoid;">
+        <h2>Repair timelines under {esc(mms.CITATION)}</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:10px;">
+            <tr>
+                <th style="{cell}">Defect type</th>
+                <th style="{cell}">Provision</th>
+                <th style="{cell}">Applies once a field measurement confirms</th>
+                <th style="{cell}">Repair within, after becoming aware</th>
+            </tr>
+            {"".join(rows)}
+        </table>
+        <div class="notes" style="font-size:9px; margin-top:8px;">
+            {esc(mms.NO_STANDARD_NOTE)}
+        </div>
+        <div class="notes" style="font-size:9px; margin-top:6px;">
+            <b>Standards this scan cannot check:</b> {esc(not_detected)}
+            Neither is detected by dashcam imagery, so their absence from this
+            report is a limit of the survey, not a finding.
+        </div>
+        <div class="notes" style="font-size:9px; margin-top:6px;">
+            {esc(mms.footnote())}
+        </div>
+    </div>
+    """
+
+
 def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
-    """Build the recommended maintenance plan grouped by urgency timeline."""
+    """Build the recommended maintenance plan grouped by priority.
+
+    The plan orders the work; it does not date it. Repair deadlines are
+    legislated per defect class and highway class, and they are printed by
+    `_build_mms_timeline_html` with their section numbers.
+    """
     from src.detection.model import SAFETY_PRIORITIES
 
     # Group detections by priority
@@ -243,7 +337,6 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
         info = SAFETY_PRIORITIES[key]
         color = info["color_hex"]
         label = info["label"]
-        timeline = info["timeline"]
         action = info["action"]
 
         # Summarize defect types in this group
@@ -259,7 +352,7 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
         <div style="border-left:4px solid {color}; padding:8px 12px; margin:8px 0;
                     background:#fafafa; page-break-inside:avoid;">
             <div style="font-weight:bold; color:{color}; font-size:12px;">
-                {label} &mdash; {timeline}
+                {label}
             </div>
             <div style="font-size:11px; margin-top:4px;">
                 <b>Action:</b> {action}<br>
@@ -271,26 +364,15 @@ def _build_maintenance_plan_html(all_detections: list[dict]) -> str:
     if not sections:
         return ""
 
-    # Cost escalation warning
-    cost_warning = ""
-    critical_count = len(groups.get("critical", []))
-    urgent_count = len(groups.get("urgent", []))
-    if critical_count + urgent_count > 0:
-        cost_warning = """
-        <div style="background:#FFF8E1; border:1px solid #FFC400;
-                    padding:10px; margin:10px 0; font-size:10px;
-                    page-break-inside:avoid;">
-            <b>&#9888; Cost Escalation Warning:</b> Deferred maintenance on critical and urgent
-            defects typically increases repair costs by 4-8x. A pothole that costs $50-150 to patch
-            today may require $2,000-5,000 in structural rehabilitation if left untreated through
-            one freeze-thaw season. Early intervention is the most cost-effective strategy.
-        </div>
-        """
-
+    # The cost-escalation warning that used to close this section is gone
+    # (B-Phase 7; commit history has its text). It put a multiplier on deferred
+    # maintenance and dollar ranges on patching versus rehabilitation, sourced
+    # to nothing: PaveScan has never seen a unit price, a tender, or the same
+    # road twice. Deliberately not replaced -- a city knows its own patching
+    # rates far better than this report ever could.
     return (
         '<div class="section"><h2>Recommended Maintenance Plan</h2>'
         + "".join(sections)
-        + cost_warning
         + "</div>"
     )
 
@@ -739,10 +821,24 @@ def generate_report_html(
             [d for r in detection_results for d in r["result"]["detections"]]
         )
     summary = summarize_detections(all_detections)
+    # No route, no PCI. `pci_override` arrives whenever the caller scored the
+    # drive segment by segment; without it this used to fall back to
+    # `compute_pci_score`, the network-wide deduct scorer, and print its answer
+    # as the report's headline. That scorer saturates -- it is the source of the
+    # dead "PCI 68" figure -- and on the photo path it was being handed a
+    # handful of images and asked for a pavement condition index for a network
+    # that was never surveyed. A PCI is a length-weighted property of a route;
+    # a few photos are not one. So the section is omitted and says why
+    # (B-Phase 7).
     if pci_override is not None:
         pci_score, pci_rating, pci_color = pci_override
+    elif segments:
+        # A route was scored, the caller just did not pass the total. Derive it
+        # from the same segments the tables below print, never from the
+        # network-wide scorer.
+        pci_score, pci_rating, pci_color = network_pci(segments)
     else:
-        pci_score, pci_rating, pci_color = compute_pci_score(all_detections)
+        pci_score = pci_rating = pci_color = None
     by_priority = summary.get("by_priority", {})
 
     # The legend has to describe the scale the printed rating came from.
@@ -770,6 +866,30 @@ def generate_report_html(
         segment_table_html = ""
     pci_scale_html = _build_pci_scale_html(pci_ratings)
 
+    if pci_score is None:
+        pci_section_html = (
+            '<div class="section"><h2>Pavement Condition Index (PCI)</h2>'
+            '<div class="notes">Not scored. A PCI is a length-weighted score '
+            "over a surveyed route, and this report covers individual images "
+            "with no route behind them. The defects below are found, "
+            "classified and prioritised; the condition index is not something "
+            "they can be turned into. Scan a drive to get one.</div></div>"
+        )
+    else:
+        pci_section_html = f"""
+<div class="section">
+    <h2>Pavement Condition Index (PCI)</h2>
+    <div class="pci-box">
+        <div class="pci-score">{pci_score}</div>
+        <div class="pci-label">{pci_rating}</div>
+        <div class="pci-subtitle">{pci_subtitle}</div>
+    </div>
+    <table class="pci-scale-table">
+        <tr>{pci_scale_html}</tr>
+    </table>
+    {segment_table_html}
+</div>"""
+
     # Generate charts
     chart_b64 = generate_chart_base64(summary)
     priority_chart_b64 = _generate_priority_chart_base64(by_priority)
@@ -782,6 +902,7 @@ def generate_report_html(
 
     # Build maintenance plan
     maintenance_plan_html = _build_maintenance_plan_html(all_detections)
+    mms_timeline_html = _build_mms_timeline_html(all_detections)
 
     # Say out loud what was left out, so the inventory's row count is explainable.
     manholes_excluded = int(project_info.get("manholes_excluded", 0) or 0)
@@ -806,12 +927,17 @@ def generate_report_html(
     )
 
     # Build defect rows: (filename, lat, lon, det) per row
+    # "No location" rather than a coordinate, wherever there is no fix. Since
+    # B-Phase 7 the photo path reaches here with lat/lon of None on every row
+    # instead of the invented campus coordinates it used to be given, and this
+    # lookup formatted them unguarded -- a TypeError on the first GPS-less
+    # photo report.
     if detections_override is not None:
         flat_dets = [
             (
                 d.get("best_frame", "-"),
-                f"{d['lat']:.6f}" if d.get("lat") is not None else "N/A",
-                f"{d['lon']:.6f}" if d.get("lon") is not None else "N/A",
+                f"{d['lat']:.6f}" if d.get("lat") is not None else NO_LOCATION,
+                f"{d['lon']:.6f}" if d.get("lon") is not None else NO_LOCATION,
                 d,
             )
             for d in exclude_manhole_suspects(detections_override)
@@ -820,14 +946,15 @@ def generate_report_html(
         flat_dets = []
         for item in detection_results:
             filename = item["filename"]
-            lat = lon = "N/A"
+            lat = lon = NO_LOCATION
 
             # Find matching geo result
             if geo_results:
                 for g in geo_results:
                     if g["filename"] == filename:
-                        lat = f"{g['lat']:.6f}"
-                        lon = f"{g['lon']:.6f}"
+                        if g.get("lat") is not None and g.get("lon") is not None:
+                            lat = f"{g['lat']:.6f}"
+                            lon = f"{g['lon']:.6f}"
                         break
 
             for det in exclude_manhole_suspects(item["result"]["detections"]):
@@ -839,7 +966,6 @@ def generate_report_html(
         priority_info = SAFETY_PRIORITIES.get(
             priority_key, SAFETY_PRIORITIES["routine"]
         )
-        deterioration = det.get("deterioration_risk", {})
         width_px = det.get("width_pixels", 0.0)
 
         defect_rows.append(
@@ -854,7 +980,6 @@ def generate_report_html(
                 "priority_color": priority_info["color_hex"],
                 "area_pixels": f"{det.get('area_pixels', 0):,}",
                 "width_px": f"{width_px:.0f}" if width_px > 0 else "-",
-                "deterioration": deterioration.get("warning", ""),
                 "action": det.get("recommended_action", ""),
                 "lat": lat,
                 "lon": lon,
@@ -925,7 +1050,6 @@ def generate_report_html(
             f"<td>{r['area_pixels']}</td>"
             f"<td>{r['lat']}</td>"
             f"<td>{r['lon']}</td>"
-            f"<td style='font-size:8px;'>{r['deterioration']}</td>"
             f"<td style='font-size:8px;'>{esc(str(r['action']))}</td>"
             f"</tr>"
             for i, r in enumerate(defect_rows[:MAX_INVENTORY_ROWS])
@@ -945,10 +1069,7 @@ def generate_report_html(
             "<tr><th>#</th><th>File</th><th>Defect Type</th><th>Priority</th>"
             "<th>Confidence</th><th>Severity</th><th>Width (px)</th>"
             "<th>Area (px)</th><th>Latitude</th><th>Longitude</th>"
-            "<th>Deterioration Risk</th><th>Action</th></tr>"
-            + inventory_rows
-            + "</table>"
-            + shown_note
+            "<th>Action</th></tr>" + inventory_rows + "</table>" + shown_note
         )
     else:
         inventory_html = "<p>No defects detected in the analyzed images.</p>"
@@ -1123,18 +1244,7 @@ def generate_report_html(
 
 {safety_assessment_html}
 
-<div class="section">
-    <h2>Pavement Condition Index (PCI)</h2>
-    <div class="pci-box">
-        <div class="pci-score">{pci_score}</div>
-        <div class="pci-label">{pci_rating}</div>
-        <div class="pci-subtitle">{pci_subtitle}</div>
-    </div>
-    <table class="pci-scale-table">
-        <tr>{pci_scale_html}</tr>
-    </table>
-    {segment_table_html}
-</div>
+{pci_section_html}
 {asset_summary_html}
 {evidence_html}
 <div class="section">
@@ -1181,6 +1291,7 @@ def generate_report_html(
 </div>
 
 {maintenance_plan_html}
+{mms_timeline_html}
 
 <div class="section">
     <h2>Defect Inventory</h2>

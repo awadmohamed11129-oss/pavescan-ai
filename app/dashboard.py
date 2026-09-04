@@ -207,7 +207,7 @@ with st.expander("Details — the score, the route and how it works"):
         meta = SAFETY_PRIORITIES.get(key, {})
         st.markdown(
             f"- {meta.get('label', key.upper())} — {counts.by_priority[key]} · "
-            f"{meta.get('timeline', '')}"
+            f"{meta.get('action', '')}"
         )
 
     st.markdown(

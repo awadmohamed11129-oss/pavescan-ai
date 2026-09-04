@@ -25,7 +25,6 @@ from app.ui import (
 )
 from src.detection.model import SAFETY_PRIORITIES
 from src.mapping.geo import (
-    DEMO_CENTER,
     assign_coordinates_to_results,
     build_marker_data,
     compute_heatmap_data,
@@ -82,10 +81,12 @@ with st.sidebar:
     for key in ["critical", "urgent", "monitor", "routine"]:
         color = PRIORITY_INK[key]
         label = SAFETY_PRIORITIES[key]["label"]
-        timeline = SAFETY_PRIORITIES[key]["timeline"]
+        # B-Phase 7 removed the invented `timeline` key from SAFETY_PRIORITIES.
+        # This page is archived, but a KeyError left in it is still a landmine.
+        action = SAFETY_PRIORITIES[key]["action"]
         st.markdown(
             f'<span style="color:{color}; font-size:1.4em;">&#9679;</span> '
-            f"**{label}** — {timeline}",
+            f"**{label}** — {action}",
             unsafe_allow_html=True,
         )
 
@@ -147,17 +148,19 @@ detection_results = st.session_state["detection_results"]
 uploaded_files = st.session_state.get("uploaded_files", [])
 
 # --- Assign coordinates ---
-geo_results, is_demo = assign_coordinates_to_results(
+geo_results, no_location = assign_coordinates_to_results(
     detection_results,
     uploaded_files,
     coord_overrides=st.session_state.get("scan_coords"),
 )
 
-if is_demo:
+if no_location:
+    # B-Phase 7: this used to announce "Demo Mode" and place simulated markers
+    # near the University of Toronto. There is no substitute position any more.
     st.info(
-        "**Demo Mode:** Your images don't contain GPS data. "
-        "Showing simulated locations near the University of Toronto campus. "
-        "When your photos contain GPS metadata (most phone cameras embed it by default), markers will appear at actual locations."
+        "**No location.** These images carry no GPS data, so nothing can be "
+        "placed on the map. The defects are still found, scored and listed in "
+        "the report. Most phone cameras embed GPS by default."
     )
 
 # --- Build map data ---
@@ -214,7 +217,8 @@ if markers:
     center_lat = sum(m["lat"] for m in markers) / len(markers)
     center_lon = sum(m["lon"] for m in markers) / len(markers)
 else:
-    center_lat, center_lon = DEMO_CENTER
+    # Nothing placeable: no map rather than an empty map of somewhere else.
+    st.stop()
 
 tile_config = TILE_OPTIONS[tile_choice]
 m = folium.Map(
@@ -248,8 +252,6 @@ for marker in markers:
     priority_label = SAFETY_PRIORITIES.get(priority_key, {}).get("label", "ROUTINE")
     severity = marker.get("severity", "low")
     action = marker.get("recommended_action", "")
-    deterioration = marker.get("deterioration_risk", {})
-    deterioration_warning = deterioration.get("warning", "")
 
     popup_html = f"""
     <div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; min-width: 200px; color:#EDEAE4;">
@@ -273,8 +275,6 @@ for marker in markers:
         popup_html += f"<b>Sightings:</b> {marker['n_sightings']}<br>"
     if action:
         popup_html += f"<br><b>Action:</b> {esc(str(action))}<br>"
-    if deterioration_warning:
-        popup_html += f"<b>Risk:</b> {deterioration_warning}<br>"
     popup_html += "</div>"
 
     folium.CircleMarker(
