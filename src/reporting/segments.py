@@ -18,8 +18,10 @@ import bisect
 import math
 from collections.abc import Mapping
 
+from src.detection.taxonomy import defect_sort_key
 from src.mission import haversine
 from src.reporting.pci import (
+    ASTM_SAMPLE_UNIT_BAND_M2,
     DEFAULT_FRAME_SPACING_M,
     DEFAULT_LANE_WIDTH_M,
     DEFAULT_PCI_METHOD,
@@ -37,6 +39,15 @@ DEFAULT_SEGMENT_LEN_M = 100.0
 # between clips, not driven road — credit it as 0 m or the break manufactures
 # phantom perfect-PCI segments that inflate the network average.
 DEFAULT_MAX_GAP_M = 50.0
+
+# A unit's end and the next segment's start are the same place computed two
+# ways -- one by multiplying a unit length out, the other from a run bound --
+# so they differ in the last bits of a double. Untreated, that femtometre of
+# "overlap" lets a unit vote in a span it does not touch, and with the
+# undersized rule below it did exactly that: a whole 30 m fragment scored 100
+# on the strength of a 1e-13 m sliver of its neighbour. Anything under a
+# micrometre is float noise, not road.
+_OVERLAP_EPS_M = 1e-6
 
 
 def build_chainage(
@@ -137,22 +148,29 @@ def build_sample_units(
 
     This tiles ONE span. ``score_sample_units`` calls it once per driven run
     rather than once for the whole route, so no unit spans a recording break. A
-    run shorter than about 43 m is therefore tiled as a single undersized unit,
-    which is the honest answer for a stretch of road too short to hold a
-    standard sample unit. It is not padded, and nothing marks it either: its
-    area can fall below the band above, and it is scored like any other unit.
+    run too short to hold even one standard unit is therefore tiled as a single
+    unit whose area falls under the band's floor, and that unit is marked
+    ``undersized``: ASTM sizes an asphalt sample unit at 2500 sq ft plus or
+    minus 1000, and the deduct curves the score comes from were drawn for
+    densities measured over an area in that range. Below it the same pothole
+    reads as a much higher density than it would in a standard unit, so the
+    score is not comparable with the rest of the grid. ``_overlap_mean``
+    excludes marked units from every span it scores; ``undersized_spans``
+    reports the road they cover so the exclusion is stated rather than silent.
     """
     if route_len_m <= 0:
         return []
     n = max(1, round(route_len_m / target_m))
     unit_len = route_len_m / n
+    area = unit_len * lane_width_m
     return [
         {
             "index": i,
             "start_m": i * unit_len,
             "end_m": (i + 1) * unit_len,
             "length_m": unit_len,
-            "area_m2": unit_len * lane_width_m,
+            "area_m2": area,
+            "undersized": area < ASTM_SAMPLE_UNIT_BAND_M2[0],
         }
         for i in range(n)
     ]
@@ -184,12 +202,21 @@ def _sample_unit_bounds(
     if not runs:
         # No measurable length -- one frame, or every frame at the same spot.
         # The scorer still owes that frame a patch of road; tile it as one span.
-        return [
-            (u, 0)
-            for u in build_sample_units(
-                route_len, target_m=target_m, lane_width_m=lane_width_m
-            )
-        ]
+        #
+        # That patch is one frame's worth of road, so it is smaller than any
+        # sample unit and would be marked undersized -- but the undersized rule
+        # exists to stop a fragment dragging a NETWORK average, and here there
+        # is no network: this one patch is the whole scan. Excluding it would
+        # leave the scan with no density score at all and silently hand it back
+        # to the legacy scorer, which is the exact switch the floor above was
+        # added to prevent. So the synthetic patch is exempt, and it is the only
+        # thing that is.
+        units = build_sample_units(
+            route_len, target_m=target_m, lane_width_m=lane_width_m
+        )
+        for unit in units:
+            unit["undersized"] = False
+        return [(u, 0) for u in units]
 
     # The scorer extends a short route so one frame still images some road;
     # that extension belongs to the last run, exactly as in _bounds_with_runs.
@@ -267,12 +294,87 @@ def score_sample_units(
     return units
 
 
+def undersized_spans(
+    defects: list[dict],
+    coords: dict[str, tuple[float, float]],
+    *,
+    target_m: float = TARGET_SAMPLE_UNIT_M,
+    lane_width_m: float = DEFAULT_LANE_WIDTH_M,
+    frame_spacing_m: float = DEFAULT_FRAME_SPACING_M,
+    max_gap_m: float = DEFAULT_MAX_GAP_M,
+) -> list[dict]:
+    """The driven road that was too short to score, and what sits on it.
+
+    A clip that runs for 30 m before the recording breaks is real road and it
+    was really driven -- it simply cannot hold a sample unit, so it carries no
+    PCI and no condition band. Left at that it would vanish: the segment table
+    would not list it, the scored length would not include it, and the only
+    trace would be a route that does not add up.
+
+    So it is reported. Each span is a driven run whose grid is entirely
+    undersized, with the defects photographed on that run counted alongside it
+    -- membership by frame, which is the only thing that distinguishes two
+    places sharing a metre mark at a seam. Those defects still appear in the
+    inventory and on the map; what they do not do is score a stretch of road.
+
+    Returns ``[]`` for every scan whose runs are all long enough, which is
+    every scan the app has been shown so far, the bundled drive included.
+    """
+    chainage = build_chainage(coords, max_gap_m)
+    if not chainage:
+        return []
+
+    tagged = _sample_unit_bounds(
+        coords,
+        chainage,
+        target_m=target_m,
+        lane_width_m=lane_width_m,
+        frame_spacing_m=frame_spacing_m,
+        max_gap_m=max_gap_m,
+    )
+    by_run: dict[int, list[dict]] = {}
+    for unit, run in tagged:
+        by_run.setdefault(run, []).append(unit)
+
+    run_of = _run_index_of_frame(coords, chainage, max_gap_m)
+    counts: dict[int, int] = {}
+    for _, frame, _ in _place(defects, chainage, coords, max_gap_m):
+        run = run_of.get(frame)
+        if run is not None:
+            counts[run] = counts.get(run, 0) + 1
+
+    spans = []
+    for run, units in sorted(by_run.items()):
+        if not all(u["undersized"] for u in units):
+            continue
+        spans.append(
+            {
+                "start_m": units[0]["start_m"],
+                "end_m": units[-1]["end_m"],
+                "length_m": sum(u["length_m"] for u in units),
+                "area_m2": sum(u["area_m2"] for u in units),
+                "n_defects": counts.get(run, 0),
+            }
+        )
+    return spans
+
+
 def _overlap_mean(start_m: float, end_m: float, units: list[dict]) -> float | None:
-    """Overlap-weighted mean of the sample units covering [start_m, end_m)."""
+    """Overlap-weighted mean of the sample units covering [start_m, end_m).
+
+    Undersized units do not vote. Their density was taken over an area below
+    the band ASTM's deduct curves were drawn for, so their PCI is not on the
+    same scale as the rest of the grid; averaging it in would put an
+    uncalibrated number into the network score. A span covered only by
+    undersized units therefore has no score at all, which is the honest answer
+    and the one ``segment_pci`` turns into an unreported segment.
+    """
     num = den = 0.0
     for u in units:
+        if u.get("undersized"):
+            continue
         overlap = min(end_m, u["end_m"]) - max(start_m, u["start_m"])
-        if overlap > 0:
+        if overlap > _OVERLAP_EPS_M:
             num += u["pci"] * overlap
             den += overlap
     return num / den if den > 0 else None
@@ -614,14 +716,34 @@ def segment_pci(
         )
         if not units:
             return []
+        # Which frame to open a segment on, alongside how many defects it holds.
+        # A row saying "Sheppard Ave E, 1200-1300 m, PCI 61" is a place; the
+        # frame its worst defect was photographed on is the reason. Chosen by
+        # the same worst-first key the report inventory, the evidence appendix
+        # and the map thumbnails use, so all four agree.
         counts = [0] * len(bounds)
-        for pos, frame, _ in _place(defects, chainage, coords, max_gap_m):
-            counts[bucket(pos, frame)] += 1
+        best: list[tuple | None] = [None] * len(bounds)
+        top_frames: list[str | None] = [None] * len(bounds)
+        for pos, frame, defect in _place(defects, chainage, coords, max_gap_m):
+            i = bucket(pos, frame)
+            counts[i] += 1
+            key = defect_sort_key(defect)
+            if best[i] is None or key < best[i]:
+                best[i] = key
+                # The frame it was PHOTOGRAPHED on, which is the one with an
+                # annotated render. `frame` here can be a neighbour the defect
+                # was snapped to for want of a fix of its own.
+                top_frames[i] = defect.get("best_frame") or frame
         segments = []
         for i, (start, end) in enumerate(bounds):
             exact = _overlap_mean(start, end, units)
             if exact is None:
-                continue  # zero-length trailing sliver; do not credit it 100
+                # Either a zero-length trailing sliver or a stretch whose only
+                # sample units are undersized. Neither can be credited a score
+                # -- 100 for the sliver, an off-scale density for the fragment.
+                # ``undersized_spans`` reports the second kind so the length
+                # missing from this table is accounted for rather than lost.
+                continue
             score = max(0, min(100, round(exact)))
             rating, color = rating_for(score, PCI_RATINGS_D6433)
             segments.append(
@@ -637,6 +759,7 @@ def segment_pci(
                     "n_defects": counts[i],
                     "method": "density",
                     "n_sample_units": len(units),
+                    "top_frame": top_frames[i],
                 }
             )
         return segments

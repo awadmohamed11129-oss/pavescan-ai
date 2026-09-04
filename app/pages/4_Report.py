@@ -32,7 +32,8 @@ st.set_page_config(
 
 from app.components.gauge import pci_gauge
 from app.demo_gate import ensure_scan_loaded
-from app.nav import sidebar_nav
+from app.nav import DEFECTS_PAGE, sidebar_nav
+from app.stages import annotated_dir_for, detection_frame_size
 from app.ui import apply_theme, priority_tiles
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
@@ -41,6 +42,7 @@ from src.mapping.geo import assign_coordinates_to_results
 from src.mapping.street_cache import street_segments_for_session
 from src.mapping.streets import label_for_span, street_by_frame
 from src.reporting.counts import defect_counts
+from src.reporting.evidence import evidence_rows
 from src.reporting.generator import (
     compute_pci_score,
     generate_report_html,
@@ -57,6 +59,7 @@ from src.reporting.segments import (
     DEFAULT_SEGMENT_LEN_M,
     network_pci,
     segment_pci,
+    undersized_spans,
     unplaceable_defects,
 )
 
@@ -162,6 +165,15 @@ route_len_m = None
 if segments:
     route_len_m = sum(float(s.get("length_m", 0.0)) for s in segments) or None
 
+# Road that was driven but is too short to hold an ASTM sample unit, so it
+# carries no PCI and is not part of the scored length above. The bundled drive
+# has none of it -- its shortest run is 286 m -- but a scan that ends on a
+# 30 s offcut clip does, and the report has to say so rather than quietly
+# reporting a route shorter than the one that was driven.
+unscored = (
+    undersized_spans(scan_defects, scan_coords) if scan_defects and scan_coords else []
+)
+
 
 # --- The report itself, first ------------------------------------------------
 
@@ -190,6 +202,17 @@ def _build_report() -> tuple[str, bytes]:
         segments=segments,
         street_segments=[asdict(s) for s in street_segments],
         route_len_m=route_len_m,
+        evidence=evidence_rows(
+            scan_defects or [],
+            scan_dir=active_scan,
+            street_names=street_by_frame(street_segments),
+            detection_frame_size=detection_frame_size(active_scan)
+            if active_scan
+            else None,
+        )
+        if scan_defects
+        else None,
+        unscored_spans=unscored,
     )
     return html, html_to_pdf(html)
 
@@ -351,26 +374,31 @@ with st.expander("Details — the score, the segments and the project fields"):
         )
 
     if segments:
+        # A table said where the worst road is and stopped there. Each row now
+        # opens on the frame its worst defect was photographed on, because
+        # "Sheppard Ave E, 1200-1300 m, PCI 61" is a claim and the frame is the
+        # only thing on this screen that lets a reader check it. Rows without a
+        # rendered frame keep the same shape and no button, rather than a dead
+        # control. No new numbers: the same four columns the table had.
         st.markdown("**Worst segments**")
-        st.table(
-            [
-                {
-                    "Location": (
-                        f"{name} ({s['start_m']:.0f}–{s['end_m']:.0f} m)"
-                        if (
-                            name := label_for_span(
-                                street_segments, s["start_m"], s["end_m"]
-                            )
-                        )
-                        else f"{s['start_m']:.0f}–{s['end_m']:.0f} m"
-                    ),
-                    "PCI": s["pci"],
-                    "Rating": s["rating"],
-                    "Defects": s["n_defects"],
-                }
-                for s in sorted(segments, key=lambda s: s["pci"])[:5]
-            ]
-        )
+        annotated = annotated_dir_for(active_scan) if active_scan else None
+        for s in sorted(segments, key=lambda s: s["pci"])[:5]:
+            name = label_for_span(street_segments, s["start_m"], s["end_m"])
+            where = f"{s['start_m']:.0f}–{s['end_m']:.0f} m"
+            c1, c2, c3 = st.columns([5, 3, 2], vertical_alignment="center")
+            c1.markdown(f"{name} · {where}" if name else where)
+            c2.caption(f"PCI {s['pci']} {s['rating']} · {s['n_defects']} defect(s)")
+            frame = s.get("top_frame")
+            has_frame = (
+                bool(frame)
+                and annotated is not None
+                and (annotated / str(frame)).is_file()
+            )
+            if has_frame and c3.button(
+                "See the frame", key=f"see_frame_{s['index']}", width="stretch"
+            ):
+                st.session_state["stage_frame"] = frame
+                st.switch_page(DEFECTS_PAGE)
 
     if street_segments:
         st.markdown("**Street condition**")

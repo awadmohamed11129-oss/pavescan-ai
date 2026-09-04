@@ -95,3 +95,33 @@ def test_the_rendered_report_states_both_figures(demo):
     assert "Good" in html
     assert "3,571" in html, "the scored route length is not in the report"
     assert "3,489" not in html, "the odometer must never be printed as the length"
+
+
+def test_the_report_paints_its_own_page(demo):
+    """The Report screen renders this HTML in an iframe over a dark theme.
+
+    A document that only reads correctly against a white host page is the bug:
+    with no background on `body`, the app's #1A1917 ground showed through and
+    every #333333 heading, table row and caption on the Report page's own hero
+    was all but unreadable. On paper the same CSS is a no-op.
+    """
+    html = generate_report_html(
+        demo["detection_results"],
+        [],
+        {
+            "project_name": "Pavement Inspection",
+            "inspector_name": "Not specified",
+            "notes": "",
+            "inspector_has_overrides": False,
+            "manholes_excluded": 8,
+        },
+        detections_override=demo["counted"],
+        pci_override=demo["pci"],
+        segments=demo["segments"],
+        street_segments=[],
+        route_len_m=demo["route_len_m"],
+    )
+    body = html.split("body {", 1)[1].split("}", 1)[0]
+
+    assert "background-color: #FFFFFF" in body, "the report does not paint a page"
+    assert "color: #333333" in body

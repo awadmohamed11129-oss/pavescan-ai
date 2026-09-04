@@ -23,7 +23,9 @@ from src.reporting.pci import (
 from src.reporting.segments import (
     build_sample_units,
     network_pci,
+    score_sample_units,
     segment_pci,
+    undersized_spans,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -332,6 +334,101 @@ def test_sample_unit_area_stays_inside_the_astm_band():
             assert low <= unit["area_m2"] <= high, (
                 f"route {route} m gave a {unit['area_m2']:.0f} m2 unit"
             )
+
+
+# ---------------------------------------------------------------------------
+# Undersized sample units: a driven stretch too short to be one
+# ---------------------------------------------------------------------------
+#
+# `build_sample_units` tiles ONE run, and a run shorter than about 40 m tiles
+# as a single unit whose area falls under the 139 m2 floor ASTM sets for an
+# asphalt sample unit. Its density is then taken over an area the deduct curves
+# were never drawn for -- one pothole in a 30 m fragment reads as a far higher
+# density than the same pothole in a standard unit -- and that score used to be
+# averaged straight into the network PCI. The demo drive never hits it; a scan
+# with a short offcut clip does.
+
+
+def _route_with_a_short_tail(long_frames=401, tail_frames=7, spacing_deg=0.000045):
+    """A ~2 km run, a recording break, then a ~30 m offcut."""
+    coords = {
+        f"a{i:05d}.jpg": (43.8 + i * spacing_deg, -79.2) for i in range(long_frames)
+    }
+    coords.update(
+        {f"b{i:05d}.jpg": (43.9 + i * spacing_deg, -79.3) for i in range(tail_frames)}
+    )
+    return coords
+
+
+def test_a_run_too_short_for_a_sample_unit_is_flagged_undersized():
+    low, _ = ASTM_SAMPLE_UNIT_BAND_M2
+    units = build_sample_units(30.0)
+
+    assert len(units) == 1
+    assert units[0]["undersized"] is True
+    assert units[0]["area_m2"] < low
+
+
+def test_a_normal_route_flags_nothing_undersized():
+    for route in (50.0, 137.0, 500.0, 3571.4):
+        assert not any(u["undersized"] for u in build_sample_units(route)), route
+
+
+def test_only_the_short_run_is_flagged_on_a_two_run_route():
+    coords = _route_with_a_short_tail()
+    units = score_sample_units([], coords)
+    flagged = [u for u in units if u["undersized"]]
+
+    assert len(flagged) == 1, [u["length_m"] for u in flagged]
+    assert flagged[0]["length_m"] == pytest.approx(30.0, abs=1.0)
+
+
+def test_an_undersized_unit_is_excluded_from_the_network_pci():
+    """The point of the rule: a 30 m fragment cannot move 2 km of network."""
+    coords = _route_with_a_short_tail()
+    on_the_long_run = [_defect(f"a{i:05d}.jpg") for i in range(0, 400, 7)]
+    # Six potholes crammed into 30 m -- the worst thing a fragment can be.
+    in_the_offcut = [
+        _defect(f"b{i:05d}.jpg", class_name="Pothole", severity="high")
+        for i in range(6)
+    ]
+
+    without = segment_pci(on_the_long_run, coords)
+    with_offcut = segment_pci(on_the_long_run + in_the_offcut, coords)
+
+    assert network_pci(with_offcut) == network_pci(without)
+    # And the fragment is not quietly scored as road either way.
+    assert max(s["end_m"] for s in with_offcut) == pytest.approx(2000.0, abs=2.0)
+
+
+def test_the_unscored_stretch_is_reported_rather_than_dropped():
+    """Excluded is only honest if the report can say what was excluded."""
+    coords = _route_with_a_short_tail()
+    defects = [_defect("b00003.jpg", class_name="Pothole", severity="high")]
+
+    spans = undersized_spans(defects, coords)
+
+    assert len(spans) == 1
+    assert spans[0]["length_m"] == pytest.approx(30.0, abs=1.0)
+    assert spans[0]["area_m2"] < ASTM_SAMPLE_UNIT_BAND_M2[0]
+    assert spans[0]["n_defects"] == 1
+    assert undersized_spans([], _straight_route(401)) == []
+
+
+def test_the_demo_scan_has_no_undersized_units():
+    """Pins the canonical figures against this rule: nothing moved.
+
+    Shortest driven run on the bundled drive is 285.7 m, seven times the floor.
+    """
+    defects, coords = _load_scan(DEMO_RESULTS)
+
+    assert undersized_spans(defects, coords) == []
+
+    segments = segment_pci(defects, coords)
+    units = score_sample_units(defects, coords)
+    assert (len(segments), len(units)) == (38, 55)
+    assert network_pci(segments)[0] == 85
+    assert sum(s["length_m"] for s in segments) == pytest.approx(3571.4, abs=0.1)
 
 
 def test_density_score_is_flat_across_segment_lengths_on_a_synthetic_route():
