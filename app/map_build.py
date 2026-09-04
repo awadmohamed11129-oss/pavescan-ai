@@ -19,6 +19,8 @@ import cv2
 import folium
 import streamlit as st
 
+from app.deeplinks import defect_href
+from app.stages import shipped_frames
 from app.ui import CONDITION_INK, GROUND, LABEL, PRIORITY_INK, RULE, ink_on
 from src.detection.model import SAFETY_PRIORITIES
 from src.detection.taxonomy import defect_sort_key
@@ -61,10 +63,34 @@ THUMBNAIL_LIMIT = 20
 # needs no key and is the same service family Satellite already uses. Anything
 # keyed does not belong in this dict: there is no error to catch, the tile just
 # arrives with an advert on it.
+#
+# `max_native_zoom` is the same class of problem caught a second time. A tile
+# service that has run out of data does not 404; it returns a normal 200
+# carrying a picture that says so. Esri's Dark Gray Canvas paints "Map data not
+# yet available" past z16, and OpenTopoMap repeats its last level past z17.
+# Measured over the demo drive on 2026-09-03 by fetching four tiles per level
+# and comparing them: four distinct tiles means real data, four byte-identical
+# ones mean a placeholder.
+#
+#     Dark       z15 4/4   z16 4/4   z17 1/4   z18 1/4   -> 16
+#     Topo       z16 4/4   z17 4/4   z18 1/4             -> 17
+#     Satellite  z16 4/4   z17 4/4   z18 4/4             -> no cap
+#     Street     z16 4/4   z17 4/4   z18 4/4             -> no cap
+#
+# `max_native_zoom` caps which tiles are REQUESTED, not how far the reader may
+# zoom: past the cap Leaflet upscales the last real level, so a defect can still
+# be zoomed into and the road stays visible, just softer. Capping `max_zoom`
+# instead would have taken the zoom away to fix the label, which is a worse
+# trade on a page whose job is showing where the bad road is.
+#
+# The service's own metadata is NOT the source for these numbers -- it advertises
+# LODs to level 23, because the tiling scheme goes that far even where the
+# cartography does not.
 TILE_OPTIONS = {
     "Dark": {
         "tiles": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
         "attr": "Esri",
+        "max_native_zoom": 16,
     },
     "Street": {"tiles": "OpenStreetMap"},
     "Satellite": {
@@ -74,6 +100,7 @@ TILE_OPTIONS = {
     "Topo": {
         "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
         "attr": "OpenTopoMap",
+        "max_native_zoom": 17,
     },
 }
 
@@ -92,7 +119,14 @@ def visible_markers() -> list[dict]:
     scan_defects = st.session_state.get("scan_defects")
 
     if scan_defects:
-        all_markers = [{**d, "filename": d["best_frame"]} for d in scan_defects]
+        # `_defect_n` is the marker's 1-based position in the unfiltered defect
+        # list, carried here because that is the only place it is still known.
+        # The popup's share link needs the position in the whole drive, not in
+        # whatever subset the severity and priority filters left standing.
+        all_markers = [
+            {**d, "filename": d["best_frame"], "_defect_n": i + 1}
+            for i, d in enumerate(scan_defects)
+        ]
     else:
         geo_results, _ = assign_coordinates_to_results(
             detection_results,
@@ -194,7 +228,10 @@ def _thumbnail_data_uri(annotated_dir: Path | None, frame_file: str) -> str | No
 
 
 def _popup_html(
-    marker: dict, street: str | None, annotated_dir: Path | None = None
+    marker: dict,
+    street: str | None,
+    annotated_dir: Path | None,
+    linkable: set[str],
 ) -> str:
     priority_key = marker.get("safety_priority", "routine")
     colour = PRIORITY_INK.get(priority_key, LABEL)
@@ -208,6 +245,30 @@ def _popup_html(
     )
 
     where = esc(street) if street else esc(str(marker.get("filename", "")))
+
+    # target="_top" is what makes the link work at all: the map is an iframe,
+    # and without it the whole Streamlit app would load *inside* the popup.
+    #
+    # The link appears only when the defect's frame actually shipped a picture.
+    # 385 defects sit on 693 frames and 20 of those frames ship rendered, so
+    # offering "Open this defect" on every marker would be a promise the
+    # four-stage page cannot keep on most of them -- the reader would click
+    # through to a caption explaining that there is nothing to show. Photo
+    # uploads have no defect list at all, so they have no N and no link.
+    n = marker.get("_defect_n")
+    href = (
+        defect_href(int(n), st.get_option("server.baseUrlPath") or "")
+        if isinstance(n, int) and str(marker.get("filename", "")) in linkable
+        else ""
+    )
+    link_html = (
+        f'<div style="margin-top:8px;"><a href="{esc(href)}" '
+        'target="_top" style="color:#C9A227;font-size:12px;">'
+        "Open this defect</a></div>"
+        if href
+        else ""
+    )
+
     return (
         "<div style=\"font-family:'IBM Plex Sans',system-ui,sans-serif;"
         'width:300px;color:#EDEAE4;">'
@@ -217,6 +278,7 @@ def _popup_html(
         'border-radius:2px;font-weight:700;font-size:0.8em;letter-spacing:0.04em;">'
         f"{label}</span>"
         f'<div style="color:#9A958A;font-size:12px;margin-top:8px;">{where}</div>'
+        f"{link_html}"
         "</div>"
     )
 
@@ -228,12 +290,18 @@ def build_route_map(
     street_names: dict[str, str],
     tile_config: dict,
     annotated_dir: Path | None = None,
+    fit_bounds_to: list[list[float]] | None = None,
 ) -> folium.Map | None:
     """The condition polyline with the defect markers on top.
 
     ``annotated_dir`` is where the rendered frames live. Passed in rather than
     read from session state so the map can be built, and measured, outside a
     Streamlit run -- the page size gate depends on being able to do that.
+
+    `fit_bounds_to` is `[[min_lat, min_lon], [max_lat, max_lon]]` to open on,
+    which the Route page uses to start on the longest stretch instead of the
+    whole drive. The map still *draws* everything either way -- the reader can
+    pan to the other stretches -- so this only chooses the opening view.
 
     None when there is nothing with a position to draw. It used to fall back to
     `DEMO_CENTER`, a hardcoded University of Toronto coordinate, so a set of
@@ -318,6 +386,9 @@ def build_route_map(
                 ),
             ).add_to(route_map)
 
+    # One directory listing for the whole map rather than one per marker.
+    linkable = shipped_frames(st.session_state.get("active_scan"))
+
     for index, marker in enumerate(placed):
         priority_key = marker.get("safety_priority", "routine")
         colour = PRIORITY_INK.get(priority_key, LABEL)
@@ -333,6 +404,7 @@ def build_route_map(
                     marker,
                     street_names.get(marker.get("filename", "")),
                     annotated_dir if index in with_thumbnails else None,
+                    linkable,
                 ),
                 max_width=320,
             ),
@@ -341,7 +413,9 @@ def build_route_map(
     # zoom_start alone is a fixed ~3 km window, and the bundled drive covers a
     # ~12 x 7 km bounding box -- it opened with 0 of 385 markers on screen. A
     # single marker has no extent to fit, so it keeps the zoom_start view.
-    if len(placed) > 1:
+    if fit_bounds_to:
+        route_map.fit_bounds(fit_bounds_to, padding=(20, 20))
+    elif len(placed) > 1:
         lats = [m["lat"] for m in placed]
         lons = [m["lon"] for m in placed]
         if min(lats) != max(lats) or min(lons) != max(lons):

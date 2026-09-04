@@ -35,6 +35,7 @@ import cv2
 
 from app.components.compare import compare_slider
 from app.components.gauge import pci_gauge
+from app.deeplinks import defect_href, frame_to_defect
 from app.demo_gate import ensure_scan_loaded
 from app.nav import sidebar_nav
 from app.stages import annotated_dir_for, frames_dir_for
@@ -108,6 +109,9 @@ st.caption("Filmed from a car windshield. No survey crew, no lane closure.")
 def _hero_pair() -> tuple | None:
     """The worst frame of the drive, raw and with the findings drawn on it.
 
+    `(raw, annotated, caption, frame_file)`. The filename comes back so the hero
+    can carry the same `?defect=N` link the map popups do.
+
     Returns None when the raw frames are not on disk -- they ship with the
     bundled drive, but a fresh checkout that has not run the asset build has
     only the annotated renders.
@@ -152,12 +156,12 @@ def _hero_pair() -> tuple | None:
         f"Drag the handle. {kind.capitalize()} — {label.lower()}, "
         "the highest-priority find on the drive."
     )
-    return raw, found, caption
+    return raw, found, caption, name
 
 
 hero = _hero_pair()
 if hero:
-    raw_frame, found_frame, hero_caption = hero
+    raw_frame, found_frame, hero_caption, hero_frame_name = hero
     # The labels never say "before / after". Everywhere else on the internet
     # that pair means before and after *repair*, which would claim this
     # software fixes roads rather than finding what needs fixing.
@@ -168,6 +172,12 @@ if hero:
         labels=("The frame", "What the model found"),
     )
     st.caption(hero_caption)
+    # The hero frame, addressable. Same link the map popups carry, so the
+    # first thing a visitor sees is also the first thing they can send on.
+    _hero_n = frame_to_defect(scan_defects, hero_frame_name)
+    if _hero_n is not None:
+        _base = st.get_option("server.baseUrlPath") or ""
+        st.markdown(f"[Open this defect]({defect_href(_hero_n, _base)})")
 else:
     st.info(
         "The bundled drive's frames are not on disk. Run "

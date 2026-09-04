@@ -42,6 +42,18 @@ MAX_INVENTORY_ROWS = 100
 # "N/A", which reads as a missing value in a table that otherwise has one;
 # on the photo path every row is now this, so it says what it means.
 NO_LOCATION = "No location"
+# Bump this whenever a change here alters what the report LOOKS like.
+#
+# The Report page caches the rendered HTML and PDF, and `st.cache_data`
+# invalidates on the source of the function it decorates -- not on the source of
+# anything that function calls. So editing this module changes the report and
+# leaves the cache holding the old one, and the app keeps serving a PDF built by
+# code that no longer exists. The version is part of the cache key precisely so
+# that editing this file can say "the output moved".
+#
+# Adding a helper or fixing a comment does not need a bump. Changing a table, a
+# caption, a colour, the layout or a figure does.
+REPORT_FORMAT_VERSION = 1
 
 SEVERITY_COLORS = {
     "low": "#00C853",

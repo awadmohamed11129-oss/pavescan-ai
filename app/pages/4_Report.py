@@ -5,10 +5,14 @@ tiles, then tables, then a "Generate PDF Report" button, and only after pressing
 it did the report appear. A visitor had to believe there was a report before
 they were shown one.
 
-Now the rendered report is the first thing on the page. It is generated on load
-because that costs 0.1 s of HTML and 0.8 s of PDF on the bundled drive, which is
-cheaper than a button press. Everything that used to be above it — the score,
-the tiles, the segment tables, the project fields — is below it, behind Details.
+Now the rendered report is the first thing on the page. Everything that used to
+be above it — the score, the tiles, the segment tables, the project fields — is
+below it, behind Details.
+
+Generating on load originally cost about a second per rerun, all of it inside
+xhtml2pdf (46 ms of HTML, 1,008 ms of PDF on the bundled drive), and it was paid
+again every time any widget on the page moved. `app/report_cache.py` now builds
+it once per distinct report; the second load is a dictionary lookup.
 
 The preview is the report's own HTML in `st.components.v1.html`, which is what
 this page has always done and what works. It is deliberately NOT a PDF in an
@@ -33,21 +37,17 @@ st.set_page_config(
 from app.components.gauge import pci_gauge
 from app.demo_gate import ensure_scan_loaded
 from app.nav import DEFECTS_PAGE, sidebar_nav
+from app.report_cache import render_report, report_cache_key, results_digest
 from app.stages import annotated_dir_for, detection_frame_size
 from app.ui import apply_theme, priority_tiles
 from src.detection.clustering import apply_priority_overrides
 from src.detection.model import SAFETY_PRIORITIES, summarize_detections
 from src.detection.pothole_filter import judge_status as _pothole_judge_status
-from src.mapping.geo import assign_coordinates_to_results
 from src.mapping.street_cache import street_segments_for_session
 from src.mapping.streets import label_for_span, street_by_frame
 from src.reporting.counts import defect_counts
 from src.reporting.evidence import evidence_rows
-from src.reporting.generator import (
-    compute_pci_score,
-    generate_report_html,
-    html_to_pdf,
-)
+from src.reporting.generator import compute_pci_score
 from src.reporting.gis_export import (
     build_csv,
     build_geojson,
@@ -180,42 +180,51 @@ unscored = (
 
 
 def _build_report() -> tuple[str, bytes]:
-    geo_results, _ = assign_coordinates_to_results(
-        detection_results,
-        uploaded_files,
-        coord_overrides=st.session_state.get("scan_coords"),
-    )
-    project_info = {
-        "project_name": project_name,
-        "inspector_name": inspector_name or "Not specified",
-        "notes": notes,
-        "inspector_has_overrides": inspector_has_overrides,
-        # Without this, inventory rows just vanish from the PDF with no
-        # explanation for anyone comparing it against the defect pages.
-        "manholes_excluded": manholes_excluded,
-    }
-    html = generate_report_html(
-        detection_results,
-        geo_results,
-        project_info,
-        detections_override=scan_defects or None,
-        pci_override=(pci_score, pci_rating, pci_color) if segments else None,
-        segments=segments,
-        street_segments=[asdict(s) for s in street_segments],
-        route_len_m=route_len_m,
-        evidence=evidence_rows(
-            scan_defects or [],
-            scan_dir=active_scan,
-            street_names=street_by_frame(street_segments),
-            detection_frame_size=detection_frame_size(active_scan)
-            if active_scan
+    """Cached: see app/report_cache.py for the key and why each part is in it."""
+    return render_report(
+        {
+            "detection_results": detection_results,
+            "uploaded_files": uploaded_files,
+            "scan_coords": st.session_state.get("scan_coords"),
+            "scan_defects": scan_defects,
+            "segments": segments,
+            "street_segments": [asdict(s) for s in street_segments],
+            "route_len_m": route_len_m,
+            "pci_override": (pci_score, pci_rating, pci_color) if segments else None,
+            # Both of these are pure functions of `scan_defects`, `active_scan`
+            # and `scan_coords`, all of which the key already covers through
+            # `active_scan` + the results digest. They add inputs, not identity.
+            "evidence": evidence_rows(
+                scan_defects or [],
+                scan_dir=active_scan,
+                street_names=street_by_frame(street_segments),
+                detection_frame_size=detection_frame_size(active_scan)
+                if active_scan
+                else None,
+            )
+            if scan_defects
             else None,
-        )
-        if scan_defects
-        else None,
-        unscored_spans=unscored,
+            "unscored_spans": unscored,
+            "project_info": {
+                "project_name": project_name,
+                "inspector_name": inspector_name or "Not specified",
+                "notes": notes,
+                "inspector_has_overrides": inspector_has_overrides,
+                # Without this, inventory rows just vanish from the PDF with no
+                # explanation for anyone comparing it against the defect pages.
+                "manholes_excluded": manholes_excluded,
+            },
+        },
+        report_cache_key(
+            active_scan=active_scan,
+            digest=results_digest(active_scan),
+            priority_overrides=st.session_state.get("priority_overrides"),
+            project_name=project_name,
+            inspector_name=inspector_name,
+            notes=notes,
+            segment_len_m=segment_len_m,
+        ),
     )
-    return html, html_to_pdf(html)
 
 
 st.markdown("#### The report")

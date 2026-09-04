@@ -28,6 +28,7 @@ st.set_page_config(
 
 import cv2
 
+from app.deeplinks import defect_to_frame, frame_to_defect
 from app.demo_gate import ensure_scan_loaded
 from app.nav import sidebar_nav
 from app.stages import (
@@ -36,6 +37,7 @@ from app.stages import (
     frames_dir_for,
     hood_mask_for,
     render_stages,
+    shipped_frames,
 )
 from app.ui import apply_theme
 from app.viewer import zoomable_row
@@ -63,10 +65,8 @@ annotated_dir = annotated_dir_for(active_scan) if active_scan else None
 # annotated render exists for the top-priority defects, and the raw frame for
 # the same set. Anything else in results.json has data but no picture.
 available = []
-if frames_dir and annotated_dir and frames_dir.is_dir() and annotated_dir.is_dir():
-    shipped = {p.name for p in annotated_dir.glob("*.jpg")} & {
-        p.name for p in frames_dir.glob("*.jpg")
-    }
+shipped = shipped_frames(active_scan)
+if shipped and frames_dir and annotated_dir:
     frames_by_file = {
         f["file"]: f
         for f in (st.session_state.get("scan_frames") or [])
@@ -94,6 +94,25 @@ if not available:
 
 if st.session_state.get("stage_frame") not in available:
     st.session_state["stage_frame"] = available[0]
+
+# --- ?defect=N ---------------------------------------------------------------
+#
+# A link to one find, so a defect can be sent to somebody rather than described.
+# N is the defect's 1-based position in scan_defects, which is route order.
+#
+# This runs on every rerun, not just the first, and that is deliberate: the
+# filmstrip's own callback rewrites the parameter as it changes the frame, so
+# by the time the script re-runs the parameter already agrees with the frame
+# and re-applying it is a no-op. A first-run-only guard would instead leave a
+# stale N in the address bar of anyone who clicked a thumbnail.
+_requested = st.query_params.get("defect")
+_stale_link = False
+if _requested is not None:
+    resolved = defect_to_frame(scan_defects, _requested, shipped)
+    if resolved:
+        st.session_state["stage_frame"] = resolved
+    else:
+        _stale_link = True
 
 chosen = st.session_state["stage_frame"]
 frame_record = frames_by_file[chosen]
@@ -133,6 +152,29 @@ def _strip_label(record: dict) -> str:
     return str(detections[0].get("class_name", "Defect")).replace("_", " ")
 
 
+def _pick(name: str) -> None:
+    """Move the strip to `name` and make the address bar say so.
+
+    Writing the parameter here rather than after the rerun is what keeps a
+    reload on the same frame: the browser URL changes with the click, so
+    refreshing re-enters through the `?defect=` branch above and lands where
+    the reader was. A frame carrying no defect has no N, and its parameter is
+    removed rather than left pointing at the previous frame.
+    """
+    st.session_state["stage_frame"] = name
+    n = frame_to_defect(scan_defects, name)
+    if n is None:
+        st.query_params.pop("defect", None)
+    else:
+        st.query_params["defect"] = str(n)
+
+
+if _stale_link:
+    st.caption(
+        "That link points at a defect with no frame in the shipped set, so "
+        "the strip is showing the first one instead."
+    )
+
 st.caption("Pick another frame")
 # 210, not 150: at 150 the label under each thumbnail was clipped in half.
 with st.container(horizontal=True, height=210, gap="small"):
@@ -147,7 +189,8 @@ with st.container(horizontal=True, height=210, gap="small"):
                 help=name,
                 use_container_width=True,
                 type="primary" if name == chosen else "secondary",
-                on_click=lambda n=name: st.session_state.update(stage_frame=n),
+                on_click=_pick,
+                args=(name,),
             )
 
 # --- Everything that used to be the page ------------------------------------

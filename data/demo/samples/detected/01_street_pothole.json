@@ -13,6 +13,10 @@
   "flag_manholes": true,
   "flag_potholes": true
  },
+ "detection_frame_size": [
+  1200,
+  1600
+ ],
  "n_detections": 6,
  "detections": [
   {
