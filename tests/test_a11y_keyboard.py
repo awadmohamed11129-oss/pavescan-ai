@@ -6,18 +6,20 @@ reaches a control, whether the focused control is *visibly* focused, and whether
 an image announces anything. Streamlit generates the markup, so none of that can
 be read off the Python source -- it has to be rendered and driven.
 
-Requires Playwright, and fails without it. It used to `importorskip`, and that
-silent skip is how ten evidence-appendix crops reached master on 2026-09-03
-announcing nothing: the file reported a single "s", the suite reported green,
-and nobody read the two together as "this check never ran". Playwright is
-declared in `requirements-dev.txt` for that reason. To run it:
+Requires Playwright, and every test here fails without it. It used to
+`importorskip`, and that silent skip is how ten evidence-appendix crops reached
+master on 2026-09-03 announcing nothing: the file reported a single "s", the
+suite reported green, and nobody read the two together as "this check never
+ran". Playwright is declared in `requirements-dev.txt` for that reason. To run
+it:
 
     uv pip install -r requirements-dev.txt
     uv run python -m playwright install chromium
     uv run pytest tests/test_a11y_keyboard.py
 
-Set PAVESCAN_SKIP_A11Y=1 to opt out on purpose. That is still a skip, but it is
-one somebody chose and can be found in the environment, which a missing package
+PAVESCAN_SKIP_A11Y=1 turns that failure back into a skip, and only that: with
+Playwright installed the gate runs regardless. It is still a skip, but one
+somebody chose and can be found in the environment, which a missing package
 never was.
 
 What it does NOT check is in the ledger: it is an automated proxy, and no
@@ -48,23 +50,23 @@ def _playwright_missing() -> bool:
         return True
 
 
-# Not `importorskip`: a gate that cannot run has to say so loudly enough to stop
-# the run, because a skip inside a green suite is indistinguishable from a pass.
-if _playwright_missing():
-    if os.environ.get("PAVESCAN_SKIP_A11Y") == "1":
-        pytest.skip(
-            "PAVESCAN_SKIP_A11Y=1: the accessibility gate was deliberately not run",
-            allow_module_level=True,
-        )
-    pytest.fail(
-        "Playwright is missing, so the accessibility gate did not run. Install it with "
-        "`uv pip install -r requirements-dev.txt` and "
-        "`uv run python -m playwright install chromium`, "
-        "or set PAVESCAN_SKIP_A11Y=1 to skip this gate on purpose.",
-        pytrace=False,
-    )
+MISSING_PLAYWRIGHT = (
+    "Playwright is missing, so the accessibility gate did not run. Install it with "
+    "`uv pip install -r requirements-dev.txt` and "
+    "`uv run python -m playwright install chromium`, "
+    "or set PAVESCAN_SKIP_A11Y=1 to skip this gate on purpose."
+)
 
-from playwright.sync_api import sync_playwright
+# Neither `importorskip` nor a module-level failure. A skip made this gate
+# invisible -- one "s" inside a green suite -- and failing at import time would
+# have been a collection error, which stops every other test in the repo from
+# running just because a browser is missing. So each of this file's own tests
+# fails, carrying the line that says how to fix it, and the suite finishes.
+if _playwright_missing() and os.environ.get("PAVESCAN_SKIP_A11Y") == "1":
+    pytest.skip(
+        "PAVESCAN_SKIP_A11Y=1: the accessibility gate was deliberately not run",
+        allow_module_level=True,
+    )
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -88,6 +90,16 @@ def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return int(s.getsockname()[1])
+
+
+@pytest.fixture(scope="module", autouse=True)
+def playwright_required() -> None:
+    """Fail every test in this file, once, when the browser is not installed.
+
+    Autouse so no test can be added later that forgets to ask for it.
+    """
+    if _playwright_missing():
+        pytest.fail(MISSING_PLAYWRIGHT, pytrace=False)
 
 
 @pytest.fixture(scope="module")
@@ -161,6 +173,8 @@ def browser(app_url):
     reduced-motion test did open its own at first and failed with "Sync API
     inside the asyncio loop", which is what that error actually means.
     """
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         b = p.chromium.launch()
         yield b
