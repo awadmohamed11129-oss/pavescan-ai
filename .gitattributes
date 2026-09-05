@@ -1,0 +1,16 @@
+# Binary files, declared rather than guessed. Git's own heuristic gets these
+# right today, but it decides per blob from the first 8000 bytes, so it is a
+# guess that can change under us -- and the one that matters most,
+# docs/example-report.pdf, is regenerated on every report change. A PDF or a
+# model that git decides is text gets CRLF injected on a Windows checkout with
+# core.autocrlf=true, and the corruption is silent until something reads it.
+*.pdf binary
+*.onnx binary
+*.pt binary
+*.jpg binary
+*.png binary
+*.gif binary
+*.mp4 binary
+
+# Directory-scoped rules still apply on top of these: data/osm_cache holds
+# LF-only .graphml, deploy/vps pins its shell kit to LF.
