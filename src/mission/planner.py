@@ -38,6 +38,7 @@ MAV_FRAME_GLOBAL_RELATIVE_ALT = 3
 # Data classes
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class MissionSummary:
     """Summary of a planned mission."""
@@ -62,12 +63,16 @@ class MissionSummary:
 # Core calculations
 # ---------------------------------------------------------------------------
 
+
 def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Return the great-circle distance in meters between two GPS points."""
     lat1, lon1, lat2, lon2 = (math.radians(v) for v in (lat1, lon1, lat2, lon2))
     dlat = lat2 - lat1
     dlon = lon2 - lon1
-    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    )
     return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
 
 
@@ -76,7 +81,9 @@ def route_distance(waypoints: list[tuple[float, float]]) -> float:
     if len(waypoints) < 2:
         return 0.0
     return sum(
-        haversine(waypoints[i][0], waypoints[i][1], waypoints[i + 1][0], waypoints[i + 1][1])
+        haversine(
+            waypoints[i][0], waypoints[i][1], waypoints[i + 1][0], waypoints[i + 1][1]
+        )
         for i in range(len(waypoints) - 1)
     )
 
@@ -88,8 +95,11 @@ def flight_time(distance_m: float, speed_ms: float, num_passes: int = 1) -> floa
     return (distance_m * num_passes) / speed_ms
 
 
-def ground_coverage(altitude_m: float, hfov_deg: float = DEFAULT_HFOV_DEG,
-                    vfov_deg: float = DEFAULT_VFOV_DEG) -> tuple[float, float]:
+def ground_coverage(
+    altitude_m: float,
+    hfov_deg: float = DEFAULT_HFOV_DEG,
+    vfov_deg: float = DEFAULT_VFOV_DEG,
+) -> tuple[float, float]:
     """Ground footprint of a single photo at the given altitude.
 
     Returns:
@@ -100,8 +110,9 @@ def ground_coverage(altitude_m: float, hfov_deg: float = DEFAULT_HFOV_DEG,
     return width, height
 
 
-def photo_interval(altitude_m: float, overlap_pct: float,
-                   vfov_deg: float = DEFAULT_VFOV_DEG) -> float:
+def photo_interval(
+    altitude_m: float, overlap_pct: float, vfov_deg: float = DEFAULT_VFOV_DEG
+) -> float:
     """Distance between consecutive photos along the route (meters).
 
     Based on the along-track ground coverage and desired overlap.
@@ -117,8 +128,9 @@ def num_photos(distance_m: float, interval_m: float) -> int:
     return max(1, math.ceil(distance_m / interval_m) + 1)
 
 
-def coverage_area(distance_m: float, altitude_m: float,
-                  hfov_deg: float = DEFAULT_HFOV_DEG) -> float:
+def coverage_area(
+    distance_m: float, altitude_m: float, hfov_deg: float = DEFAULT_HFOV_DEG
+) -> float:
     """Approximate survey coverage area in square meters.
 
     Simplified as: route_distance * swath_width.
@@ -127,7 +139,9 @@ def coverage_area(distance_m: float, altitude_m: float,
     return distance_m * width
 
 
-def check_battery(flight_time_s: float, max_flight_min: float = DEFAULT_MAX_FLIGHT_MIN) -> tuple[bool, float]:
+def check_battery(
+    flight_time_s: float, max_flight_min: float = DEFAULT_MAX_FLIGHT_MIN
+) -> tuple[bool, float]:
     """Check if the mission fits within battery life.
 
     Returns:
@@ -143,6 +157,7 @@ def check_battery(flight_time_s: float, max_flight_min: float = DEFAULT_MAX_FLIG
 # ---------------------------------------------------------------------------
 # High-level planner
 # ---------------------------------------------------------------------------
+
 
 def plan_mission(
     waypoints: list[tuple[float, float]],
@@ -181,6 +196,7 @@ def plan_mission(
 # ---------------------------------------------------------------------------
 # ArduPilot .waypoints export (QGC WPL 110)
 # ---------------------------------------------------------------------------
+
 
 def generate_waypoints_file(
     waypoints: list[tuple[float, float]],
@@ -238,6 +254,7 @@ def generate_waypoints_file(
 # ---------------------------------------------------------------------------
 # Formatting helpers (for UI display)
 # ---------------------------------------------------------------------------
+
 
 def format_distance(meters: float) -> str:
     """Human-readable distance string."""

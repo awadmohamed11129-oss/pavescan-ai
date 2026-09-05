@@ -31,7 +31,9 @@ from PIL import Image
 GRID_POINTS = 41
 
 
-def load_yolo_labels(label_path: Path, img_w: int, img_h: int) -> list[tuple[int, list[float]]]:
+def load_yolo_labels(
+    label_path: Path, img_w: int, img_h: int
+) -> list[tuple[int, list[float]]]:
     """Read a YOLO label file as (class_id, [x1, y1, x2, y2]) in pixels.
 
     Accepts both label formats: 4 coordinates are a detection box in
@@ -70,8 +72,10 @@ def load_yolo_labels(label_path: Path, img_w: int, img_h: int) -> list[tuple[int
 
 def box_iou(b1, b2) -> float:
     """IoU between two xyxy boxes."""
-    x1 = max(b1[0], b2[0]); y1 = max(b1[1], b2[1])
-    x2 = min(b1[2], b2[2]); y2 = min(b1[3], b2[3])
+    x1 = max(b1[0], b2[0])
+    y1 = max(b1[1], b2[1])
+    x2 = min(b1[2], b2[2])
+    y2 = min(b1[3], b2[3])
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
     a1 = max(0.0, b1[2] - b1[0]) * max(0.0, b1[3] - b1[1])
     a2 = max(0.0, b2[2] - b2[0]) * max(0.0, b2[3] - b2[1])
@@ -135,9 +139,15 @@ def isotonic_calibration(confs, labels, grid) -> np.ndarray:
     return np.interp(np.asarray(grid, dtype=float), x_unique, fitted)
 
 
-def calibrate_yolo_model(model, val_imgs_dir: Path, val_lbls_dir: Path,
-                         imgsz: int = 1280, iou_thresh: float = 0.5,
-                         conf_thresh: float = 0.001, max_imgs: int | None = None) -> dict:
+def calibrate_yolo_model(
+    model,
+    val_imgs_dir: Path,
+    val_lbls_dir: Path,
+    imgsz: int = 1280,
+    iou_thresh: float = 0.5,
+    conf_thresh: float = 0.001,
+    max_imgs: int | None = None,
+) -> dict:
     """Run val inference, match preds to GT by IoU, fit isotonic on confidence -> P(TP)."""
     img_paths = sorted(val_imgs_dir.glob("*.jpg")) + sorted(val_imgs_dir.glob("*.png"))
     if max_imgs is not None:
@@ -150,13 +160,17 @@ def calibrate_yolo_model(model, val_imgs_dir: Path, val_lbls_dir: Path,
     n_gt = 0
     for i, img_path in enumerate(img_paths):
         if i % 25 == 0:
-            print(f"  Calibration progress: {i}/{len(img_paths)} images, {len(confs)} preds so far")
+            print(
+                f"  Calibration progress: {i}/{len(img_paths)} images, {len(confs)} preds so far"
+            )
         with Image.open(img_path) as im:
             img_w, img_h = im.size
         gts = load_yolo_labels(val_lbls_dir / (img_path.stem + ".txt"), img_w, img_h)
         n_gt += len(gts)
 
-        results = model.predict(str(img_path), conf=conf_thresh, imgsz=imgsz, verbose=False)
+        results = model.predict(
+            str(img_path), conf=conf_thresh, imgsz=imgsz, verbose=False
+        )
         if not results or results[0].boxes is None or len(results[0].boxes) == 0:
             continue
         boxes = results[0].boxes
@@ -169,7 +183,9 @@ def calibrate_yolo_model(model, val_imgs_dir: Path, val_lbls_dir: Path,
             is_tp.append(tp)
 
     if len(confs) < 50:
-        raise RuntimeError(f"Too few predictions ({len(confs)}) for reliable calibration.")
+        raise RuntimeError(
+            f"Too few predictions ({len(confs)}) for reliable calibration."
+        )
 
     grid = np.linspace(0.001, 1.0, GRID_POINTS)
     calibrated = isotonic_calibration(confs, is_tp, grid)
@@ -231,8 +247,10 @@ def summarize(cal: dict) -> None:
         if row["precision"] is None:
             print(f"    conf >= {t}: no predictions")
             continue
-        print(f"    conf >= {t}: P={row['precision']:.4f}  R={row['recall']:.4f}  "
-              f"({row['n_predictions']} preds)")
+        print(
+            f"    conf >= {t}: P={row['precision']:.4f}  R={row['recall']:.4f}  "
+            f"({row['n_predictions']} preds)"
+        )
     monotone = bool(np.all(np.diff(curve) >= -1e-9))
     print(f"  curve non-decreasing: {monotone}")
 
@@ -247,7 +265,9 @@ def main() -> None:
     ap.add_argument("--iou", type=float, default=0.5)
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--max-imgs", type=int, default=None)
-    ap.add_argument("--version", default="v2", help="stamped into the JSON as 'version'")
+    ap.add_argument(
+        "--version", default="v2", help="stamped into the JSON as 'version'"
+    )
     args = ap.parse_args()
 
     from ultralytics import YOLO

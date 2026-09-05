@@ -107,13 +107,15 @@ def test_box_iou():
 def test_match_claims_each_gt_once():
     gts = [(0, [0, 0, 100, 100])]
     preds = [
-        (0.9, 0, [0, 0, 100, 100]),    # perfect match, highest confidence
-        (0.8, 0, [2, 2, 98, 98]),      # also overlaps, but GT is taken
+        (0.9, 0, [0, 0, 100, 100]),  # perfect match, highest confidence
+        (0.8, 0, [2, 2, 98, 98]),  # also overlaps, but GT is taken
         (0.7, 0, [500, 500, 600, 600]),  # nowhere near
     ]
     out = match_frame(preds, gts, iou_thresh=0.5)
     assert out == [(0.9, 1), (0.8, 0), (0.7, 0)], out
-    print("[OK] each ground-truth box is claimed once, by the highest-confidence prediction")
+    print(
+        "[OK] each ground-truth box is claimed once, by the highest-confidence prediction"
+    )
 
 
 def test_match_requires_same_class():

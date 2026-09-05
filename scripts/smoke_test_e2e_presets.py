@@ -43,7 +43,9 @@ def run_detection(at: AppTest) -> tuple[int, str]:
     assert buttons, "Run Detection button not found"
     buttons[0].click()
     at.run()
-    assert not at.exception, f"exception during detection: {[e.value for e in at.exception]}"
+    assert not at.exception, (
+        f"exception during detection: {[e.value for e in at.exception]}"
+    )
     results = at.session_state["detection_results"]
     count = sum(len(r["result"]["detections"]) for r in results)
     success = " | ".join(s.value for s in at.success)
@@ -104,7 +106,9 @@ print(f"    -> {count_classic} detections | {msg}")
 check("640px" in msg, "success message reports 640px")
 
 print()
-print(f"COUNTS  balanced={count_balanced}  sahi={count_sahi}  classic640={count_classic}")
+print(
+    f"COUNTS  balanced={count_balanced}  sahi={count_sahi}  classic640={count_classic}"
+)
 if failures:
     print(f"E2E SMOKE TEST FAILED — {len(failures)} failure(s)")
     sys.exit(1)

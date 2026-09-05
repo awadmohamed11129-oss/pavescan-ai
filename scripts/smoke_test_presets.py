@@ -24,7 +24,12 @@ IMGSZ_OPTIONS = [640, 960, 1280, 1600]
 SAHI_SLICE_OPTIONS = [320, 480, 640, 800, 1024]
 
 REQUIRED_KEYS = {
-    "confidence", "imgsz", "use_tta", "use_sahi", "sahi_slice_size", "use_wbf",
+    "confidence",
+    "imgsz",
+    "use_tta",
+    "use_sahi",
+    "sahi_slice_size",
+    "use_wbf",
     "ensemble_version",
 }
 ENSEMBLE_VERSION_OPTIONS = {"auto", "v1", "v2", "v3"}
@@ -51,7 +56,10 @@ def check(condition: bool, message: str) -> None:
 
 
 print("== preset inventory ==")
-check(len(DETECTION_PRESETS) == 6, f"exactly 6 presets defined (got {len(DETECTION_PRESETS)})")
+check(
+    len(DETECTION_PRESETS) == 6,
+    f"exactly 6 presets defined (got {len(DETECTION_PRESETS)})",
+)
 check(CUSTOM_PRESET not in DETECTION_PRESETS, "Custom is not a values preset")
 check(DEFAULT_PRESET in DETECTION_PRESETS, f"default preset '{DEFAULT_PRESET}' exists")
 
@@ -61,10 +69,14 @@ for name, preset in DETECTION_PRESETS.items():
     check(set(values) == REQUIRED_KEYS, f"{name}: keys == required knob set")
     check(
         CONFIDENCE_MIN <= values["confidence"] <= CONFIDENCE_MAX
-        and round((values["confidence"] - CONFIDENCE_MIN) / CONFIDENCE_STEP, 6) % 1 == 0,
+        and round((values["confidence"] - CONFIDENCE_MIN) / CONFIDENCE_STEP, 6) % 1
+        == 0,
         f"{name}: confidence {values['confidence']} on slider grid",
     )
-    check(values["imgsz"] in IMGSZ_OPTIONS, f"{name}: imgsz {values['imgsz']} is a widget option")
+    check(
+        values["imgsz"] in IMGSZ_OPTIONS,
+        f"{name}: imgsz {values['imgsz']} is a widget option",
+    )
     check(
         values["sahi_slice_size"] in SAHI_SLICE_OPTIONS,
         f"{name}: sahi_slice_size {values['sahi_slice_size']} is a widget option",
@@ -98,7 +110,10 @@ sig_params = set(inspect.signature(run_ensemble_inference).parameters)
 # use_tta -> augment, use_wbf -> fusion_method; the rest map by name.
 mapped = {"confidence", "imgsz", "use_sahi", "sahi_slice_size"}
 check(mapped <= sig_params, "direct-name knobs exist in signature")
-check({"augment", "fusion_method"} <= sig_params, "augment + fusion_method exist for TTA/WBF")
+check(
+    {"augment", "fusion_method"} <= sig_params,
+    "augment + fusion_method exist for TTA/WBF",
+)
 
 print()
 if failures:

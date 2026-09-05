@@ -12,7 +12,9 @@ import zipfile
 from pathlib import Path
 from urllib.request import urlopen
 
-CRACK_SEG_URL = "https://github.com/ultralytics/assets/releases/download/v0.0.0/crack-seg.zip"
+CRACK_SEG_URL = (
+    "https://github.com/ultralytics/assets/releases/download/v0.0.0/crack-seg.zip"
+)
 SAMPLE_DIR = Path(__file__).resolve().parent.parent / "data" / "sample"
 NUM_SAMPLES = 10  # how many images to extract
 
@@ -29,8 +31,7 @@ def main():
     with zipfile.ZipFile(zip_bytes) as zf:
         # Get test images first (most representative), then train
         image_files = [
-            f for f in zf.namelist()
-            if f.endswith(".jpg") and "images/" in f
+            f for f in zf.namelist() if f.endswith(".jpg") and "images/" in f
         ]
 
         # Prefer test images

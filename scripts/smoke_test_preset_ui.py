@@ -90,7 +90,9 @@ def fresh_apptest(with_results: bool = False) -> AppTest:
 
 def run_checked(at: AppTest, label: str) -> AppTest:
     at.run()
-    check(not at.exception, f"{label}: no exception ({[e.value for e in at.exception]})")
+    check(
+        not at.exception, f"{label}: no exception ({[e.value for e in at.exception]})"
+    )
     return at
 
 
@@ -108,7 +110,10 @@ print("== scenario 2: preset applies values ==")
 at.sidebar.selectbox(key="detection_preset").select("Max Recall (SAHI)")
 run_checked(at, "select Max Recall")
 values = DETECTION_PRESETS["Max Recall (SAHI)"]["values"]
-check(at.sidebar.slider(key="confidence").value == values["confidence"], "confidence -> 0.10")
+check(
+    at.sidebar.slider(key="confidence").value == values["confidence"],
+    "confidence -> 0.10",
+)
 check(at.sidebar.toggle(key="use_sahi").value is True, "SAHI turned on")
 check(
     at.sidebar.select_slider(key="sahi_slice_size").value == values["sahi_slice_size"],
@@ -143,13 +148,18 @@ at = run_checked(fresh_apptest(with_results=True), "run with fabricated results"
 radio = at.sidebar.radio(key="display_style")
 check(radio.value == "Cluster cards", "display defaults to Cluster cards")
 headers = [x.label for x in at.expander]
-check(any("regions" in h and "detections" not in h for h in headers),
-      f"cluster-cards header shows regions ({headers})")
+check(
+    any("regions" in h and "detections" not in h for h in headers),
+    f"cluster-cards header shows regions ({headers})",
+)
 
 at.sidebar.radio(key="display_style").set_value("Raw boxes")
 run_checked(at, "switch to Raw boxes")
 headers = [x.label for x in at.expander]
-check(any("1 detections" in h for h in headers), f"raw header shows detections ({headers})")
+check(
+    any("1 detections" in h for h in headers),
+    f"raw header shows detections ({headers})",
+)
 check(len(at.dataframe) == 1, "raw mode renders exactly one table (no cluster cards)")
 captions = " | ".join(c.value for c in at.caption)
 check("Unfiltered raw model output" in captions, "raw-mode caption present")
@@ -159,10 +169,15 @@ check(len(override_buttons) == 0, "no inspector override buttons in raw mode")
 at.sidebar.radio(key="display_style").set_value("Both")
 run_checked(at, "switch to Both")
 headers = [x.label for x in at.expander]
-check(any("regions" in h and "detections" in h for h in headers),
-      f"both-mode header shows regions + detections ({headers})")
+check(
+    any("regions" in h and "detections" in h for h in headers),
+    f"both-mode header shows regions + detections ({headers})",
+)
 override_buttons = [b for b in at.button if b.key and b.key.startswith("override_")]
-check(len(override_buttons) == 4, "cluster cards (4 override buttons) present in Both mode")
+check(
+    len(override_buttons) == 4,
+    "cluster cards (4 override buttons) present in Both mode",
+)
 
 print()
 if failures:
