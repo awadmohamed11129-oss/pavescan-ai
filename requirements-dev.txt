@@ -10,3 +10,11 @@
 # Pinned to the version every worktree already runs, so adding this file
 # changes no existing environment.
 pytest==9.1.1
+
+# Drives a real Chromium for tests/test_a11y_keyboard.py -- the keyboard and
+# alt-text gate, which is the only check in this suite that reads rendered
+# markup. Undeclared until now, so it was simply absent everywhere and the gate
+# skipped in silence; that is how B6's ten appendix crops reached master with no
+# alt text on 2026-09-03. The browser itself is a separate download:
+#   uv run python -m playwright install chromium
+playwright==1.62.0

@@ -6,12 +6,19 @@ reaches a control, whether the focused control is *visibly* focused, and whether
 an image announces anything. Streamlit generates the markup, so none of that can
 be read off the Python source -- it has to be rendered and driven.
 
-Skipped unless Playwright is installed, which it is not in the app's own
-environment. That is deliberate: this is a dev-tooling check, and the brief for
-the accessibility pass allowed dev-only test tooling and nothing else. To run it:
+Requires Playwright, and fails without it. It used to `importorskip`, and that
+silent skip is how ten evidence-appendix crops reached master on 2026-09-03
+announcing nothing: the file reported a single "s", the suite reported green,
+and nobody read the two together as "this check never ran". Playwright is
+declared in `requirements-dev.txt` for that reason. To run it:
 
-    uv run --with playwright python -m playwright install chromium
-    uv run --with playwright --with pytest python -m pytest tests/test_a11y_keyboard.py
+    uv pip install -r requirements-dev.txt
+    uv run python -m playwright install chromium
+    uv run pytest tests/test_a11y_keyboard.py
+
+Set PAVESCAN_SKIP_A11Y=1 to opt out on purpose. That is still a skip, but it is
+one somebody chose and can be found in the environment, which a missing package
+never was.
 
 What it does NOT check is in the ledger: it is an automated proxy, and no
 automated proxy is a screen-reader session with a person driving it.
@@ -19,6 +26,7 @@ automated proxy is a screen-reader session with a person driving it.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import socket
 import subprocess
@@ -30,7 +38,31 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("playwright.sync_api", reason="a11y checks need Playwright")
+
+def _playwright_missing() -> bool:
+    # find_spec imports the parent package, so an absent `playwright` raises
+    # here rather than answering None.
+    try:
+        return importlib.util.find_spec("playwright.sync_api") is None
+    except ModuleNotFoundError:
+        return True
+
+
+# Not `importorskip`: a gate that cannot run has to say so loudly enough to stop
+# the run, because a skip inside a green suite is indistinguishable from a pass.
+if _playwright_missing():
+    if os.environ.get("PAVESCAN_SKIP_A11Y") == "1":
+        pytest.skip(
+            "PAVESCAN_SKIP_A11Y=1: the accessibility gate was deliberately not run",
+            allow_module_level=True,
+        )
+    pytest.fail(
+        "Playwright is missing, so the accessibility gate did not run. Install it with "
+        "`uv pip install -r requirements-dev.txt` and "
+        "`uv run python -m playwright install chromium`, "
+        "or set PAVESCAN_SKIP_A11Y=1 to skip this gate on purpose.",
+        pytrace=False,
+    )
 
 from playwright.sync_api import sync_playwright
 
