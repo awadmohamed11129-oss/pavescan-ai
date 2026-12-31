@@ -49,3 +49,11 @@ def test_a_box_with_room_still_runs_inference(monkeypatch):
 def test_required_mb_carries_a_real_margin():
     assert mb.required_mb() > mb.MEASURED_INFERENCE_PEAK_MB
     assert mb.SAFETY_FACTOR >= 1.1
+
+
+def test_community_cloud_assumes_its_floor_without_any_setting(monkeypatch):
+    monkeypatch.setattr(mb, "on_community_cloud", lambda: True)
+    assert mb.budget_mb() == mb.COMMUNITY_CLOUD_FLOOR_MB
+    assert mb.live_inference_fits() is False
+    monkeypatch.setenv(mb.BUDGET_ENV, str(mb.required_mb()))
+    assert mb.live_inference_fits() is True

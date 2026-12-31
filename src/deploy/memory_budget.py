@@ -14,14 +14,16 @@ to spare and one upload does not fit at all — and when it does not fit, the
 process is killed, which takes the demo down with it for everyone.
 
 This module exists so that outcome is a sentence instead of a crash. It is OFF
-unless `PAVESCAN_MEMORY_BUDGET_MB` is set, so every environment that does not opt
-in — local, Docker, Oracle — behaves exactly as it did before this file existed.
+unless `PAVESCAN_MEMORY_BUDGET_MB` is set, or the app is running on Streamlit
+Community Cloud, where the documented 690 MB floor is assumed. Local, Docker and
+Oracle behave exactly as they did before this file existed.
 Nothing here changes a detection, a figure, or an output.
 """
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 # Peak RSS of the "browse the demo, then run one photo through the default
 # ensemble" path, measured end to end rather than estimated from model sizes.
@@ -36,12 +38,22 @@ SAFETY_FACTOR = 1.15
 
 BUDGET_ENV = "PAVESCAN_MEMORY_BUDGET_MB"
 
+# Community Cloud checks every app out under this folder. Assuming its memory
+# floor there means a visitor's upload cannot take the demo down even when
+# nobody has set the budget by hand. Setting the budget still overrides it.
+COMMUNITY_CLOUD_ROOT = "/mount/src/"
+COMMUNITY_CLOUD_FLOOR_MB = 690
+
+
+def on_community_cloud() -> bool:
+    return Path(__file__).resolve().as_posix().startswith(COMMUNITY_CLOUD_ROOT)
+
 
 def budget_mb() -> int | None:
     """The deployment's declared memory budget, or None when it declared none."""
     raw = os.environ.get(BUDGET_ENV, "").strip()
     if not raw:
-        return None
+        return COMMUNITY_CLOUD_FLOOR_MB if on_community_cloud() else None
     try:
         value = int(float(raw))
     except ValueError:
