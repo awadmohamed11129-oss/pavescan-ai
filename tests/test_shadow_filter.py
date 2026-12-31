@@ -102,8 +102,9 @@ def test_flagging_never_deletes_and_downgrades():
     crack_img = _add_sharp_crack(_asphalt())
     dets = [_det(BAND_BBOX, conf=0.4), _det(CRACK_BBOX, conf=0.3)]
     # Score det 0 on the band image, det 1 on the crack image, via two calls.
-    flag_suspected_shadows(band_img, dets[:1])
-    flag_suspected_shadows(crack_img, dets[1:])
+    cut = SHADOW_SCORE_THRESHOLD
+    flag_suspected_shadows(band_img, dets[:1], threshold=cut)
+    flag_suspected_shadows(crack_img, dets[1:], threshold=cut)
 
     assert len(dets) == 2  # nothing removed, ever
     flagged, clean = dets[0], dets[1]
@@ -115,6 +116,15 @@ def test_flagging_never_deletes_and_downgrades():
     assert "shadow_suspect" not in clean
     assert clean["confidence"] == pytest.approx(0.3)  # untouched
     assert "shadow_score" in clean  # every det gets its score stamped
+
+
+def test_default_scores_but_never_downgrades():
+    """The shipped default must not halve a finding's confidence."""
+    det = _det(BAND_BBOX, conf=0.4)
+    flag_suspected_shadows(_add_soft_band(_asphalt()), [det])
+    assert det["shadow_score"] >= SHADOW_SCORE_THRESHOLD
+    assert "shadow_suspect" not in det
+    assert det["confidence"] == pytest.approx(0.4)
 
 
 def test_tiny_bbox_is_safe():

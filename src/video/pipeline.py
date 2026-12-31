@@ -29,6 +29,27 @@ IMGSZ = 1280
 JPEG_QUALITY = 85
 
 
+# The close-up crack model sometimes boxes a whole lane or a painted edge as one
+# "crack". On the demo drive all 25 of these above 4.3% of the frame were junk,
+# about 20 of them the same bus-lane edge counted again and again. Only this
+# model's generic class is cut: big boxes from the dashcam-trained model did
+# hold real cracks. Video scans only; in a close-up photo a crack fills the frame.
+MAX_GENERIC_CRACK_FRAC = 0.043
+
+
+def drop_frame_sized_cracks(records: list[dict], frame_area: float) -> list[dict]:
+    """Copy of records without generic "crack" boxes too big to be one crack."""
+
+    def keep(det: dict) -> bool:
+        x1, y1, x2, y2 = det["bbox"]
+        too_big = (x2 - x1) * (y2 - y1) > MAX_GENERIC_CRACK_FRAC * frame_area
+        return not (det["class_name"] == "crack" and too_big)
+
+    return [
+        {**r, "detections": [d for d in r["detections"] if keep(d)]} for r in records
+    ]
+
+
 def _json_safe(obj):
     """Recursively make an inference output JSON-serializable.
 
@@ -176,6 +197,9 @@ def run_scan(
 
         by_file = {r["file"]: r for r in records}
         ordered = [by_file[f["file"]] for f in frames if f["file"] in by_file]
+        if ordered:
+            h, w = cv2.imread(str(frames_dir / ordered[0]["file"])).shape[:2]
+            ordered = drop_frame_sized_cracks(ordered, w * h)
         defects = dedup_detections(ordered, merge_radius_m=merge_radius_m)
         results = {
             "schema_version": SCHEMA_VERSION,

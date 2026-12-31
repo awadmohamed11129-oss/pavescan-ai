@@ -221,3 +221,17 @@ def test_best_frame_ranked_by_pre_downgrade_confidence():
 
     assert len(defects) == 1
     assert defects[0]["best_frame"] == "strong.jpg"
+
+
+def test_frame_sized_generic_cracks_are_dropped():
+    from src.video.pipeline import drop_frame_sized_cracks
+
+    def det(name, w, h):
+        return {"class_name": name, "bbox": [0, 0, w, h]}
+
+    small, lane = det("crack", 100, 100), det("crack", 500, 500)
+    real = det("Longitudinal_Crack", 500, 500)
+    records = [{"file": "f0.jpg", "detections": [small, lane, real]}]
+    kept = drop_frame_sized_cracks(records, 2560 * 1440)
+    assert kept[0]["detections"] == [small, real]
+    assert len(records[0]["detections"]) == 3  # the caller's records are untouched

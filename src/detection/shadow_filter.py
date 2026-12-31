@@ -47,6 +47,14 @@ SHADOW_SCORE_THRESHOLD = 0.60
 # Re-measured 2026-08-23 after the state_dict migration: 659 detections,
 # 1 flagged, same image, p=0.996 — the baseline reproduces exactly.
 SHADOW_JUDGE_THRESHOLD = 0.95
+# Default cut for flag_suspected_shadows. None = score only, never flag.
+# Turned off 2026-12-31: the six "real shadow" labels the judge was trained
+# and accepted on (dashcam-samples/shadow-fp-2026-08-17) are jagged
+# longitudinal cracks, so it learned to call cracks shadows. On 80 demo
+# findings labelled by eye without seeing the scores, it flagged 41 of 50
+# clear cracks and 1 of 2 real shadows; the heuristic caught 0 of 2. Turn it
+# back on only with a judge validated on real dashcam shadows.
+SHADOW_FLAG_THRESHOLD: float | None = None
 
 # Same location model.py uses (kept local: model.py imports this module, so
 # importing MODELS_DIR from it would be a cycle).
@@ -427,10 +435,11 @@ def flag_suspected_shadows(
     threshold: float | None = None,
     conf_factor: float = SHADOW_CONF_FACTOR,
 ) -> list[dict]:
-    """Stamp every detection with its shadow score; tag + downgrade suspects.
+    """Stamp every detection with its shadow score; optionally tag suspects.
 
-    ``threshold=None`` (default) uses each score's own scorer threshold
-    (judge vs heuristic — their scales differ); pass a float to override.
+    ``threshold=None`` (default) uses SHADOW_FLAG_THRESHOLD, which is off
+    (see its comment): scores are recorded and nothing is downgraded. Pass a
+    float to flag anyway.
 
     Mutates the detection dicts in place (same contract as apply_calibration):
     - every detection gets ``shadow_score``
@@ -438,16 +447,12 @@ def flag_suspected_shadows(
       ``confidence_raw``, and ``confidence`` multiplied by ``conf_factor``.
     Never removes a detection. Returns the same list.
     """
+    cut = SHADOW_FLAG_THRESHOLD if threshold is None else threshold
     for det in detections:
         result = score_shadow(image_bgr, det)
         det["shadow_score"] = result["score"]
         det["shadow_signals"] = result["signals"]
-        cut = (
-            threshold
-            if threshold is not None
-            else result.get("flag_threshold", SHADOW_SCORE_THRESHOLD)
-        )
-        if result["score"] >= cut:
+        if cut is not None and result["score"] >= cut:
             det["shadow_suspect"] = True
             det["confidence_raw"] = det["confidence"]
             det["confidence"] = det["confidence"] * conf_factor
