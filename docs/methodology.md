@@ -14,7 +14,7 @@ Safety priority is a separate rule set. Rule 1 puts potholes at the head of the 
 
 Road-surface gating runs before classification. It can remove detections outside a trustworthy road mask. It fails open when the scene is unsuitable. (Source: `src/detection/road_gating.py:1-15,138-181`.)
 
-The shadow judge flags and downgrades detections but does not remove them. Shadow suspects remain part of scoring. The manhole judge also flags rather than deletes, but the report removes manhole suspects before summaries and PCI because covers are infrastructure. (Source: `src/detection/shadow_filter.py:3-13,405-434`; `src/detection/manhole_filter.py:3-23`; `src/reporting/generator.py:445-450,481-493`.)
+The shadow judge records a score but has flagged nothing by default since 2026-12-31, because it was calling real cracks shadows. The manhole judge also flags rather than deletes, but the report removes manhole suspects before summaries and PCI because covers are infrastructure. (Source: `src/detection/shadow_filter.py:3-13,405-434`; `src/detection/manhole_filter.py:3-23`; `src/reporting/generator.py:445-450,481-493`.)
 
 For video, union-find deduplication collapses nearby same-class sightings into unique defects. Judge flags are propagated across all sightings in a cluster. (Source: `src/video/dedup.py:1-7,45-106`.)
 

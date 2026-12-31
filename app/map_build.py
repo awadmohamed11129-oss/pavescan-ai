@@ -250,7 +250,7 @@ def _popup_html(
     # and without it the whole Streamlit app would load *inside* the popup.
     #
     # The link appears only when the defect's frame actually shipped a picture.
-    # 385 defects sit on 693 frames and 20 of those frames ship rendered, so
+    # 361 defects sit on 693 frames and 20 of those frames ship rendered, so
     # offering "Open this defect" on every marker would be a promise the
     # four-stage page cannot keep on most of them -- the reader would click
     # through to a caption explaining that there is nothing to show. Photo

@@ -10,8 +10,8 @@ lists and print different street PCIs.
 
 So the exclusion, the cache key and the call all live here.
 
-**Covers are dropped before matching.** The Report scores 377 defects, not the
-raw 385, and the street segments have to score the same set or the two cuts of
+**Covers are dropped before matching.** The Report scores 353 defects, not the
+raw 361, and the street segments have to score the same set or the two cuts of
 the route stop being comparable.
 
 **The result is memoised per scan.** A cold OpenStreetMap fetch is about 94

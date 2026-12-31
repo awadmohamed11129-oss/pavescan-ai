@@ -43,7 +43,7 @@ Each completed frame is appended to `detections.jsonl`. A rerun skips finished f
 
 The road gate is applied before severity classification. It keeps damage only when the road mask is trustworthy. Missing models, inference errors, weak road coverage, and non-scene close-ups fail open. Enclosed holes are filled because damaged pavement may be segmented as non-road. A hood mask is estimated from the clip and removed after hole filling. (Source: `src/detection/road_gating.py:1-15,24-56`; `src/detection/model.py:1238-1256`.)
 
-The shadow and manhole judges then tag individual detections. They do not delete detections. Both halve the displayed confidence while preserving `confidence_raw`. Reports later exclude manhole suspects because a utility cover is infrastructure. Shadow suspects remain reviewable and remain in PCI. (Source: `src/detection/shadow_filter.py:3-13,62-63`; `src/detection/manhole_filter.py:3-23,117-118`; `src/reporting/generator.py:445-450,481-493`.)
+The manhole judge then tags individual detections. It does not delete them; it halves the displayed confidence while preserving `confidence_raw`. The shadow judge still records a score, but its flagging has been off by default since 2026-12-31. Reports later exclude manhole suspects because a utility cover is infrastructure. Shadow suspects remain reviewable and remain in PCI. (Source: `src/detection/shadow_filter.py:3-13,62-63`; `src/detection/manhole_filter.py:3-23,117-118`; `src/reporting/generator.py:445-450,481-493`.)
 
 ### Cross-frame deduplication
 

@@ -16,7 +16,6 @@ from pathlib import Path
 
 import pytest
 
-from src.detection.taxonomy import SAFETY_PRIORITIES
 from src.mapping.streets import street_by_frame
 from src.reporting import mms
 from src.reporting.counts import defect_counts
@@ -210,8 +209,8 @@ def street_matched_features():
     return defect_features(counted, _by_frame(segments))
 
 
-def test_the_demo_scan_yields_twenty_work_orders(street_matched_features):
-    """G4 on the real cut: 20 rows, one per (street, priority) actually present.
+def test_the_demo_scan_yields_its_work_orders(street_matched_features):
+    """G4 on the real cut: 22 rows, one per (street, priority) actually present.
 
     Pinned rather than merely self-consistent. A regression in street matching
     or in the grouping key moves this number, and a silent move is exactly what
@@ -225,18 +224,18 @@ def test_the_demo_scan_yields_twenty_work_orders(street_matched_features):
         for f in street_matched_features
     }
 
-    assert len(rows) == 20
+    assert len(rows) == 22
     assert len(rows) == len(expected_pairs)
 
 
 def test_the_work_orders_account_for_every_scored_defect(street_matched_features):
-    """377 scored defects in, 377 across the rows -- none dropped, none double-counted.
+    """353 scored defects in, 353 across the rows -- none dropped, none double-counted.
 
-    377 is canonical: 385 found, 8 flagged utility covers excluded.
+    353 is canonical: 361 found, 8 flagged utility covers excluded.
     """
     rows = work_orders(street_matched_features)
 
-    assert sum(r["n_defects"] for r in rows) == 377
+    assert sum(r["n_defects"] for r in rows) == 353
 
 
 def test_the_real_csv_opens_with_every_row(street_matched_features):
@@ -244,8 +243,8 @@ def test_the_real_csv_opens_with_every_row(street_matched_features):
 
     rows = list(csv.DictReader(io.StringIO(blob.decode("utf-8"))))
 
-    assert len(rows) == 20
-    assert sum(int(r["n_defects"]) for r in rows) == 377
+    assert len(rows) == 22
+    assert sum(int(r["n_defects"]) for r in rows) == 353
     # Critical first: the sheet is read top-down by someone deciding what goes
     # out this morning.
     assert rows[0]["safety_priority"] == "critical"
@@ -327,34 +326,16 @@ def test_no_shipped_defect_carries_another_priority_s_action():
 
     They did not before B-Phase 7. `dedup_detections` took the worst priority
     across a defect's sightings while keeping the highest-confidence sighting's
-    action, so 25 of the 385 came out mismatched -- 20 promoted routine ->
-    monitor, three routine -> urgent, one monitor -> urgent, and one monitor ->
-    critical. That last one is the scan's only CRITICAL defect and therefore row
-    one of the work-order sheet, where it read "Include in next maintenance
-    cycle; monitor for progression".
-
-    The dedup bug is fixed at source. The shipped fixture was written by the old
-    code and cannot be re-derived -- only the deduped `results.json` is in the
-    repo, not the per-frame `detections.jsonl` those defects were merged from --
-    so the 25 were repaired the same way `apply_priority_overrides` repairs a
-    priority it changes: the action comes from the priority's own bucket. No
-    defect changed urgency, and nothing was invented to fill the gap.
+    action, so 25 of the then-385 came out mismatched. That was fixed at source,
+    and the bundled scan has been a fresh run of the fixed code since 2026-12-31.
     """
     if not DEMO_RESULTS.exists():
         pytest.skip("bundled demo scan not available")
 
     payload = json.loads(DEMO_RESULTS.read_text(encoding="utf-8"))
-    bucket_actions = {p["action"] for p in SAFETY_PRIORITIES.values()}
-
     mismatched = [
         d
         for d in payload["defects"]
         if d.get("safety_priority") != d.get("original_safety_priority")
     ]
     assert not mismatched, f"{len(mismatched)} defect(s) split priority from action"
-
-    # And the repaired rows really do carry their bucket's action.
-    repaired = [
-        d for d in payload["defects"] if d.get("recommended_action") in bucket_actions
-    ]
-    assert len(repaired) == 25

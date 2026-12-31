@@ -73,7 +73,7 @@ st.caption(
 
 # Covers out before the road is scored -- see map_build.scored_segments. The
 # pins already filtered them; the polyline used to not, so the same page
-# coloured the road from 385 defects and pinned 377 of them.
+# coloured the road from 361 defects and pinned 353 of them.
 segments = scored_segments(scan_defects, scan_coords)
 features = segment_features(segments, scan_coords) if segments else []
 

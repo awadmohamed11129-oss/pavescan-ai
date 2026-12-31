@@ -92,3 +92,9 @@ deploy/bench/_logs/
 # Label crops are frames the repository does not publish: the row is the label,
 # the crop is a regenerable view. Re-cut with scripts/labeler/cut_crops.py.
 data/labels/crops/
+
+# Downloaded map data; the publisher re-fetches it.
+data/publish_cache/
+
+# Plate and face finders; fetched by python -m src.privacy.models.
+models/privacy/

@@ -116,21 +116,24 @@ def test_demo_scan_summary_is_unchanged(demo_defects):
     left is a genuine high-severity Transverse_Crack. Totals and the severity
     column are untouched, which is the point - proof the change was confined
     to potholes rather than a claim that it was.
+
+    Re-pinned again on the 2026-12-31 rescan: the shadow judge no longer
+    downgrades real cracks and lane-sized boxes are dropped.
     """
     from src.detection.model import summarize_detections
 
     summary = summarize_detections(demo_defects)
 
-    assert summary["total_detections"] == 385
+    assert summary["total_detections"] == 361
     assert summary["by_priority"] == {
-        "critical": 1,
-        "urgent": 29,
-        "monitor": 108,
-        "routine": 247,
+        "critical": 5,
+        "urgent": 35,
+        "monitor": 168,
+        "routine": 153,
     }
     assert summary["suspected_potholes"] == 13
     assert summary["confirmed_potholes"] == 0
-    assert summary["by_severity"] == {"low": 252, "medium": 128, "high": 5}
+    assert summary["by_severity"] == {"low": 156, "medium": 192, "high": 13}
 
 
 def test_demo_scan_manhole_exclusions_are_unchanged(demo_defects):

@@ -69,7 +69,7 @@ def _network_score(defect_count: int) -> tuple[int, str]:
     """The drive's PCI, recomputed rather than written down.
 
     Scored over `counts.counted`, i.e. with the flagged utility covers already
-    out -- that is what makes it 85 Good. Passing the raw 385 defects instead
+    out -- that is what makes it 83. Passing the raw 361 defects instead
     scores the same drive 84 Satisfactory, which is how easy it is to publish a
     wrong headline here. The argument is only a cache key; the data comes from
     session state.
@@ -95,12 +95,12 @@ _DEMO_PCI, _DEMO_RATING = _network_score(len(scan_defects))
 # 3.6 km is 3,571 m, the length the sample units and the reporting segments
 # actually tile. The ingest manifest's odometer reads 3,489 m over the same
 # drive; B-Phase 5 measured why and picked this one. Never the odometer here.
-# The headline counts what the detector FOUND -- 385 on the bundled drive --
-# not what survived scoring. `counts.total` is 377, because defect_counts drops
+# The headline counts what the detector FOUND -- 361 on the bundled drive --
+# not what survived scoring. `counts.total` is 353, because defect_counts drops
 # the 8 detections the cover judge flagged as utility covers before it tallies
-# anything. Both numbers are canonical and they mean different things: 385
-# found, 377 scored, 8 excluded. Details below carries the split; putting 377
-# here would quietly restate a headline figure the whole project cites as 385.
+# anything. Both numbers are canonical and they mean different things: 361
+# found, 353 scored, 8 excluded. Details below carries the split; putting 353
+# here would quietly restate a headline figure the whole project cites as 361.
 st.title("PaveScan AI")
 st.markdown(f"### {len(scan_defects)} defects found in 3.6 km of Toronto road")
 st.caption("Filmed from a car windshield. No survey crew, no lane closure.")

@@ -111,7 +111,7 @@ def test_rating_for_matches_the_bands():
 
 
 def test_legacy_scorer_is_unchanged_on_the_bundled_demo_scan():
-    # Golden value on real data (385 defects). If the legacy default ever
+    # Golden value on real data (361 defects). If the legacy default ever
     # moves, this fails — which is the safety net for shipping the density
     # scorer default-OFF.
     import json
@@ -122,7 +122,7 @@ def test_legacy_scorer_is_unchanged_on_the_bundled_demo_scan():
         )
     )
     defects = results["defects"]
-    assert len(defects) == 385
+    assert len(defects) == 361
     assert compute_pci_score(defects) == (0, "Very Poor", "#FF1744")
 
 
@@ -427,7 +427,7 @@ def test_the_demo_scan_has_no_undersized_units():
     segments = segment_pci(defects, coords)
     units = score_sample_units(defects, coords)
     assert (len(segments), len(units)) == (38, 55)
-    assert network_pci(segments)[0] == 85
+    assert network_pci(segments)[0] == 83
     assert sum(s["length_m"] for s in segments) == pytest.approx(3571.4, abs=0.1)
 
 
@@ -488,17 +488,18 @@ def test_density_is_the_default_and_legacy_is_still_reachable():
 
     default_rows = segment_pci(defects, coords, 100.0)
     assert all(row["method"] == "density" for row in default_rows)
-    assert network_pci(default_rows)[0] == 85  # what the app shows now
+    assert network_pci(default_rows)[0] == 83  # what the app shows now
 
     legacy_rows = segment_pci(defects, coords, 100.0, method="legacy")
     assert all("method" not in row for row in legacy_rows)
-    # 68 until segments started breaking at clip boundaries, 69 after. The
+    # 68 until segments started breaking at clip boundaries, 69 after, 64 on the
+    # 2026-12-31 rescan. The
     # density row above did not move by a point, and that asymmetry is this
     # file's whole thesis: legacy scores each bucket on its own, so ANY change
     # to where the cuts fall changes its answer, while density reads a fixed
     # sample-unit grid and cannot. Neither number is quotable -- legacy is the
     # dead scorer, kept only as the demonstration.
-    assert network_pci(legacy_rows)[0] == 69
+    assert network_pci(legacy_rows)[0] == 64
 
 
 def test_the_segment_length_control_no_longer_moves_the_headline():

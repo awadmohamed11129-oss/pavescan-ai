@@ -202,16 +202,19 @@ def test_the_pothole_rows_of_the_golden_table_are_the_only_ones_that_moved():
 
 
 def test_the_demo_scans_non_pothole_priorities_never_moved():
-    """367 of the demo's 385 defects must survive the re-derivation untouched."""
+    """343 of the demo's 361 defects must survive the re-derivation untouched.
+
+    The golden rows are the 2026-12-31 rescan exactly as the scanner wrote it.
+    """
     golden = json.loads(
-        (FIXTURES / "demo_priority_golden_c6b11e5.json").read_text(encoding="utf-8")
+        (FIXTURES / "demo_priority_golden_rescan.json").read_text(encoding="utf-8")
     )
     current = json.loads(
         (Path(__file__).parent.parent / "data/demo/demo_scan/results.json").read_text(
             encoding="utf-8"
         )
     )["defects"]
-    assert len(current) == len(golden) == 385
+    assert len(current) == len(golden) == 361
 
     moved = [
         (row["i"], row["class_name"], row["safety_priority"], now["safety_priority"])

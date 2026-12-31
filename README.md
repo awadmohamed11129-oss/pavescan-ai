@@ -9,7 +9,7 @@ _Live demo runs on Streamlit Community Cloud's free tier. Recruiters: one-time G
 ![Three clicks from a cold start to a scored engineering report](assets/readme/three-clicks.gif)
 
 **Three clicks, 1.3 seconds, no upload.** A finished 3.6 km Toronto dashcam drive ships with the
-app: open it, see 377 scored defects on the map, read the PCI report. Nothing to install, nothing
+app: open it, see 353 scored defects on the map, read the PCI report. Nothing to install, nothing
 to wait for.
 
 A unified civil engineering platform that ingests pavement imagery from phones or dashcams, runs an ensemble of YOLO11 models for crack and pothole detection, scores severity via a multi-factor system informed by ASTM D6433, and produces interactive maps and engineering-grade PDF reports.
@@ -25,9 +25,9 @@ flowchart TD
   V["Dashcam .TS clips"] --> W["Background worker<br/>GPS from telemetry, OCR the<br/>on-screen display, sample every 5 m"]
   W --> D["Ensemble detection<br/>YOLO11 seg + det, SAHI, TTA, WBF"]
   D --> G["Road-surface gating<br/>SegFormer-b2 — anything off the<br/>pavement is dropped"]
-  G --> J["Trained judges<br/>shadow false-positives,<br/>utility covers"]
+  G --> J["Trained judges<br/>utility covers,<br/>suspected potholes"]
   J --> S["Severity + safety priority<br/>D6433-informed, inspector-overridable"]
-  S --> C["Dedup: 613 raw sightings<br/>to 385 unique defects"]
+  S --> C["Dedup: 584 raw sightings<br/>to 361 unique defects"]
   C --> M["Interactive map"]
   C --> R["PCI + PDF report"]
 ```
@@ -39,7 +39,7 @@ flowchart TD
 | | |
 |---|---|
 | ![Overview](assets/readme/overview.png) | ![Inspection map](assets/readme/map.png) |
-| **Overview** — every figure measured from the drive that ships with the app. | **Map** — 377 scored defects, sized by safety priority, on a dark basemap. |
+| **Overview** — every figure measured from the drive that ships with the app. | **Map** — 353 scored defects, sized by safety priority, on a dark basemap. |
 | ![Report](assets/readme/report.png) | ![Detection](assets/readme/detection.png) |
 | **Report** — network PCI, the four priority counts, worst segments by chainage. | **Detection** — four controls by default; twelve behind an Expert toggle. |
 
@@ -165,7 +165,7 @@ pavescan-ai/
 │   │   ├── clustering.py         # Defect-cluster grouping for the inspector view
 │   │   ├── road_gating.py        # SegFormer-B2 ONNX road-surface mask (fail-open)
 │   │   ├── manhole_filter.py     # Trained judge: utility covers, excluded from PCI
-│   │   ├── shadow_filter.py      # Trained judge: shadows cast on the road
+│   │   ├── shadow_filter.py      # Shadow judge (flagging off by default since 2026-12-31)
 │   │   ├── hood_calibration.py   # Auto-detects the car hood across a dashcam batch
 │   │   ├── calibration.py        # Confidence calibration
 │   │   └── presets.py            # Named bundles of the inference knobs
@@ -201,7 +201,7 @@ pavescan-ai/
 ├── tests/                        # 32 files, 346 tests
 ├── models/                       # .pt/.onnx (gitignored) + metrics_v*.json (committed)
 ├── data/
-│   ├── demo/                     # Bundled photos + the precomputed 385-defect scan
+│   ├── demo/                     # Bundled photos + the precomputed 361-defect scan
 │   ├── osm_cache/                # Six committed OpenStreetMap graphs for the demo
 │   ├── validation/               # Committed blind-rating inputs and result artifact
 │   └── sample/                   # Sample pavement images

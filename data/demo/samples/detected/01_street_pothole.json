@@ -119,9 +119,9 @@
    "severity": "medium",
    "severity_score": 0.47010921874999995,
    "safety_priority": "urgent",
-   "recommended_action": "Suspected pothole — field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
+   "recommended_action": "Suspected pothole \u2014 field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
    "original_safety_priority": "urgent",
-   "original_recommended_action": "Suspected pothole — field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
+   "original_recommended_action": "Suspected pothole \u2014 field-verify before scheduling; detector confidence is low for this class, and the O. Reg. 239/02 clock needs a measurement this scan cannot make",
    "cluster_id": 1
   },
   {

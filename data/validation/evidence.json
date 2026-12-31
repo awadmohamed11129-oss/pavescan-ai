@@ -5,15 +5,15 @@
   "scan": "demo_scan",
   "what_this_is": "How far the reported network PCI moves when the assumptions under it move. Measured on the bundled demo drive.",
   "defects": {
-    "detected": 385,
+    "detected": 361,
     "excluded_as_utility_covers": 8,
-    "scored": 377
+    "scored": 353
   },
   "frames": {
     "with_gps_fix": 693,
     "sample_spacing_m": 5.0
   },
-  "reported_pci": 85,
+  "reported_pci": 83,
   "segment_length_invariance": {
     "note": "The reporting segment length is a display control, not a property of the road. Under the density scorer the score does not move with it.",
     "lengths_m": [
@@ -25,12 +25,12 @@
       300.0
     ],
     "pci": [
-      85,
-      85,
-      85,
-      85,
-      85,
-      85
+      83,
+      83,
+      83,
+      83,
+      83,
+      83
     ],
     "spread": 0,
     "gate_points": 5,
@@ -51,11 +51,11 @@
       139,
       325
     ],
-    "pci_min": 56.439455796764584,
-    "pci_median": 86.94662983706336,
+    "pci_min": 50.76496595592432,
+    "pci_median": 85.71266344918304,
     "pci_max": 100.0,
     "defects_min": 0,
-    "defects_median": 6,
+    "defects_median": 5,
     "defects_max": 22,
     "units_with_no_defects": 5
   },
@@ -65,25 +65,25 @@
       "label": "Assumed distress extent per detection",
       "why_it_matters": "The detector returns a count, not a quantity. Crack and alligator areas are that count times an assumed extent, so this knob moves the score more than any other.",
       "band_pci": [
-        78,
-        90
+        76,
+        88
       ],
       "points": [
         {
           "scale": 0.5,
-          "pci": 90,
+          "pci": 88,
           "rating": "Good",
           "as_reported": false
         },
         {
           "scale": 1.0,
-          "pci": 85,
-          "rating": "Good",
+          "pci": 83,
+          "rating": "Satisfactory",
           "as_reported": true
         },
         {
           "scale": 2.0,
-          "pci": 78,
+          "pci": 76,
           "rating": "Satisfactory",
           "as_reported": false
         }
@@ -92,50 +92,50 @@
     "sample_unit_length": {
       "label": "Sample unit length, across the band ASTM allows",
       "band_pci": [
-        84,
-        85
+        81,
+        83
       ],
       "points": [
         {
           "sample_unit_m": 43.0,
-          "pci": 85
+          "pci": 83
         },
         {
           "sample_unit_m": 64.0,
-          "pci": 85
+          "pci": 83
         },
         {
           "sample_unit_m": 90.0,
-          "pci": 84
+          "pci": 81
         }
       ]
     },
     "lane_width": {
       "label": "Assumed lane width",
       "band_pci": [
-        84,
-        86
+        82,
+        84
       ],
       "points": [
         {
           "lane_width_m": 3.0,
-          "pci": 84
+          "pci": 82
         },
         {
           "lane_width_m": 3.5,
-          "pci": 85
+          "pci": 83
         },
         {
           "lane_width_m": 4.0,
-          "pci": 86
+          "pci": 84
         }
       ]
     }
   },
   "headline_band": {
-    "low": 78,
-    "high": 90,
-    "as_reported": 85,
+    "low": 76,
+    "high": 88,
+    "as_reported": 83,
     "driver": "assumed distress extent per detection"
   },
   "not_an_astm_survey": "The density score is NOT an ASTM D6433 survey result. It applies the TM 5-623 calculation to estimated quantities: pothole counts are exact, crack and alligator quantities are detection counts times an assumed extent, and only 3 of the 19 asphalt distress families are detected at all. The undetected ones can only push a true PCI down, so treat this as an upper bound."

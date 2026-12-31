@@ -162,7 +162,9 @@ def test_the_bundled_demo_scan_counts_are_the_ones_the_pages_show():
     unconfirmed potholes, and its one critical is that same Transverse_Crack.
     The fixture itself records no move -- its `original_safety_priority` never
     held a critical, because it was built under the newer rule from the start.
-    1 critical + 13 suspected potholes is the current, correct answer.
+    1 critical + 13 suspected potholes was the answer until the drive was
+    rescanned on 2026-12-31: with real cracks no longer called shadows, their
+    severity stands, and 5 are critical.
     """
     if not DEMO_RESULTS.exists():
         pytest.skip(f"{DEMO_RESULTS} not available")
@@ -170,16 +172,16 @@ def test_the_bundled_demo_scan_counts_are_the_ones_the_pages_show():
     defects = json.loads(DEMO_RESULTS.read_text(encoding="utf-8"))["defects"]
     counts = defect_counts(defects)
 
-    assert len(defects) == 385, "the bundled scan changed shape"
+    assert len(defects) == 361, "the bundled scan changed shape"
     assert counts.manholes_excluded == 8
-    assert counts.total == 377
+    assert counts.total == 353
     assert counts.by_priority == {
-        "critical": 1,
-        "urgent": 28,
-        "monitor": 108,
-        "routine": 240,
+        "critical": 5,
+        "urgent": 34,
+        "monitor": 168,
+        "routine": 146,
     }
-    assert counts.critical + counts.urgent + counts.monitor_or_routine == 377
+    assert counts.critical + counts.urgent + counts.monitor_or_routine == 353
 
 
 # ---------------------------------------------------------------------------

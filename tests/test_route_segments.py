@@ -1,15 +1,15 @@
 """The Route map has to colour the road with the same defects the report scores.
 
 The round-8 redesign gave the Route page a condition polyline, and the page fed
-it `segment_pci(scan_defects, ...)` -- the raw 385 defects, with the 8 flagged
+it `segment_pci(scan_defects, ...)` -- the raw 361 defects, with the 8 flagged
 utility covers still in. Every other surface scores `defect_counts(...).counted`
 instead: the Overview headline, the PDF, and this page's OWN markers, whose
 `visible_markers()` drops the covers so a red CRITICAL pin never lands on a
-manhole. So one page coloured the road from 385 defects and pinned 377 of them.
+manhole. So one page coloured the road from 361 defects and pinned 353 of them.
 
 That is not cosmetic. Measured on the bundled drive: 6 of the 38 segments carry
 a different PCI, one of them flips Satisfactory -> Good, and the network score
-the segments imply moves 84 -> 85. A different colour on a map whose entire
+the segments imply moves 82 -> 83. A different colour on a map whose entire
 message is colour, and a table of PCI values that disagrees with the report's
 for the same stretch of road.
 
@@ -42,14 +42,14 @@ def demo():
 
 
 def test_the_map_scores_the_drive_the_way_the_report_does(demo):
-    """85 Good off the polyline's own segments, not 84 Satisfactory."""
+    """83 off the polyline's own segments, not 82."""
     defects, coords = demo
 
     segments = scored_segments(defects, coords)
     score, rating, _colour = network_pci(segments)
 
     assert len(segments) == 38
-    assert (score, rating) == (85, "Good")
+    assert (score, rating) == (83, "Satisfactory")
 
 
 def test_the_cover_filter_is_load_bearing_not_decoration(demo):
@@ -64,8 +64,8 @@ def test_the_cover_filter_is_load_bearing_not_decoration(demo):
     unfiltered = segment_pci(defects, coords)
 
     assert defect_counts(defects).manholes_excluded == 8
-    assert network_pci(unfiltered)[:2] == (84, "Satisfactory")
-    assert network_pci(filtered)[:2] == (85, "Good")
+    assert network_pci(unfiltered)[:2] == (82, "Satisfactory")
+    assert network_pci(filtered)[:2] == (83, "Satisfactory")
 
     moved = [
         (a.get("pci"), b.get("pci"))

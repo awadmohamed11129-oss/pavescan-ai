@@ -31,14 +31,15 @@ sys.path.insert(0, str(REPO_ROOT))
 # way: this script never writes outside data/demo/.
 SOURCE_DATA = Path(os.environ.get("PAVESCAN_SOURCE_DATA", REPO_ROOT / "data"))
 
-SOURCE_SCAN = SOURCE_DATA / "scans" / "scan_20260815-072223_404a"
+SOURCE_SCAN = SOURCE_DATA / "scans" / "scan_20260815-072223_fix1"
 HERO_SOURCE = SOURCE_DATA / "raw" / "user_phase_a" / "img_street_pothole.png"
 
 DEMO_DIR = REPO_ROOT / "data" / "demo"
 SAMPLES_DIR = DEMO_DIR / "samples"
 DEMO_SCAN_DIR = DEMO_DIR / "demo_scan"
 
-# How many defects of the viewer's default ordering get a bundled thumbnail.
+# How many frames, taken in the viewer's default defect ordering, get bundled.
+# Counted in frames because two defects can share one.
 # The viewer degrades gracefully past this point (5_Scans.py:249) — a defect
 # whose frame is missing renders as a card without an image.
 TOP_N_DEFECTS = 20
@@ -153,10 +154,12 @@ def top_defect_frames(results: dict, n: int = TOP_N_DEFECTS) -> list[str]:
 
     ordered = sorted(results["defects"], key=defect_sort_key)
     frames: list[str] = []
-    for defect in ordered[:n]:
+    for defect in ordered:
         best = defect.get("best_frame", "")
         if best and best not in frames:
             frames.append(best)
+        if len(frames) == n:
+            break
     return frames
 
 

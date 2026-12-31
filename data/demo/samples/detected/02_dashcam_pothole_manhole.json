@@ -65,7 +65,7 @@
   },
   {
    "class_name": "Longitudinal_Crack",
-   "confidence": 0.07818920165300369,
+   "confidence": 0.15637840330600739,
    "bbox": [
     1845.1033935546875,
     871.568115234375,
@@ -84,8 +84,6 @@
     "prob": 0.997,
     "darkness": 0.124
    },
-   "shadow_suspect": true,
-   "confidence_raw": 0.15637840330600739,
    "manhole_score": 0.001,
    "manhole_signals": {
     "judge": "cnn",

@@ -1,5 +1,7 @@
 # Shadow judge
 
+> **Switched off by default since 2026-12-31.** The six "real shadows" this judge was trained and graded on turned out, looked at up close, to be real longitudinal cracks. In a blind check by eye of 60 demo findings it had flagged, 41 were clear cracks and 1 was a shadow. Scores are still recorded, nothing is flagged, and the numbers below describe the old evaluation, not proven shadow detection. (Source: `SHADOW_FLAG_THRESHOLD` in `src/detection/shadow_filter.py`.)
+
 ## Purpose
 
 `shadow_judge.pt` classifies individual detections as likely cast-shadow false positives. A suspect remains visible with a "possible shadow - review" label. Its original confidence is preserved and its displayed confidence is multiplied by 0.5. Shadow suspects are not excluded from PCI. (Source: `src/detection/shadow_filter.py:3-13,62-63,405-434`; `August 23 repository-truth plan`, dated 2026-08-23.)

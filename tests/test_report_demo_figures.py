@@ -1,4 +1,4 @@
-"""The bundled drive's report must keep saying 85 Good over 3,571 m.
+"""The bundled drive's report must keep saying 83 Satisfactory over 3,571 m.
 
 Round 8 rebuilt every page around one visual and moved the numbers off the
 screens and into this document. That makes the report the only place several of
@@ -7,9 +7,9 @@ of them would take the project's headline numbers with it.
 
 The figures and where they come from:
 
-  PCI 85 "Good"   `network_pci(segment_pci(counted, coords))`, where `counted`
+  PCI 83          `network_pci(segment_pci(counted, coords))`, where `counted`
                   has the 8 flagged utility covers already removed. Scoring the
-                  raw 385 defects instead answers 84 "Satisfactory" -- the same
+                  raw 361 defects instead answers 82 -- the same
                   drive, one filter apart, and a different headline.
   3,571 m         the length the scored segments tile. NOT the manifest's
                   3,489 m odometer, which is the better estimate of metres
@@ -53,11 +53,11 @@ def demo():
     }
 
 
-def test_the_demo_scores_85_good_over_3571_metres(demo):
+def test_the_demo_scores_83_over_3571_metres(demo):
     """Pins the inputs before the document is even rendered."""
     score, rating, _colour = demo["pci"]
 
-    assert (score, rating) == (85, "Good")
+    assert (score, rating) == (83, "Satisfactory")
     assert round(demo["route_len_m"]) == 3571
     assert len(demo["segments"]) == 38
 
@@ -68,7 +68,7 @@ def test_covers_left_in_would_change_the_headline(demo):
     unfiltered = segment_pci(payload["defects"], demo["coords"])
     score, rating, _ = network_pci(unfiltered)
 
-    assert (score, rating) == (84, "Satisfactory")
+    assert (score, rating) == (82, "Satisfactory")
 
 
 def test_the_rendered_report_states_both_figures(demo):
@@ -89,10 +89,10 @@ def test_the_rendered_report_states_both_figures(demo):
         route_len_m=demo["route_len_m"],
     )
 
-    # Anchored to their labels: a bare "85" would match a confidence, a pixel
+    # Anchored to their labels: a bare "83" would match a confidence, a pixel
     # area or a segment id somewhere in a 138 KB document.
-    assert ">85<" in html or "85</" in html, "the PCI value is not in the report"
-    assert "Good" in html
+    assert ">83<" in html or "83</" in html, "the PCI value is not in the report"
+    assert "Satisfactory" in html
     assert "3,571" in html, "the scored route length is not in the report"
     assert "3,489" not in html, "the odometer must never be printed as the length"
 

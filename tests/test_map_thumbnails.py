@@ -96,7 +96,7 @@ def test_a_scan_with_hundreds_of_renders_still_inlines_twenty(markers, tmp_path)
     for marker in markers:
         cv2.imwrite(str(annotated / str(marker["filename"])), frame)
 
-    assert len(list(annotated.glob("*.jpg"))) > 300
+    assert len(list(annotated.glob("*.jpg"))) > 250
 
     html = _render(markers, annotated)
     assert html.count("data:image/jpeg;base64,") == 20
