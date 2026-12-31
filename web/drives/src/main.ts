@@ -179,7 +179,8 @@ async function start() {
   // Inside another page the frame can start with no size, and a map drawn then
   // is framed for a screen of nothing.
   while (!$("map").clientHeight) await new Promise(requestAnimationFrame);
-  await document.fonts.load("600 14px 'Manrope Variable'");
+  // Labels are drawn once, so give their font a chance, but never let it stop the map.
+  await document.fonts.load("600 14px 'Manrope Variable'").catch(() => undefined);
   map = await drawMap($("map"), drive, await base, padding, (i) => pick(i, true));
   $("map").classList.add("ready");
   followSwipes(rail);
