@@ -1,0 +1,4 @@
+# Standalone local redaction; no torch/Ultralytics and no cloud inference.
+opencv-python-headless==4.11.0.86
+numpy==2.4.4
+Pillow==12.2.0

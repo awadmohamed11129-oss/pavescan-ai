@@ -1,0 +1,13 @@
+[
+ {
+  "id": "toronto-demo",
+  "title": "Where Toronto roads are cracking",
+  "length_m": 3571,
+  "condition": {
+   "score": 83,
+   "rating": "Satisfactory"
+  },
+  "spots": 96,
+  "checked": true
+ }
+]

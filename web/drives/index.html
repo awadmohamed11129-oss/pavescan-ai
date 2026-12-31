@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071321" />
+    <title>PaveScan drives</title>
+    <meta name="description" content="Road damage found from windshield video, on a map, worst spots first." />
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="preload" as="fetch" crossorigin href="./drives/index.json" />
+  </head>
+  <body>
+    <main id="app" aria-busy="true">
+      <section class="stage" aria-label="Map of the drive">
+        <div id="map"></div>
+        <div class="shade" aria-hidden="true"></div>
+        <header class="top">
+          <p class="brand">PaveScan</p>
+          <h1 id="title">Loading the drive</h1>
+          <p id="facts" class="facts"></p>
+        </header>
+        <div class="dock">
+          <div class="over">
+            <a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+            <button id="whole" class="pill" type="button" hidden>Whole drive</button>
+          </div>
+          <ol id="rail" class="rail" tabindex="-1" aria-label="Spots to look at, worst first"></ol>
+        </div>
+      </section>
+      <section id="more" class="more"></section>
+    </main>
+    <dialog id="viewer" class="viewer" aria-label="Picture of the spot"></dialog>
+    <noscript>This map needs JavaScript.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -3,24 +3,29 @@
   python scripts/drive_inbox.py --inbox DIR --out DIR          check once
   python scripts/drive_inbox.py --inbox DIR --out DIR --watch  keep checking
 
-Each Sensor Logger zip becomes OUT/<name>/index.html. Results stay on this
-computer: the pictures can show plates and people, so nothing is published.
+Each Sensor Logger zip becomes OUT/<name>/index.html, which stays on this
+computer because its pictures show plates and people. With --website the drive is
+also prepared for the public page: blurred, its first and last 200 m hidden, and
+marked unchecked. The website refuses to build until somebody has looked at the
+pictures, and nothing is uploaded from here.
 A zip that fails gets OUT/<name>/problem.txt and is retried only when that
 file is deleted or the zip changes.
 """
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import time
 import traceback
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts import video_scan
+from scripts import publish_drive, video_scan
 from src.reporting.drive_page import write_drive_page
 from src.video import scan_store
 from src.video.fusion import tag_findings
@@ -44,7 +49,7 @@ def waiting(inbox: Path, out: Path) -> list[Path]:
     return ready
 
 
-def process(recording: Path, out: Path) -> Path:
+def process(recording: Path, out: Path, website: bool = False) -> Path:
     """One recording -> scan + motion events -> one page."""
     unpacked = out / "recording"
     shutil.rmtree(unpacked, ignore_errors=True)  # leftovers of a failed try
@@ -56,11 +61,20 @@ def process(recording: Path, out: Path) -> Path:
     manifest = scan_store.read_manifest(scan)
     defects = tag_findings(results["defects"], manifest["frames"], events)
     page = write_drive_page(out, scan, manifest["frames"], defects, events)
+    if website:
+        day = datetime.fromtimestamp(rec.video_start).astimezone()
+        publish_drive.publish(
+            scan,
+            re.sub(r"[^a-z0-9]+", "-", out.name.lower()).strip("-"),
+            f"Drive on {day:%B} {day.day}",
+            events=events,
+            defects=defects,
+        )
     shutil.rmtree(unpacked)  # the zip still has it, and video is big
     return page
 
 
-def run_once(inbox: Path, out: Path) -> int:
+def run_once(inbox: Path, out: Path, website: bool = False) -> int:
     done = 0
     for z in waiting(inbox, out):
         target = out / z.stem
@@ -68,7 +82,7 @@ def run_once(inbox: Path, out: Path) -> int:
         (target / "problem.txt").unlink(missing_ok=True)
         print(f"{z.name}: working")
         try:
-            print(f"{z.name}: ready -> {process(z, target)}")
+            print(f"{z.name}: ready -> {process(z, target, website)}")
             done += 1
         except Exception as e:  # noqa: BLE001 - one bad upload must not stop the next
             (target / "problem.txt").write_text(
@@ -82,11 +96,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--inbox", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--website", action="store_true")
     ap.add_argument("--watch", action="store_true")
     args = ap.parse_args(argv)
     args.inbox.mkdir(parents=True, exist_ok=True)
     while True:
-        done = run_once(args.inbox, args.out)
+        done = run_once(args.inbox, args.out, args.website)
         if not args.watch:
             if not done:
                 print(f"nothing new finished (uploads must be {SETTLE_S} s old)")
