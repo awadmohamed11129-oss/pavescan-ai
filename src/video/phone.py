@@ -31,9 +31,12 @@ from src.video.gps import GpsFix
 RATE_HZ = 100.0
 # Wheel hits live here; below is hills and braking, above is mount buzz.
 BUMP_BAND_HZ = (1.0, 20.0)
-BUMP_MIN_KMH = 15.0
-BUMP_SIGMAS = 6.0  # how far above this drive's own normal shake
-BUMP_FLOOR = 2.5  # m/s2; on glass-smooth road the 6 sigma line gets silly
+# Tuned 2026-12-31 on the odd-numbered half of RoadSens-4M (94 real windshield
+# drives from this same app, bumps marked by hand) and checked on the other half.
+# Drivers slow right down for bumps, so a high speed limit hides the real ones.
+BUMP_MIN_KMH = 5.0
+BUMP_SIGMAS = 5.0  # how far above this drive's own normal shake
+BUMP_FLOOR = 1.5  # m/s2; on glass-smooth road the sigma line gets silly
 BUMP_GAP_S = 0.5  # front and rear wheels over one hole = one bump
 SWERVE_MIN_KMH = 20.0
 SWERVE_RATE = 0.08  # rad/s, about 5 degrees per second each way
