@@ -205,7 +205,7 @@ with st.expander("Details — the score, the route and how it works"):
     st.markdown(
         "- **3,571 m scored** across 7 dashcam clips joining into 6 stretches\n"
         "- **693 frames analysed**, GPS-sampled every 5 m\n"
-        f"- **{len(scan_defects)} unique defects** from 613 raw sightings, "
+        f"- **{len(scan_defects)} unique defects** from 584 raw sightings, "
         "deduplicated\n"
         f"- **{counts.total} of them scored** — the other "
         f"{counts.manholes_excluded} were flagged as possible utility covers, "

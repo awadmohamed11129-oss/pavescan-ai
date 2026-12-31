@@ -20,7 +20,7 @@ GeoJSON and CSV downloads contain located, scored defect points only. The GeoPac
 
 ## PCI depends on an estimated distress extent
 
-This limitation replaced an earlier one. Until 2026-08-23 the scorer summed unnormalised per-defect deducts, so the score moved with the reporting segment length: the same demo detections read 89 at 25 m, 68 at 100 m and 37 at 300 m -- a 52-point swing from a display control. The density scorer, now the default, scores a fixed sample-unit grid and reads 85 "Good" at every length from 25 m to 500 m, spread 0. (Source: measured 2026-08-23 against the current demo assets.)
+This limitation replaced an earlier one. Until 2026-08-23 the scorer summed unnormalised per-defect deducts, so the score moved with the reporting segment length: the same demo detections read 89 at 25 m, 68 at 100 m and 37 at 300 m -- a 52-point swing from a display control. The density scorer, now the default, scores a fixed sample-unit grid and reads 83 "Satisfactory" at every length from 25 m to 500 m, spread 0. (Source: measured 2026-08-23 against the current demo assets.)
 
 What remains is a real and smaller dependency. Distress extent per detection is estimated from detection geometry rather than measured on the ground. Varying that assumption between half and double moves network PCI from 90 to 78, a 12-point range. Sample-unit length across the whole ASTM band moves it 1 point; assumed lane width from 3.0 to 4.0 m moves it 3. That assumption is stated rather than hidden, which the segment-length control was not.
 

@@ -89,7 +89,7 @@ PDF reports group recommended fixes by these urgency timelines.
 
 ### PCI calculation
 
-Video scans are scored on **distress density over a fixed sample-unit grid** (~224 m² units), the D6433 chain of density → deduct → corrected deduct value → PCI, with the curves digitised from TM 5-623. Because the grid is derived from route length alone, the headline PCI does not move when you change the reporting segment length: on the demo drive it reads **85 "Good" at every length from 25 m to 500 m**.
+Video scans are scored on **distress density over a fixed sample-unit grid** (~224 m² units), the D6433 chain of density → deduct → corrected deduct value → PCI, with the curves digitised from TM 5-623. Because the grid is derived from route length alone, the headline PCI does not move when you change the reporting segment length: on the demo drive it reads **83 "Satisfactory" at every length from 25 m to 500 m**.
 
 The previous scorer summed **type-weighted deduct values** with corrected deduct values (`CDV = max(1.0 − 0.08·i, 0.20)` for the i-th highest deduct; pothole high = 25, alligator high = 20, longitudinal high = 12, transverse high = 10). It is still available as `method="legacy"` and is what produced every PCI figure recorded before 2026-08-23 — including the 68 "Fair" in older screenshots. It was replaced because the same drive read 89 at 25 m and 37 at 300 m: a 52-point swing from a display control.
 

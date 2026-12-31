@@ -22,7 +22,7 @@ For video, union-find deduplication collapses nearby same-class sightings into u
 
 Since 2026-08-23 the default scorer is density-based. `segment_pci(..., method="density")` tiles the driven route into fixed sample units of roughly 224 m2, computes distress density per unit, converts density to deduct values and a Corrected Deduct Value using curves digitised from the ASTM D6433 / TM 5-623 chain, and reports each reporting segment as the overlap-weighted mean of the units it covers. (Source: `src/reporting/pci.py`, `src/reporting/segments.py:108-233`.)
 
-Because the sample-unit grid is derived from route length alone, it does not depend on the reporting segment length. Measured on the demo scan, network PCI reads 85 "Good" at every segment length from 25 m to 500 m: a spread of 0 points. (Source: measured 2026-08-23 against the current demo assets.)
+Because the sample-unit grid is derived from route length alone, it does not depend on the reporting segment length. Measured on the demo scan, network PCI reads 83 "Satisfactory" at every segment length from 25 m to 500 m: a spread of 0 points. (Source: measured 2026-08-23 against the current demo assets.)
 
 ### The previous scorer, and why it was replaced
 
